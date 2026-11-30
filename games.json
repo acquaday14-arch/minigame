@@ -406,5 +406,11 @@
     "description": "40 activities from all 7 worksheets: angles, parallel and perpendicular lines, all odd-one-out sets, named sides, all 6 parallelograms and 4 drag-or-tap sentence builders. Source pictures and speaking feedback. No timer.",
     "level": "A1–A2 · Geometry in English",
     "path": "./geometry-talk-quest/"
+  },
+  {
+    "title": "Present Perfect Rewrite Quest",
+    "description": "30 full-sentence writing tasks: 8 picture prompts, 8 clue puzzles and 14 meaning-preserving rewrites. Present perfect, for/since, The last time and first-time experiences. Revise after feedback; first-check scoring. No timer.",
+    "level": "A2–B1 · Writing",
+    "path": "./present-perfect-rewrite/"
   }
 ]

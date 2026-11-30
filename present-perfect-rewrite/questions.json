@@ -1,0 +1,411 @@
+[
+  {
+    "round": 1,
+    "prompt": "Mai is eating sushi for the first time. Write a sentence beginning with This is.",
+    "hints": "Mai / eat / sushi / first time",
+    "starter": "This is",
+    "accepted": [
+      "This is the first time Mai has eaten sushi."
+    ],
+    "why": "After This is the first time, use subject + have/has + past participle: eat → eaten.",
+    "image": "assets/sushi.webp",
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 1,
+    "prompt": "Mai has no earlier experience of eating sushi. Write a sentence using never and before.",
+    "hints": "Mai / never / eat / sushi / before",
+    "starter": "Mai",
+    "accepted": [
+      "Mai has never eaten sushi before."
+    ],
+    "why": "Mai is singular: has never + eaten + before.",
+    "image": "assets/sushi.webp",
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 1,
+    "prompt": "Nam started playing the guitar in 2022 and still plays. Use since.",
+    "hints": "Nam / play / the guitar / since 2022",
+    "starter": "Nam",
+    "accepted": [
+      "Nam has played the guitar since 2022.",
+      "Nam has been playing the guitar since 2022."
+    ],
+    "why": "Since introduces a starting point. A continuing activity can also use has been playing.",
+    "image": "assets/guitar.webp",
+    "clue": "",
+    "ref": 1
+  },
+  {
+    "round": 1,
+    "prompt": "Nam started playing the guitar four years ago and still plays. Use for.",
+    "hints": "Nam / play / the guitar / four years",
+    "starter": "Nam",
+    "accepted": [
+      "Nam has played the guitar for four years.",
+      "Nam has been playing the guitar for four years."
+    ],
+    "why": "For introduces a period of time.",
+    "image": "assets/guitar.webp",
+    "clue": "",
+    "ref": 1
+  },
+  {
+    "round": 1,
+    "prompt": "These friends are meeting again today. Their previous meeting was three years ago. Use not seen and for.",
+    "hints": "They / not see / each other / three years",
+    "starter": "They",
+    "accepted": [
+      "They have not seen each other for three years.",
+      "They have not seen one another for three years."
+    ],
+    "why": "Use have not + seen + for + a period. The sentence describes the gap before today’s reunion.",
+    "image": "assets/reunion.webp",
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 1,
+    "prompt": "Describe their previous meeting using The last time.",
+    "hints": "they / see / each other / three years ago",
+    "starter": "The last time",
+    "accepted": [
+      "The last time they saw each other was three years ago.",
+      "The last time they saw one another was three years ago."
+    ],
+    "why": "After The last time, use the past simple: see → saw. Add was + period + ago.",
+    "image": "assets/reunion.webp",
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 1,
+    "prompt": "Linh is riding a bike for the first time today. Describe her earlier experience using never and before.",
+    "hints": "Linh / never / ride / a bike / before",
+    "starter": "Linh",
+    "accepted": [
+      "Linh has never ridden a bike before."
+    ],
+    "why": "Ride → ridden after has. Never means no earlier experience.",
+    "image": "assets/bike.webp",
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 1,
+    "prompt": "Write a first-time sentence about Linh riding a bike.",
+    "hints": "this / first time / Linh / ride / a bike",
+    "starter": "This is",
+    "accepted": [
+      "This is the first time Linh has ridden a bike."
+    ],
+    "why": "Use This is the first time + subject + has + ridden.",
+    "image": "assets/bike.webp",
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 2,
+    "prompt": "Decode the clues. Write one complete sentence using never and visit.",
+    "hints": "I / never / visit / Cambodia / before",
+    "starter": "I",
+    "accepted": [
+      "I have never visited Cambodia before."
+    ],
+    "why": "Use have with I. Visit is regular: visited.",
+    "image": null,
+    "clue": "CAMBODIA  |  EARLIER VISITS: 0",
+    "ref": 1
+  },
+  {
+    "round": 2,
+    "prompt": "Emma last washed her car two months ago. Use not and for.",
+    "hints": "Emma / not wash / her car / two months",
+    "starter": "Emma",
+    "accepted": [
+      "Emma has not washed her car for two months."
+    ],
+    "why": "Has not + washed + for two months describes the time since the last wash.",
+    "image": null,
+    "clue": "LAST CAR WASH  |  2 MONTHS AGO",
+    "ref": 0
+  },
+  {
+    "round": 2,
+    "prompt": "We moved here in 2021 and still live here. Use live and since.",
+    "hints": "we / live / here / 2021",
+    "starter": "We",
+    "accepted": [
+      "We have lived here since 2021.",
+      "We have been living here since 2021."
+    ],
+    "why": "Since + 2021 gives the starting year.",
+    "image": null,
+    "clue": "HOME  |  2021 → NOW",
+    "ref": 1
+  },
+  {
+    "round": 2,
+    "prompt": "Tom is taking his first flight today. Describe his earlier experience with never, fly and before.",
+    "hints": "Tom / never / fly / on a plane / before",
+    "starter": "Tom",
+    "accepted": [
+      "Tom has never flown on a plane before.",
+      "Tom has never flown in a plane before.",
+      "Tom has never flown by plane before."
+    ],
+    "why": "Fly → flown. Has never flown describes no earlier flying experience.",
+    "image": null,
+    "clue": "TOM  |  EARLIER FLIGHTS: 0",
+    "ref": 0
+  },
+  {
+    "round": 2,
+    "prompt": "I began studying English five years ago and still study it. Use study and for.",
+    "hints": "I / study / English / five years",
+    "starter": "I",
+    "accepted": [
+      "I have studied English for five years.",
+      "I have been studying English for five years."
+    ],
+    "why": "For + five years gives a duration.",
+    "image": null,
+    "clue": "ENGLISH STUDY  |  5 YEARS → NOW",
+    "ref": 1
+  },
+  {
+    "round": 2,
+    "prompt": "Anna is meeting her new teacher for the first time. Use This is the first time.",
+    "hints": "Anna / meet / her new teacher",
+    "starter": "This is",
+    "accepted": [
+      "This is the first time Anna has met her new teacher."
+    ],
+    "why": "Meet → met. Use has with Anna.",
+    "image": null,
+    "clue": "ANNA + NEW TEACHER  |  FIRST MEETING",
+    "ref": 0
+  },
+  {
+    "round": 2,
+    "prompt": "We have not visited our grandparents for six weeks. Use The last time.",
+    "hints": "we / visit / our grandparents / six weeks ago",
+    "starter": "The last time",
+    "accepted": [
+      "The last time we visited our grandparents was six weeks ago."
+    ],
+    "why": "Use past simple visited, then was + six weeks ago.",
+    "image": null,
+    "clue": "GRANDPARENTS  |  LAST VISIT: 6 WEEKS AGO",
+    "ref": 0
+  },
+  {
+    "round": 2,
+    "prompt": "David last played chess in 2019. Use not and since.",
+    "hints": "David / not play / chess / 2019",
+    "starter": "David",
+    "accepted": [
+      "David has not played chess since 2019."
+    ],
+    "why": "Use since + a starting point. Do not use for 2019.",
+    "image": null,
+    "clue": "DAVID + CHESS  |  LAST GAME: 2019",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "She has not visited Can Tho for three years.",
+    "hints": "Keep the meaning.",
+    "starter": "The last time",
+    "accepted": [
+      "The last time she visited Can Tho was three years ago."
+    ],
+    "why": "Change has not visited + for into The last time + visited + was … ago.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "We last saw Jack two months ago.",
+    "hints": "Use not and for.",
+    "starter": "We",
+    "accepted": [
+      "We have not seen Jack for two months."
+    ],
+    "why": "See → seen after have; use for two months.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "He has not ridden a bike for five years.",
+    "hints": "Keep the meaning.",
+    "starter": "The last time",
+    "accepted": [
+      "The last time he rode a bike was five years ago."
+    ],
+    "why": "Past simple: ride → rode. Past participle: ridden.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "The last time Lan wrote to me was four weeks ago.",
+    "hints": "Use not and for.",
+    "starter": "Lan",
+    "accepted": [
+      "Lan has not written to me for four weeks."
+    ],
+    "why": "Write → wrote → written. Use written after has.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "They have not eaten out since 2020.",
+    "hints": "Use last and keep the year.",
+    "starter": "They",
+    "accepted": [
+      "They last ate out in 2020.",
+      "They ate out for the last time in 2020."
+    ],
+    "why": "A starting year becomes in 2020 when describing the last event in the past.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "I last wore this coat last winter.",
+    "hints": "Use not and since.",
+    "starter": "I",
+    "accepted": [
+      "I have not worn this coat since last winter."
+    ],
+    "why": "Wear → worn. Since last winter names the last starting point.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "This is the first time I have met her.",
+    "hints": "Use never or not, and before.",
+    "starter": "I",
+    "accepted": [
+      "I have never met her before.",
+      "I have not met her before."
+    ],
+    "why": "The first-time structure describes no earlier experience.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "He is riding a horse now. Before today, he had never ridden one.",
+    "hints": "Combine the information into a first-time sentence.",
+    "starter": "This is",
+    "accepted": [
+      "This is the first time he has ridden a horse."
+    ],
+    "why": "The current ride and absence of earlier rides justify This is the first time.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "This is the first time we have flown on a plane.",
+    "hints": "Use never or not, and before.",
+    "starter": "We",
+    "accepted": [
+      "We have never flown on a plane before.",
+      "We have not flown on a plane before.",
+      "We have never flown in a plane before.",
+      "We have never flown by plane before."
+    ],
+    "why": "Fly → flown after have.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "This is the first time Tom has made a pizza.",
+    "hints": "Use never or not, and before.",
+    "starter": "Tom",
+    "accepted": [
+      "Tom has never made a pizza before.",
+      "Tom has not made a pizza before."
+    ],
+    "why": "Use has never + made + before.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  },
+  {
+    "round": 3,
+    "prompt": "Lan began living in Da Nang in 2021 and still lives there.",
+    "hints": "Use live and since.",
+    "starter": "Lan",
+    "accepted": [
+      "Lan has lived in Da Nang since 2021.",
+      "Lan has been living in Da Nang since 2021."
+    ],
+    "why": "Since introduces 2021; the present perfect links the past with now.",
+    "image": null,
+    "clue": "",
+    "ref": 1
+  },
+  {
+    "round": 3,
+    "prompt": "I started learning English four years ago and still learn it.",
+    "hints": "Use learn and for.",
+    "starter": "I",
+    "accepted": [
+      "I have learned English for four years.",
+      "I have learnt English for four years.",
+      "I have been learning English for four years."
+    ],
+    "why": "For gives a duration. Learned and learnt are both valid participles.",
+    "image": null,
+    "clue": "",
+    "ref": 1
+  },
+  {
+    "round": 3,
+    "prompt": "She has worked as a teacher for ten years and still does.",
+    "hints": "Use started and ago.",
+    "starter": "She",
+    "accepted": [
+      "She started working as a teacher ten years ago.",
+      "She started to work as a teacher ten years ago."
+    ],
+    "why": "Present perfect + for a duration can identify when a continuing activity started.",
+    "image": null,
+    "clue": "",
+    "ref": 1
+  },
+  {
+    "round": 3,
+    "prompt": "This is the first time the children have seen a real whale.",
+    "hints": "Use never or not, and before.",
+    "starter": "The children",
+    "accepted": [
+      "The children have never seen a real whale before.",
+      "The children have not seen a real whale before."
+    ],
+    "why": "The children is plural, so use have. See → seen.",
+    "image": null,
+    "clue": "",
+    "ref": 0
+  }
+]

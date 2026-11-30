@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-template-effects-version="2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Present Perfect Rewrite Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+.app{width:min(1160px,100%)}.stage{min-height:500px}.card{width:min(960px,100%)}.question{font-size:clamp(24px,3vw,32px);line-height:1.4;margin:16px 0}.instruction,.feedback{font-size:clamp(21px,2.5vw,27px);line-height:1.5}.hint,.starter{font-size:23px;line-height:1.5;margin:14px 0}.hint{color:#5a3eb2}.starter{background:#edf7ff;padding:12px;border-radius:12px}.visual{width:min(600px,100%);margin:0 auto}.visual img{width:100%;max-height:310px;object-fit:contain;border-radius:18px}.clue{text-align:center;background:#fff0c7;border:2px dashed #e8ba59;padding:22px;border-radius:18px;font-size:clamp(25px,3.5vw,36px);line-height:1.4}textarea{display:block;width:100%;min-height:130px;margin:10px 0 16px;padding:18px;border:3px solid #b49be9;border-radius:16px;font:clamp(23px,2.7vw,30px)/1.5 'Trebuchet MS',Arial,sans-serif;color:#20285c;resize:vertical}#writeForm label{font-size:20px}.write-actions{display:flex;gap:12px;flex-wrap:wrap}.btn{font-size:21px;min-height:50px}.check{background:#5b36d6;color:#fff}.model{font-size:24px;line-height:1.5;background:#fff2d9;border-radius:16px;padding:18px}.reference{margin-top:18px;font-size:19px;line-height:1.6}.reference summary{cursor:pointer;color:#5b36d6}.reference img{display:block;width:100%;margin-top:12px}.review{text-align:left;max-width:900px;margin:24px auto;font:21px/1.5 'Trebuchet MS',Arial,sans-serif}.review article{padding:16px;border-bottom:1px solid #ddd}.review p{white-space:pre-line}.bar{width:0}textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #f6bd55;outline-offset:3px}.start p{font-size:22px;line-height:1.5}.start input,.start label{font-size:24px}.pill{font-size:18px}
+@media(max-width:700px){body{padding:8px}.stage{padding:20px 12px}.card{padding:16px}.top{padding:16px;gap:8px}.pill{font-size:16px;padding:9px}.mid-actions .btn{font-size:18px}.hint,.starter{font-size:21px}.start{padding:35px 20px}.visual img{max-height:240px}.write-actions .btn{flex:1}h1{line-height:1.06}}
+
+</style>
+</head>
+<body>
+  <main class="app">
+    <section class="frame" id="startScreen">
+      <div class="start">
+        <div class="stars">⭐ ✨ ⭐</div>
+        <div class="kicker">A2–B1 · Writing practice · No timer</div>
+        <h1>Present Perfect<br>Rewrite Quest</h1>
+        <p>30 full-sentence challenges: pictures, clue puzzles and meaning-preserving rewrites.<br>Earn 1 point for a correct first check. Revise after feedback, or reveal a model answer to continue.</p>
+        <label for="nameInput">Student name</label><br><input id="nameInput" placeholder="Enter your name" maxlength="80" autocomplete="name">
+        <br>
+        <button class="btn" id="startBtn">Start Challenge</button>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="gameScreen">
+      <div class="top">
+        <div class="pill" id="roundPill">Round 1 / 3</div>
+        <div class="pill">⭐ <span id="score">0</span> / <span id="total">4</span> points</div>
+        <div class="pill" id="questionPill">Question 1 / 4</div>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+
+      <div class="stage">
+        <div class="kicker" id="kicker">Quick choice · 1 of 4</div>
+        <h1 id="title">Choose the best answer</h1>
+        <div class="instruction" id="instruction">Pick the sentence that sounds natural.</div>
+
+        <div class="card">
+          <div id="visual" class="visual hidden"></div><div id="clue" class="clue hidden"></div><div class="question" id="question"></div><p class="hint" id="hint"></p><p class="starter">Begin with: <strong id="starter"></strong></p>
+          <form id="writeForm"><label for="sentence">Write the whole sentence</label><textarea id="sentence" rows="3" spellcheck="false" autocomplete="off" aria-describedby="hint starter"></textarea><div class="write-actions"><button class="btn check" type="submit" id="checkBtn">Check my sentence</button><button class="btn hidden" type="button" id="revealBtn">Show model answer</button></div></form>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div><div id="model" class="model hidden"></div><details id="reference" class="reference hidden"><summary>Grammar note and source</summary><p id="rule"></p><img id="sourceImage" alt="Original grammar reference supplied by the teacher"><p>Correct notation: have/has + V3/ed. The first-time row in the original image has a V2 typo.</p></details>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="backBtn">← Back</button>
+          <div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div>
+          <button class="btn next" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="resultScreen">
+      <div class="result-area">
+        <div class="result-stars">🌟 🎉 🌟</div>
+        <h1>Great Job, <span id="playerResult"></span>!</h1>
+        <div class="result-score"><span id="finalPoints">0</span>/<span id="finalTotal">4</span></div>
+        <p class="result-sub" id="resultMessage"></p>
+        <p class="result-sub" id="recordStatus" role="status"></p><details class="review"><summary>Review my sentences</summary><div id="review"></div></details>
+        <button class="btn" id="playAgainBtn">↻ Play Again</button>
+      </div>
+    </section>
+  <div class="fx-particles" id="fxParticles" aria-hidden="true"></div>
+    <div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div>
+  </main>
+
+<script src="../shared/teacher-records-config.js"></script>
+<script src="../shared/teacher-records.js"></script>
+<script>
+
+const QUESTIONS=[{"round": 1, "prompt": "Mai is eating sushi for the first time. Write a sentence beginning with This is.", "hints": "Mai / eat / sushi / first time", "starter": "This is", "accepted": ["This is the first time Mai has eaten sushi."], "why": "After This is the first time, use subject + have/has + past participle: eat → eaten.", "image": "assets/sushi.webp", "clue": "", "ref": 0}, {"round": 1, "prompt": "Mai has no earlier experience of eating sushi. Write a sentence using never and before.", "hints": "Mai / never / eat / sushi / before", "starter": "Mai", "accepted": ["Mai has never eaten sushi before."], "why": "Mai is singular: has never + eaten + before.", "image": "assets/sushi.webp", "clue": "", "ref": 0}, {"round": 1, "prompt": "Nam started playing the guitar in 2022 and still plays. Use since.", "hints": "Nam / play / the guitar / since 2022", "starter": "Nam", "accepted": ["Nam has played the guitar since 2022.", "Nam has been playing the guitar since 2022."], "why": "Since introduces a starting point. A continuing activity can also use has been playing.", "image": "assets/guitar.webp", "clue": "", "ref": 1}, {"round": 1, "prompt": "Nam started playing the guitar four years ago and still plays. Use for.", "hints": "Nam / play / the guitar / four years", "starter": "Nam", "accepted": ["Nam has played the guitar for four years.", "Nam has been playing the guitar for four years."], "why": "For introduces a period of time.", "image": "assets/guitar.webp", "clue": "", "ref": 1}, {"round": 1, "prompt": "These friends are meeting again today. Their previous meeting was three years ago. Use not seen and for.", "hints": "They / not see / each other / three years", "starter": "They", "accepted": ["They have not seen each other for three years.", "They have not seen one another for three years."], "why": "Use have not + seen + for + a period. The sentence describes the gap before today’s reunion.", "image": "assets/reunion.webp", "clue": "", "ref": 0}, {"round": 1, "prompt": "Describe their previous meeting using The last time.", "hints": "they / see / each other / three years ago", "starter": "The last time", "accepted": ["The last time they saw each other was three years ago.", "The last time they saw one another was three years ago."], "why": "After The last time, use the past simple: see → saw. Add was + period + ago.", "image": "assets/reunion.webp", "clue": "", "ref": 0}, {"round": 1, "prompt": "Linh is riding a bike for the first time today. Describe her earlier experience using never and before.", "hints": "Linh / never / ride / a bike / before", "starter": "Linh", "accepted": ["Linh has never ridden a bike before."], "why": "Ride → ridden after has. Never means no earlier experience.", "image": "assets/bike.webp", "clue": "", "ref": 0}, {"round": 1, "prompt": "Write a first-time sentence about Linh riding a bike.", "hints": "this / first time / Linh / ride / a bike", "starter": "This is", "accepted": ["This is the first time Linh has ridden a bike."], "why": "Use This is the first time + subject + has + ridden.", "image": "assets/bike.webp", "clue": "", "ref": 0}, {"round": 2, "prompt": "Decode the clues. Write one complete sentence using never and visit.", "hints": "I / never / visit / Cambodia / before", "starter": "I", "accepted": ["I have never visited Cambodia before."], "why": "Use have with I. Visit is regular: visited.", "image": null, "clue": "CAMBODIA  |  EARLIER VISITS: 0", "ref": 1}, {"round": 2, "prompt": "Emma last washed her car two months ago. Use not and for.", "hints": "Emma / not wash / her car / two months", "starter": "Emma", "accepted": ["Emma has not washed her car for two months."], "why": "Has not + washed + for two months describes the time since the last wash.", "image": null, "clue": "LAST CAR WASH  |  2 MONTHS AGO", "ref": 0}, {"round": 2, "prompt": "We moved here in 2021 and still live here. Use live and since.", "hints": "we / live / here / 2021", "starter": "We", "accepted": ["We have lived here since 2021.", "We have been living here since 2021."], "why": "Since + 2021 gives the starting year.", "image": null, "clue": "HOME  |  2021 → NOW", "ref": 1}, {"round": 2, "prompt": "Tom is taking his first flight today. Describe his earlier experience with never, fly and before.", "hints": "Tom / never / fly / on a plane / before", "starter": "Tom", "accepted": ["Tom has never flown on a plane before.", "Tom has never flown in a plane before.", "Tom has never flown by plane before."], "why": "Fly → flown. Has never flown describes no earlier flying experience.", "image": null, "clue": "TOM  |  EARLIER FLIGHTS: 0", "ref": 0}, {"round": 2, "prompt": "I began studying English five years ago and still study it. Use study and for.", "hints": "I / study / English / five years", "starter": "I", "accepted": ["I have studied English for five years.", "I have been studying English for five years."], "why": "For + five years gives a duration.", "image": null, "clue": "ENGLISH STUDY  |  5 YEARS → NOW", "ref": 1}, {"round": 2, "prompt": "Anna is meeting her new teacher for the first time. Use This is the first time.", "hints": "Anna / meet / her new teacher", "starter": "This is", "accepted": ["This is the first time Anna has met her new teacher."], "why": "Meet → met. Use has with Anna.", "image": null, "clue": "ANNA + NEW TEACHER  |  FIRST MEETING", "ref": 0}, {"round": 2, "prompt": "We have not visited our grandparents for six weeks. Use The last time.", "hints": "we / visit / our grandparents / six weeks ago", "starter": "The last time", "accepted": ["The last time we visited our grandparents was six weeks ago."], "why": "Use past simple visited, then was + six weeks ago.", "image": null, "clue": "GRANDPARENTS  |  LAST VISIT: 6 WEEKS AGO", "ref": 0}, {"round": 2, "prompt": "David last played chess in 2019. Use not and since.", "hints": "David / not play / chess / 2019", "starter": "David", "accepted": ["David has not played chess since 2019."], "why": "Use since + a starting point. Do not use for 2019.", "image": null, "clue": "DAVID + CHESS  |  LAST GAME: 2019", "ref": 0}, {"round": 3, "prompt": "She has not visited Can Tho for three years.", "hints": "Keep the meaning.", "starter": "The last time", "accepted": ["The last time she visited Can Tho was three years ago."], "why": "Change has not visited + for into The last time + visited + was … ago.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "We last saw Jack two months ago.", "hints": "Use not and for.", "starter": "We", "accepted": ["We have not seen Jack for two months."], "why": "See → seen after have; use for two months.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "He has not ridden a bike for five years.", "hints": "Keep the meaning.", "starter": "The last time", "accepted": ["The last time he rode a bike was five years ago."], "why": "Past simple: ride → rode. Past participle: ridden.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "The last time Lan wrote to me was four weeks ago.", "hints": "Use not and for.", "starter": "Lan", "accepted": ["Lan has not written to me for four weeks."], "why": "Write → wrote → written. Use written after has.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "They have not eaten out since 2020.", "hints": "Use last and keep the year.", "starter": "They", "accepted": ["They last ate out in 2020.", "They ate out for the last time in 2020."], "why": "A starting year becomes in 2020 when describing the last event in the past.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "I last wore this coat last winter.", "hints": "Use not and since.", "starter": "I", "accepted": ["I have not worn this coat since last winter."], "why": "Wear → worn. Since last winter names the last starting point.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "This is the first time I have met her.", "hints": "Use never or not, and before.", "starter": "I", "accepted": ["I have never met her before.", "I have not met her before."], "why": "The first-time structure describes no earlier experience.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "He is riding a horse now. Before today, he had never ridden one.", "hints": "Combine the information into a first-time sentence.", "starter": "This is", "accepted": ["This is the first time he has ridden a horse."], "why": "The current ride and absence of earlier rides justify This is the first time.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "This is the first time we have flown on a plane.", "hints": "Use never or not, and before.", "starter": "We", "accepted": ["We have never flown on a plane before.", "We have not flown on a plane before.", "We have never flown in a plane before.", "We have never flown by plane before."], "why": "Fly → flown after have.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "This is the first time Tom has made a pizza.", "hints": "Use never or not, and before.", "starter": "Tom", "accepted": ["Tom has never made a pizza before.", "Tom has not made a pizza before."], "why": "Use has never + made + before.", "image": null, "clue": "", "ref": 0}, {"round": 3, "prompt": "Lan began living in Da Nang in 2021 and still lives there.", "hints": "Use live and since.", "starter": "Lan", "accepted": ["Lan has lived in Da Nang since 2021.", "Lan has been living in Da Nang since 2021."], "why": "Since introduces 2021; the present perfect links the past with now.", "image": null, "clue": "", "ref": 1}, {"round": 3, "prompt": "I started learning English four years ago and still learn it.", "hints": "Use learn and for.", "starter": "I", "accepted": ["I have learned English for four years.", "I have learnt English for four years.", "I have been learning English for four years."], "why": "For gives a duration. Learned and learnt are both valid participles.", "image": null, "clue": "", "ref": 1}, {"round": 3, "prompt": "She has worked as a teacher for ten years and still does.", "hints": "Use started and ago.", "starter": "She", "accepted": ["She started working as a teacher ten years ago.", "She started to work as a teacher ten years ago."], "why": "Present perfect + for a duration can identify when a continuing activity started.", "image": null, "clue": "", "ref": 1}, {"round": 3, "prompt": "This is the first time the children have seen a real whale.", "hints": "Use never or not, and before.", "starter": "The children", "accepted": ["The children have never seen a real whale before.", "The children have not seen a real whale before."], "why": "The children is plural, so use have. See → seen.", "image": null, "clue": "", "ref": 0}];
+const ROUNDS=['Picture to sentence','Decode the clues','Keep the same meaning'];
+const $=id=>document.getElementById(id);
+let state=[],pos=0,player='',soundOn=true,audioCtx=null,roundTimer=null,attemptId='',startedAt=0,finished=false;
+const totalRounds=3;
+function points(){return state.reduce((n,s)=>n+(s.firstCorrect===true?1:0),0)}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+function animateScore() {
+  const el=$("score");
+  el.textContent=points();
+  el.classList.remove("score-pulse");
+  void el.offsetWidth;
+  el.classList.add("score-pulse");
+}
+function toastRound(round){
+  if(roundTimer)clearTimeout(roundTimer);
+  $("roundToastText").textContent="Round "+round+" / "+totalRounds;
+  $("roundToast").classList.remove("hidden");
+  chime("round");
+  roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),900);
+}
+function setScreen(id){
+  ["startScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+
+function normalize(s){
+ const nums={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
+ return s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bhasn't\b/g,'has not').replace(/\bhaven't\b/g,'have not').replace(/\bit's\b/g,'it is').replace(/\b(i|we|they|you)'ve\b/g,'$1 have').replace(/\b(he|she)'s\b/g,'$1 has').replace(/\b(mai|nam|linh|emma|tom|anna|david|lan)'s\b/g,'$1 has').replace(/\b(?:this is|it is)\b/g,'this is').replace(/\b\d+\b/g,n=>nums[n]||n).replace(/[.!?,;:]/g,'').replace(/\s+/g,' ').trim();
+}
+function matches(q,value){const n=normalize(value);return q.accepted.some(a=>normalize(a)===n)}
+function start(){const name=$('nameInput').value.trim();if(!name){$('nameInput').setCustomValidity('Please enter your name first.');$('nameInput').reportValidity();return}player=name;restart()}
+function restart(){if(!player)return;attemptId=window.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);startedAt=Date.now();finished=false;pos=0;state=QUESTIONS.map(()=>({draft:'',firstAnswer:'',firstCorrect:null,solved:false,revealed:false,checks:0,message:''}));$('total').textContent=QUESTIONS.length;setScreen('gameScreen');render();toastRound(1)}
+function render(){
+ const q=QUESTIONS[pos],s=state[pos];$('roundPill').textContent='Round '+q.round+' / 3';$('questionPill').textContent='Question '+(pos+1)+' / '+QUESTIONS.length;$('score').textContent=points();$('bar').style.width=state.filter(s=>s.solved||s.revealed).length/QUESTIONS.length*100+'%';$('kicker').textContent='Write · '+(pos+1)+' of '+QUESTIONS.length;$('title').textContent=ROUNDS[q.round-1];$('instruction').textContent=q.round===3?'Rewrite using the given beginning. Keep the meaning.':'Use the picture or clues and the word hints to write one complete sentence.';
+ const visual=$('visual');visual.replaceChildren();visual.classList.toggle('hidden',!q.image);if(q.image){const img=document.createElement('img');img.src=q.image;img.alt={sushi:'Mai tasting sushi at a restaurant.',guitar:'Nam playing the guitar.',reunion:'Two friends meeting again in a park.',bike:'Linh riding a bike.'}[q.image.split('/').pop().split('.')[0]];visual.appendChild(img)}
+ $('clue').classList.toggle('hidden',!q.clue);$('clue').textContent=q.clue;$('question').textContent=q.prompt;$('hint').textContent='Word hints: '+q.hints;$('starter').textContent=q.starter+' …';$('sentence').value=s.draft;$('sentence').disabled=s.solved||s.revealed;$('checkBtn').disabled=s.solved||s.revealed;
+ $('revealBtn').classList.toggle('hidden',s.firstCorrect===null||s.solved||s.revealed);
+ $('feedback').textContent=s.message;$('feedback').className='feedback'+(s.firstCorrect===null?'':s.solved?' success':' error');
+ $('model').classList.toggle('hidden',!s.revealed);$('model').textContent=s.revealed?'Model: '+q.accepted[0]+' '+q.why:'';
+ $('reference').classList.toggle('hidden',s.firstCorrect===null);$('reference').open=false;$('rule').textContent=q.ref===0?'Have/has not + V3 + for a period → The last time + past simple + was + period + ago. This is the first time + have/has + V3 → have/has never (or not) + V3 + before.':'Use have/has + V3 for experience or an activity continuing to now. Since introduces a starting point; for introduces a duration.';$('sourceImage').src=q.ref===0?'assets/source-rewrites.webp':'assets/source-uses.webp';
+ $('backBtn').disabled=pos===0;$('nextBtn').disabled=!s.solved&&!s.revealed;$('nextBtn').textContent=pos===QUESTIONS.length-1?'Finish':'Next';$('nextBtn').classList.toggle('ready',s.solved||s.revealed);
+}
+function diagnose(value,q){
+ const n=normalize(value);
+ if(!n.startsWith(normalize(q.starter)+' '))return 'Begin your sentence with “'+q.starter+'”.';
+ if(/\b(he|she|mai|nam|linh|emma|tom|anna|david|lan) have\b/.test(n)||/\b(i|we|they|children) has\b/.test(n))return 'Check the subject: I/we/they take have; he/she takes has.';
+ if(/\b(have|has) (never |not )?(eat|ate|ride|rode|see|saw|write|wrote|fly|flew|wear|wore|meet)\b/.test(n))return 'Check the verb after have/has. Use its past participle (V3), not its base form or past simple.';
+ if(/\bfor (202\d|201\d|last winter)\b/.test(n)||/\bsince (one|two|three|four|five|six|ten) (years?|months?|weeks?)\b/.test(n))return 'Use since with a starting point and for with a length of time.';
+ return q.starter==='The last time'?'Check the past-simple verb, was, and the time expression ending in ago.':'Check the verb form, the time phrase and the word hints. Keep all the original information.';
+}
+function check(e){if(e)e.preventDefault();if(finished)return;const s=state[pos],q=QUESTIONS[pos];if(s.solved||s.revealed)return;const value=$('sentence').value.trim();if(!value){$('feedback').textContent='Write a sentence before checking.';$('sentence').focus();return}s.draft=value;const correct=matches(q,value);if(s.firstCorrect===null){s.firstCorrect=correct;s.firstAnswer=value} s.checks++;
+ if(correct){s.solved=true;s.message=(s.firstCorrect?'Correct! +1 point. ':'Correct after revision! Your first-check score stays the same. ')+q.why;chime('correct');particles(20)}else{s.message='Incorrect for this prompt. '+diagnose(value,q)+' You can revise or show a model answer.';chime('wrong')}
+ render();animateScore();if(!correct)$('sentence').focus();
+}
+function reveal(){const s=state[pos];if(s.firstCorrect===null||s.solved||s.revealed)return;s.revealed=true;s.message='Model answer revealed. No point for this question.';render()}
+function next(){if(finished)return;const s=state[pos];if(!s.solved&&!s.revealed)return;if(pos===QUESTIONS.length-1){finish();return}const prev=QUESTIONS[pos].round;pos++;render();if(prev!==QUESTIONS[pos].round)toastRound(QUESTIONS[pos].round);$('title').scrollIntoView({block:'start',behavior:'instant'})}
+function back(){if(!finished&&pos>0){pos--;render()}}
+async function finish(){
+ if(finished||state.some(s=>!s.solved&&!s.revealed))return;finished=true;const id=attemptId,score=points(),percentage=Math.round(score/QUESTIONS.length*100);setScreen('resultScreen');$('playerResult').textContent=player;$('finalPoints').textContent=score;$('finalTotal').textContent=QUESTIONS.length;$('resultMessage').textContent=percentage+'% correct on the first check · '+state.filter(s=>s.solved).length+' sentences completed correctly.';chime('finish');particles(100);
+ $('review').replaceChildren();QUESTIONS.forEach((q,i)=>{const a=document.createElement('article');const h=document.createElement('strong');h.textContent=(i+1)+'. '+q.prompt;const p=document.createElement('p');p.textContent='First answer: '+state[i].firstAnswer+'\nFinal answer: '+state[i].draft+'\nModel: '+q.accepted[0]+'\n'+q.why;a.appendChild(h);a.appendChild(p);$('review').appendChild(a)});
+ const payload={studentName:player,gameTitle:document.title,score,total:QUESTIONS.length,percentage,durationSeconds:Math.round((Date.now()-startedAt)/1000),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href};try{const k='presentPerfectRewriteAttempts',rows=JSON.parse(localStorage.getItem(k)||'[]');if(!rows.some(r=>r.attemptId===id)){rows.unshift(payload);localStorage.setItem(k,JSON.stringify(rows.slice(0,50)))}}catch(_){}
+ if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';return}
+ $('recordStatus').textContent='Sending score to your teacher…';try{const r=window.TeacherRecords?await window.TeacherRecords.submit(payload):{sent:false};if(attemptId===id)$('recordStatus').textContent=r.sent?'✅ Score sent to your teacher.':'⚠️ Result saved on this device. Could not send right now.'}catch(_){if(attemptId===id)$('recordStatus').textContent='⚠️ Result saved on this device. Could not send right now.'}
+}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn))}
+$('startBtn').onclick=start;$('nameInput').oninput=()=>$('nameInput').setCustomValidity('');$('nameInput').onkeydown=e=>{if(e.key==='Enter')start()};$('writeForm').onsubmit=check;$('sentence').oninput=()=>state[pos].draft=$('sentence').value;$('sentence').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')check(e)};$('revealBtn').onclick=reveal;$('nextBtn').onclick=next;$('backBtn').onclick=back;$('restartBtn').onclick=restart;$('playAgainBtn').onclick=restart;$('soundBtn').onclick=toggleSound;
+
+</script>
+</body>
+</html>
