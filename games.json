@@ -412,5 +412,11 @@
     "description": "Look–write–share: 4 partner speaking activities, 16 three-picture sentences and 14 meaning-preserving rewrites. A2–B1.",
     "level": "A2–B1 · Writing",
     "path": "./present-perfect-rewrite/"
+  },
+  {
+    "title": "Handmade Shopping Quest",
+    "description": "26 activities from the supplied NotOnTheHighStreet.com article: 12 reading questions, 8 vocabulary choices and 6 sentence builders. Full readable text, original source image, three adventure zones and treasure rewards. No timer.",
+    "level": "A2–B1 · Reading",
+    "path": "./handmade-shopping-quest/"
   }
 ]
