@@ -418,5 +418,11 @@
     "description": "26 activities from the supplied NotOnTheHighStreet.com article: 12 reading questions, 8 vocabulary choices and 6 sentence builders. Full readable text, original source image, three adventure zones and treasure rewards. No timer.",
     "level": "A2–B1 · Reading",
     "path": "./handmade-shopping-quest/"
+  },
+  {
+    "title": "Daisy’s Family Quest",
+    "description": "24 Movers activities from Daisy’s family tree: 8 tap-a-person questions, 2 choose-two pairs, all 7 worksheet counting blanks plus a total, and 6 sentence builders. Original tree, bigger-picture view, simple feedback and three treasure rounds. No timer.",
+    "level": "A1 · Movers",
+    "path": "./daisy-family-quest/"
   }
 ]
