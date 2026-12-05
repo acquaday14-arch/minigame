@@ -436,5 +436,11 @@
     "description": "32 KET activities: 12 time choices, 10 place gaps, 6 sentence builders and 4 everyday conversations. Clock times, days, months, dates, holidays, surfaces, containers and transport. No timer.",
     "level": "A2 · KET",
     "path": "./in-on-at-quest/"
+  },
+  {
+    "title": "Agree & Disagree Quest",
+    "description": "24 activities from both supplied images: 10 expression checks, 7 sentence builders and all 7 discussion statements. Original images, vocabulary support, two sample viewpoints after speaking and a self/partner/teacher checklist. 38 points; no timer.",
+    "level": "A2–B1 · Speaking",
+    "path": "./agree-disagree-quest/"
   }
 ]
