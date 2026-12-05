@@ -424,5 +424,11 @@
     "description": "24 Movers activities from Daisy’s family tree: 8 tap-a-person questions, 2 choose-two pairs, all 7 worksheet counting blanks plus a total, and 6 sentence builders. Original tree, bigger-picture view, simple feedback and three treasure rounds. No timer.",
     "level": "A1 · Movers",
     "path": "./daisy-family-quest/"
+  },
+  {
+    "title": "Have To Quest",
+    "description": "30 KET activities: 10 grammar choices, 8 typed gaps, 8 sentence builders and 4 short-answer dialogues. Have to, has to, negatives, questions and no necessity. Original grammar page after answers. No timer.",
+    "level": "A2 · KET",
+    "path": "./have-to-quest/"
   }
 ]
