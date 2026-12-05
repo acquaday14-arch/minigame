@@ -448,5 +448,11 @@
     "description": "36 syllabus-based English activities: sets and elements, roster/set-builder forms, cardinality, empty sets, subsets, whole/natural numbers, Roman numerals, operation vocabulary, properties, remainders and powers. Choices, select-all tasks, number gaps and sentence builders. Source excerpts after answers. No timer.",
     "level": "A2–B1 · Maths in English",
     "path": "./sets-powers-quest/"
+  },
+  {
+    "title": "Real Numbers & Angles Quest",
+    "description": "36 syllabus-based activities: rational/irrational and real numbers, fraction calculations, roots, absolute value, rounding, lines and angle pairs. Matching, typed answers and 4 drag-or-tap sentence builders. Source overview questions and labelled diagrams. No timer.",
+    "level": "A2–B1 · Maths in English",
+    "path": "./real-numbers-angles/"
   }
 ]
