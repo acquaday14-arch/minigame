@@ -128,6 +128,7 @@
 
   
 h1{line-height:1.1;font-size:clamp(32px,5vw,52px)}.card{width:100%}.stage{padding:25px}.question{font-size:clamp(23px,3vw,30px);line-height:1.4}.question-label{font-size:17px;color:#6d579f;text-transform:uppercase}.btn{font-size:21px;min-height:50px}.start label{display:block;font-size:23px}.start p{line-height:1.6}.start input{font-size:23px}.matching{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}.match-column h2{font-size:25px;margin:0 0 14px;color:#4b32bf}.match-column{min-width:0}.match-card{display:block;width:100%;text-align:left;font-size:clamp(21px,2vw,26px);line-height:1.45;min-height:112px;padding:18px;border:3px solid #d8cdf5;border-radius:18px;background:#faf8ff;color:#20285c;cursor:pointer;margin-bottom:14px;overflow-wrap:anywhere;transition:.15s}.match-card:hover{border-color:#9f7ceb}.match-card:active{transform:scale(.98)}.match-card.selected{border-color:#5b36d6;background:#eee6ff;box-shadow:0 0 0 3px #e1d6ff}.match-card.paired{background:#edf7ff;border-color:#8fc8f3}.match-card.good{background:#e8fff3;border-color:#55bd90}.match-card.bad{background:#fff0f1;border-color:#ed8195}.match-card small{display:block;font-size:17px;font-weight:600;margin-top:8px;color:#4f5f7c}.match-card:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}.match-card:disabled{cursor:default}.match-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:15px 0}.check{background:#6040d7;color:white;border-color:#6040d7}.hint{padding:14px 18px;background:#eef9ff;font-size:20px;line-height:1.5;border-radius:15px}.muted{font-size:18px;line-height:1.5;color:#5b607d}.feedback{font-size:23px;line-height:1.5}#progressLabel{padding:10px;font-size:18px}.completed-opinion{padding:18px;background:#f2edff;border-radius:16px;font-size:24px;line-height:1.5;margin:15px 0}.completed-opinion strong{color:#4b32bf}.completed-opinion p{margin:8px 0}.read-aloud{padding:15px;background:#e8fbf2;border-radius:15px;font-size:21px;line-height:1.5}details{font-size:19px;margin:14px 0;line-height:1.5}summary{cursor:pointer;padding:12px;background:#f3efff;border-radius:12px}details img{display:block;max-width:100%;width:100%;height:auto;margin-top:12px}.top{gap:10px}.instruction{line-height:1.5}.question-label{margin:0}.start{padding:38px 24px}#selectionHelp{min-height:30px}.completed-opinion a{font-size:18px}@media(max-width:700px){body{padding:6px}.app{width:100%}.top{padding:15px}.pill{padding:9px;font-size:16px}.stage{padding:20px 12px}.card{padding:16px}.controls{gap:8px}.mid-actions{flex-wrap:wrap}.controls .mid-actions .btn{font-size:18px}.matching{gap:10px}.match-card{font-size:21px;padding:12px}.match-column h2{font-size:21px}}@media(max-width:480px){.matching{grid-template-columns:1fr}.match-card{min-height:80px}.question{font-size:24px}}
+.sort-bank h2,.sort-bin h2{font-size:26px;color:#4b32bf;margin:10px 0}.pending-grid,.sort-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sort-bank{margin:20px 0}.sort-card{font-size:22px;min-height:95px;margin:0 0 12px}.sort-groups{margin-top:20px}.sort-bin{padding:16px;border:3px solid #cfc3ef;border-radius:20px;min-width:0}.sort-bin.agree{background:#f0fff6;border-color:#8bd5ad}.sort-bin.disagree{background:#fff5f7;border-color:#eda8bc}.sort-target{width:100%;margin-bottom:18px;background:#fff}.placed{min-height:100px}.sort-card.selected{box-shadow:0 0 0 4px #c6b4fd}.sort-bin .match-card{background:white}@media(max-width:600px){.pending-grid{grid-template-columns:1fr}.sort-groups{gap:10px}.sort-bin{padding:10px}.sort-card{font-size:20px;padding:12px}.sort-target{font-size:18px;padding:10px}}@media(max-width:420px){.sort-groups{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -137,7 +138,7 @@ h1{line-height:1.1;font-size:clamp(32px,5vw,52px)}.card{width:100%}.stage{paddin
         <div class="stars">⭐ ✨ ⭐</div>
         <div class="kicker">Guided matching · No timer</div>
         <h1>Agree &amp; Disagree Quest</h1>
-        <p>7 statements · 14 opinion matches.<br>Column A: agree/disagree openings.<br>Column B: reasons beginning with because.<br>Tap one opening, then its matching reason. Read the completed opinions aloud.</p>
+        <p>Two friendly rounds for all 7 statements.<br>Round 1: match 14 opinion openings and reasons.<br>Round 2: sort 28 new opinions into Agree or Disagree.<br>Tap to match or sort, then read the opinions aloud.</p>
         <label for="nameInput">Your name</label><br><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name">
         <br>
         <p id="nameError" role="alert"></p><button class="btn" id="startBtn">Start Challenge</button>
@@ -203,7 +204,9 @@ const QUESTIONS=[
     "start": "I don’t think that’s true",
     "end": "because families can show love without buying gifts."
    }
-  ]
+  ],
+  "kind": "match",
+  "topic": 1
  },
  {
   "title": "Opening hours",
@@ -219,7 +222,9 @@ const QUESTIONS=[
     "start": "I see your point, but I disagree",
     "end": "because keeping a shop open all night costs a lot of money."
    }
-  ]
+  ],
+  "kind": "match",
+  "topic": 2
  },
  {
   "title": "Choosing where to buy meat",
@@ -235,7 +240,9 @@ const QUESTIONS=[
     "start": "I have a different opinion",
     "end": "because I think every shop needs to store meat carefully."
    }
-  ]
+  ],
+  "kind": "match",
+  "topic": 3
  },
  {
   "title": "Children’s clothes & shoes",
@@ -251,7 +258,9 @@ const QUESTIONS=[
     "start": "I understand what you mean. However, I disagree",
     "end": "because I think comfortable shoes are worth paying more for."
    }
-  ]
+  ],
+  "kind": "match",
+  "topic": 4
  },
  {
   "title": "Friends & honest opinions",
@@ -267,7 +276,9 @@ const QUESTIONS=[
     "start": "I disagree with this statement",
     "end": "because I think friends should be honest about their concerns."
    }
-  ]
+  ],
+  "kind": "match",
+  "topic": 5
  },
  {
   "title": "Family & jobs",
@@ -283,7 +294,9 @@ const QUESTIONS=[
     "start": "I don’t think that’s true",
     "end": "because a boss’s child might have the right skills for the job."
    }
-  ]
+  ],
+  "kind": "match",
+  "topic": 6
  },
  {
   "title": "Children & work",
@@ -299,13 +312,226 @@ const QUESTIONS=[
     "start": "I see your point, but I have a different opinion",
     "end": "because I think a little supervised help after school can be useful."
    }
+  ],
+  "kind": "match",
+  "topic": 7
+ },
+ {
+  "title": "Celebrations & shopping",
+  "statement": "Mother’s Day and Father’s Day are just commercial opportunities for shops to sell more.",
+  "image": "assets/topic-1.webp",
+  "gloss": "commercial = related to selling; opportunity = a chance",
+  "topic": 1,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "These days are mainly a way for shops to make money.",
+    "group": "agree",
+    "why": "This supports the statement that the days are mainly commercial."
+   },
+   {
+    "text": "The main purpose of these days is to sell more gifts.",
+    "group": "agree",
+    "why": "This also treats selling as the main purpose."
+   },
+   {
+    "text": "These days are about showing love, not just buying presents.",
+    "group": "disagree",
+    "why": "This challenges the word just in the statement: there are other purposes."
+   },
+   {
+    "text": "These days can bring families closer, even without expensive gifts.",
+    "group": "disagree",
+    "why": "This gives the days a purpose beyond shopping."
+   }
+  ]
+ },
+ {
+  "title": "Opening hours",
+  "statement": "A chemist’s should be open 24 hours a day.",
+  "image": "assets/topic-2.webp",
+  "gloss": "chemist’s = a pharmacy; 24 hours a day = all day and all night",
+  "topic": 2,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "Every chemist’s should stay open all night for people who need one.",
+    "group": "agree",
+    "why": "Staying open all night supports 24-hour opening."
+   },
+   {
+    "text": "People should be able to visit a chemist’s at any time of day or night.",
+    "group": "agree",
+    "why": "Any time of day or night supports 24-hour service."
+   },
+   {
+    "text": "Chemists should close at night so their staff can rest.",
+    "group": "disagree",
+    "why": "Closing at night opposes 24-hour opening."
+   },
+   {
+    "text": "Keeping a chemist’s open all night is too expensive to be a good idea.",
+    "group": "disagree",
+    "why": "This argues against all-night opening because of its cost."
+   }
+  ]
+ },
+ {
+  "title": "Choosing where to buy meat",
+  "statement": "It’s safer to eat meat bought from a butcher’s or a market than from a supermarket.",
+  "image": "assets/topic-3.webp",
+  "gloss": "butcher’s = a shop selling meat; safer = less dangerous",
+  "topic": 3,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "I would feel safer buying meat from my local butcher than from a supermarket.",
+    "group": "agree",
+    "why": "The speaker prefers the butcher as the safer choice."
+   },
+   {
+    "text": "In my opinion, market meat is the safer choice.",
+    "group": "agree",
+    "why": "This opinion supports the market as safer."
+   },
+   {
+    "text": "I do not think meat is safer just because it comes from a market.",
+    "group": "disagree",
+    "why": "This challenges the claim that the place of sale makes it safer."
+   },
+   {
+    "text": "I would trust supermarket meat just as much as meat from a butcher.",
+    "group": "disagree",
+    "why": "Equal trust challenges the claim that the butcher is safer."
+   }
+  ]
+ },
+ {
+  "title": "Children’s clothes & shoes",
+  "statement": "There’s no point in spending much on children’s clothes and shoes because they don’t last for long.",
+  "image": "assets/topic-4.webp",
+  "gloss": "there’s no point in = it is not useful to; last = remain usable",
+  "topic": 4,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "Buying expensive clothes for children is a waste because they grow quickly.",
+    "group": "agree",
+    "why": "Calling it a waste supports the statement that spending a lot is not useful."
+   },
+   {
+    "text": "I would buy cheap children’s shoes because they will soon be too small.",
+    "group": "agree",
+    "why": "This gives a reason to avoid spending a lot."
+   },
+   {
+    "text": "It is worth paying more for children’s shoes if they are comfortable.",
+    "group": "disagree",
+    "why": "Worth paying more challenges the statement that there is no point in spending much."
+   },
+   {
+    "text": "Good-quality children’s clothes can be worth the extra money.",
+    "group": "disagree",
+    "why": "This gives a reason to pay more for some clothes."
+   }
+  ]
+ },
+ {
+  "title": "Friends & honest opinions",
+  "statement": "If you don’t like your friend’s partner, it’s better not to say so.",
+  "image": "assets/topic-5.webp",
+  "gloss": "partner = a boyfriend, girlfriend or spouse; say so = say that opinion",
+  "topic": 5,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "I would keep my opinion to myself to avoid hurting my friend.",
+    "group": "agree",
+    "why": "Keeping the opinion private supports not saying it."
+   },
+   {
+    "text": "It is better to stay quiet about a friend’s partner.",
+    "group": "agree",
+    "why": "Staying quiet directly supports the statement."
+   },
+   {
+    "text": "A close friend should be honest, even about a difficult topic.",
+    "group": "disagree",
+    "why": "The speaker values speaking honestly instead of staying quiet."
+   },
+   {
+    "text": "If I have a concern about my friend’s partner, I should explain it kindly.",
+    "group": "disagree",
+    "why": "Explaining the concern opposes keeping it unsaid."
+   }
+  ]
+ },
+ {
+  "title": "Family & jobs",
+  "statement": "There should be a law against a boss’s children being employed in his or her company.",
+  "image": "assets/topic-6.webp",
+  "gloss": "law against = a rule that bans something; employed = given a job",
+  "topic": 6,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "A boss’s children should not be allowed to work in that company.",
+    "group": "agree",
+    "why": "This supports excluding the boss’s children from jobs in the company."
+   },
+   {
+    "text": "I support a ban because other applicants need a fair chance.",
+    "group": "agree",
+    "why": "Supporting a ban agrees with the proposed law."
+   },
+   {
+    "text": "A boss’s child should be allowed to apply if they have the right skills.",
+    "group": "disagree",
+    "why": "Allowing an application opposes a ban."
+   },
+   {
+    "text": "Family members should have the same chance to get a job as everyone else.",
+    "group": "disagree",
+    "why": "Equal chances oppose automatically banning family members."
+   }
+  ]
+ },
+ {
+  "title": "Children & work",
+  "statement": "Children under the age of 15 should be banned from working in companies or small local businesses.",
+  "image": "assets/topic-7.webp",
+  "gloss": "under the age of 15 = younger than 15; banned = not allowed",
+  "topic": 7,
+  "kind": "sort",
+  "items": [
+   {
+    "text": "Children under 15 should focus on school instead of having a job.",
+    "group": "agree",
+    "why": "This supports keeping children under 15 out of jobs."
+   },
+   {
+    "text": "I support a ban on jobs for children under 15.",
+    "group": "agree",
+    "why": "Supporting a ban directly agrees with the statement."
+   },
+   {
+    "text": "Some supervised work after school could be allowed for children under 15.",
+    "group": "disagree",
+    "why": "Allowing some work opposes a complete ban."
+   },
+   {
+    "text": "Children under 15 should be allowed to do a few safe jobs.",
+    "group": "disagree",
+    "why": "Allowing a few jobs opposes a complete ban."
+   }
   ]
  }
 ];
-const $=id=>document.getElementById(id),TOTAL=QUESTIONS.reduce((n,q)=>n+q.pairs.length,0);
+
+const $=id=>document.getElementById(id),TOTAL=QUESTIONS.reduce((n,q)=>n+(q.kind==='sort'?q.items.length:q.pairs.length),0);
 let pos=0,player='',soundOn=true,audioCtx=null,startedAt=null,attemptId='',finished=false,state=[];
-function shuffled(){return Math.random()<.5?[0,1]:[1,0];}
-function fresh(){return QUESTIONS.map(()=>({done:false,earned:0,matches:[null,null],selected:null,leftOrder:shuffled(),rightOrder:shuffled()}));}
+function shuffled(n=2){const order=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}return order;}
+function fresh(){return QUESTIONS.map(q=>q.kind==='sort'?{done:false,earned:0,groups:q.items.map(()=>null),selected:null,order:shuffled(q.items.length)}:{done:false,earned:0,matches:[null,null],selected:null,leftOrder:shuffled(),rightOrder:shuffled()});}
 function points(){return state.reduce((n,s)=>n+s.earned,0);}
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function btn(text,fn,cls='btn'){const b=node('button',cls,text);b.type='button';b.onclick=fn;return b;}
@@ -364,14 +590,19 @@ function setScreen(id){
 function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Please enter your name first.';$('nameInput').focus();return;}player=name;restart();}
 function restart(){startedAt=Date.now();attemptId=window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);finished=false;pos=0;state=fresh();setScreen('gameScreen');render();}
 function render(){
- const q=QUESTIONS[pos],s=state[pos];$('roundPill').textContent='Statement '+(pos+1)+' / 7';$('score').textContent=points();$('total').textContent=TOTAL;$('questionPill').textContent='2 opinion pairs';
- const done=state.filter(s=>s.done).length;$('bar').style.width=done/QUESTIONS.length*100+'%';$('progressLabel').textContent=done+' / 7 statements completed';
- $('kicker').textContent='Match A → B';$('title').textContent=q.title;$('instruction').textContent='Tap a sentence opening in Column A. Then tap its reason in Column B.';$('question').textContent=q.statement;
- const activity=$('activity');activity.replaceChildren();activity.append(node('p','muted',q.gloss));const source=node('details');source.append(node('summary','','Read the original statement'));const img=node('img');img.src=q.image;img.alt='Original worksheet statement: '+q.statement;source.append(img);activity.append(source,node('p','hint','Match the two sample opinions. You can have a different opinion of your own.'));
- renderPairs();$('feedback').textContent=s.done?(s.earned===2?'Correct! Both pairs match. ⭐':'Some pairs do not match. Compare with the complete sentences below.'):'';$('feedback').className='feedback'+(s.done?(s.earned===2?' success':' error'):'');
- $('reference').classList.toggle('hidden',!s.done);$('reference').open=false;$('models').replaceChildren();if(s.done){q.pairs.forEach((pair,i)=>{const card=node('div','completed-opinion');card.append(node('strong','','Opinion '+(i+1)),node('p','',pair.start+' '+pair.end));$('models').append(card);});$('models').append(node('p','read-aloud','Read both opinions aloud with your partner. Which opinion is closer to your own?'));
+ const q=QUESTIONS[pos],st=state[pos],sorting=q.kind==='sort';$('roundPill').textContent=(sorting?'Sorting':'Matching')+' · '+q.topic+' / 7';$('score').textContent=points();$('total').textContent=TOTAL;$('questionPill').textContent=sorting?'4 new opinions':'2 opinion pairs';
+ const done=state.filter(s=>s.done).length;$('bar').style.width=done/QUESTIONS.length*100+'%';$('progressLabel').textContent=done+' / '+QUESTIONS.length+' activities completed';
+ $('kicker').textContent=sorting?'Sort Agree / Disagree':'Match A → B';$('title').textContent=q.title;$('instruction').textContent=sorting?'Tap an opinion card. Then tap Agree or Disagree to sort it.':'Tap a sentence opening in Column A. Then tap its reason in Column B.';$('question').textContent=q.statement;
+ const activity=$('activity');activity.replaceChildren();activity.append(node('p','muted',q.gloss));const source=node('details');source.append(node('summary','','Read the original statement'));const img=node('img');img.src=q.image;img.alt='Original worksheet statement: '+q.statement;source.append(img);activity.append(source,node('p','hint',sorting?'Does each opinion support or oppose the statement? Sort the sample opinions, even if your own view is different.':'Match the two sample opinions. You can have a different opinion of your own.'));
+ $('matching').className=sorting?'sorting':'matching';$('checkBtn').textContent=sorting?'Check sorting':'Check matches';$('clearBtn').textContent=sorting?'Clear sorting':'Clear matches';
+ if(sorting)renderSort();else renderPairs();
+ const max=sorting?q.items.length:q.pairs.length;$('feedback').textContent=st.done?(st.earned===max?(sorting?'Correct! All opinions sorted. ⭐':'Correct! Both pairs match. ⭐'):(sorting?st.earned+' / '+max+' correct. Check the explanations below.':'Some pairs do not match. Compare with the complete sentences below.')):'';$('feedback').className='feedback'+(st.done?(st.earned===max?' success':' error'):'');
+ $('reference').classList.toggle('hidden',!st.done);$('reference').open=false;$('models').replaceChildren();if(st.done){
+  if(sorting){q.items.forEach(item=>{const card=node('div','completed-opinion');card.append(node('strong','',item.group==='agree'?'Agree · supports the statement':'Disagree · opposes the statement'),node('p','',item.text),node('p','muted',item.why));$('models').append(card);});}
+  else{q.pairs.forEach((pair,i)=>{const card=node('div','completed-opinion');card.append(node('strong','','Opinion '+(i+1)),node('p','',pair.start+' '+pair.end));$('models').append(card);});}
+  $('models').append(node('p','read-aloud','Read the opinions aloud with your partner. Which opinion is closer to your own?'));
  }
- $('nextBtn').disabled=!s.done;$('nextBtn').classList.toggle('ready',s.done);$('nextBtn').textContent=pos===QUESTIONS.length-1?'See Results →':'Next →';$('backBtn').disabled=pos===0;
+ $('nextBtn').disabled=!st.done;$('nextBtn').classList.toggle('ready',st.done);$('nextBtn').textContent=pos===QUESTIONS.length-1?'See Results →':'Next →';$('backBtn').disabled=pos===0;
  const scene=$('gameScreen').querySelector('.stage');scene.classList.remove('fx-enter');void scene.offsetWidth;scene.classList.add('fx-enter');
 }
 function renderPairs(){
@@ -381,12 +612,23 @@ function renderPairs(){
  s.rightOrder.forEach((i,n)=>{const b=btn(String.fromCharCode(65+n)+'. '+q.pairs[i].end,()=>{if(s.done)return;if(s.selected===null){$('selectionHelp').textContent='Choose an opening in Column A first.';return;}const selected=s.selected;s.matches=s.matches.map((m,j)=>j!==selected&&m===i?null:m);s.matches[selected]=i;s.selected=null;renderPairs();},'match-card');b.dataset.right=String(i);b.disabled=s.done;const used=s.matches.indexOf(i);if(used!==-1){b.classList.add(s.done?(used===i?'good':'bad'):'paired');b.append(node('small','','Your match: '+(s.leftOrder.indexOf(used)+1)));}right.append(b);});box.append(left,right);
  const count=s.matches.filter(v=>v!==null).length;$('selectionHelp').textContent=s.done?'Matches saved.':s.selected!==null?'Now choose a reason in Column B.':count+' / 2 pairs linked. Tap an opening to change its match.';$('checkBtn').disabled=s.done||count!==2;$('clearBtn').disabled=s.done||count===0;
 }
-function clearMatches(){const s=state[pos];if(s.done)return;s.matches=[null,null];s.selected=null;renderPairs();}
-function checkMatches(){const s=state[pos];if(s.done||s.matches.some(m=>m===null))return;s.done=true;s.selected=null;s.earned=s.matches.reduce((n,m,i)=>n+(m===i?1:0),0);chime(s.earned===2?'correct':'wrong');if(s.earned===2)particles(24);render();animateScore();}
-function next(){if(!state[pos].done)return;if(pos===QUESTIONS.length-1){finish();return;}pos++;render();window.scrollTo?.({top:0,behavior:'instant'});}
+function renderSort(){
+ const q=QUESTIONS[pos],st=state[pos],box=$('matching');box.replaceChildren();const bank=node('section','sort-bank');bank.append(node('h2','','Opinion cards'));
+ function card(i){const item=q.items[i],b=btn(item.text,()=>{if(st.done)return;st.selected=st.selected===i?null:i;renderSort();},'match-card sort-card');b.dataset.opinion=String(i);b.disabled=st.done;b.setAttribute('aria-pressed',String(st.selected===i));b.classList.toggle('selected',st.selected===i);if(st.done){const correct=st.groups[i]===item.group;b.classList.add(correct?'good':'bad');b.append(node('small','',correct?'Correct group':'Correct group: '+(item.group==='agree'?'Agree':'Disagree')));}return b;}
+ const pending=node('div','pending-grid');st.order.filter(i=>st.groups[i]===null).forEach(i=>pending.append(card(i)));if(!pending.children.length)pending.append(node('p','muted','All four cards have been placed. You can move a card before checking.'));bank.append(pending);box.append(bank);
+ const groups=node('div','sort-groups');['agree','disagree'].forEach(group=>{const column=node('section','sort-bin '+group);const title=group==='agree'?'Agree':'Disagree';const target=btn('Place in '+title,()=>{if(st.done)return;if(st.selected===null){$('selectionHelp').textContent='Choose an opinion card first.';return;}st.groups[st.selected]=group;st.selected=null;renderSort();},'btn sort-target');target.dataset.group=group;target.disabled=st.done;column.append(node('h2','',title),node('p','muted',group==='agree'?'Supports the statement':'Opposes the statement'),target);const placed=node('div','placed');st.order.filter(i=>st.groups[i]===group).forEach(i=>placed.append(card(i)));if(!placed.children.length)placed.append(node('p','muted','No opinions here yet.'));column.append(placed);groups.append(column);});box.append(groups);
+ const count=st.groups.filter(g=>g!==null).length;$('selectionHelp').textContent=st.done?'Sorting saved.':st.selected!==null?'Choose Agree or Disagree for the selected opinion.':count+' / 4 opinions sorted. Tap a placed card to move it.';$('checkBtn').disabled=st.done||count!==4;$('clearBtn').disabled=st.done||(count===0&&st.selected===null);
+}
+function clearMatches(){const q=QUESTIONS[pos],st=state[pos];if(st.done)return;st.selected=null;if(q.kind==='sort'){st.groups=q.items.map(()=>null);renderSort();}else{st.matches=[null,null];renderPairs();}}
+function checkMatches(){const q=QUESTIONS[pos],st=state[pos];if(st.done)return;let max;
+ if(q.kind==='sort'){if(st.groups.some(g=>g===null))return;st.earned=st.groups.reduce((n,g,i)=>n+(g===q.items[i].group?1:0),0);max=q.items.length;}
+ else{if(st.matches.some(m=>m===null))return;st.earned=st.matches.reduce((n,m,i)=>n+(m===i?1:0),0);max=q.pairs.length;}
+ st.done=true;st.selected=null;chime(st.earned===max?'correct':'wrong');if(st.earned===max)particles(24);render();animateScore();
+}
+function next(){if(!state[pos].done)return;if(pos===QUESTIONS.length-1){finish();return;}const previous=QUESTIONS[pos].kind;pos++;render();if(previous!==QUESTIONS[pos].kind){chime('round');$('roundToastText').textContent='Sort the new opinions!';$('roundToast').classList.remove('hidden');setTimeout(()=>$('roundToast').classList.add('hidden'),900);}window.scrollTo?.({top:0,behavior:'instant'});}
 function back(){if(pos>0){pos--;render();}}
 function backup(payload){try{const key='miniGameTeacherRecordsBackupV1',rows=JSON.parse(localStorage.getItem(key)||'[]');if(!rows.some(r=>r.attemptId===payload.attemptId))rows.unshift(payload);localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));return true;}catch(_){return false;}}
-async function finish(){if(finished||state.some(s=>!s.done))return;finished=true;const submitting=attemptId,score=points();setScreen('resultScreen');$('playerResult').textContent=player;$('finalPoints').textContent=score;$('finalTotal').textContent=TOTAL;$('resultMessage').textContent=Math.round(score/TOTAL*100)+'% · '+score+' of 14 opinion pairs matched.';chime('finish');particles(100);if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';return;}
+async function finish(){if(finished||state.some(s=>!s.done))return;finished=true;const submitting=attemptId,score=points();setScreen('resultScreen');$('playerResult').textContent=player;$('finalPoints').textContent=score;$('finalTotal').textContent=TOTAL;$('resultMessage').textContent=Math.round(score/TOTAL*100)+'% · Matching: '+state.slice(0,7).reduce((n,s)=>n+s.earned,0)+'/14 · Sorting: '+state.slice(7).reduce((n,s)=>n+s.earned,0)+'/28.';chime('finish');particles(100);if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';return;}
  const payload={studentName:player,gameTitle:document.title,score,total:TOTAL,percentage:Math.round(score/TOTAL*100),durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:submitting,gameUrl:location.href};$('recordStatus').textContent='Sending score to your teacher…';try{if(!window.TeacherRecords)throw Error('helper unavailable');const result=await TeacherRecords.submit(payload);if(attemptId!==submitting)return;$('recordStatus').textContent=result.sent?'✅ Score sent to your teacher.':'Score kept on this device. Could not send right now.';}catch(_){const saved=backup(payload);if(attemptId===submitting)$('recordStatus').textContent=saved?'Score kept on this device. Could not send right now.':'Please show this result to your teacher; saving is unavailable.';}}
 function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
 $('startBtn').onclick=start;$('nameInput').onkeydown=e=>{if(e.key==='Enter')start();};$('checkBtn').onclick=checkMatches;$('clearBtn').onclick=clearMatches;$('nextBtn').onclick=next;$('backBtn').onclick=back;$('restartBtn').onclick=restart;$('playAgainBtn').onclick=restart;$('soundBtn').onclick=toggleSound;

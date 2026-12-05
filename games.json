@@ -439,8 +439,8 @@
   },
   {
     "title": "Agree & Disagree Quest",
-    "description": "Guided two-column matching for all 7 supplied statements: pair 2 agree/disagree openings with 2 because-reasons on each screen (14 pairs total). Tap to match, check, read completed opinions aloud. Original images; no definition quizzes, typing or word-order tasks. No timer.",
-    "level": "A2 · Guided opinion matching",
+    "description": "Two rounds for all 7 supplied statements: 14 two-column opinion matches, then 28 new contextual opinions to sort into Agree or Disagree. Tap-to-sort cards, answer explanations, source images and read-aloud prompts. 14 screens, 42 points. No definition quizzes or timer.",
+    "level": "A2 · Opinion matching & sorting",
     "path": "./agree-disagree-quest/"
   },
   {
