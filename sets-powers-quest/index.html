@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en" data-template-effects-version="2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maths Explorer: Sets & Powers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+    .multi-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.multi-grid .multi{min-width:85px;flex:1 1 180px}.multi-grid .multi.selected{border-color:#6541c7;background:#e8defd;box-shadow:0 0 0 3px #bba6ee}.multi-grid .multi[aria-pressed="true"]::before{content:"✓ ";color:#4a299d}.source-image{display:block;width:100%;height:auto;margin-top:12px}.source-caption{font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#667085;text-align:center}#sourceSupport details{margin-top:20px;border:2px solid #ddd2f4;border-radius:16px;padding:14px}#sourceSupport summary{cursor:pointer;font-size:21px;color:#4b339e}.answers{grid-template-columns:1fr}.answer{font-size:25px;line-height:1.35}.question{line-height:1.35}.card{width:min(900px,100%)}.controls .btn{font-size:20px}.instruction{line-height:1.4}.stage{min-height:0}.journey-head{font-size:21px}input:focus-visible{outline:4px solid #ffc84b;outline-offset:3px}.submitted{overflow-wrap:anywhere}@media(max-width:700px){.answer{font-size:23px}.card{padding:18px 12px}.multi-grid .multi{flex:1 1 130px}}
+    .journey{padding:22px 30px 12px;background:linear-gradient(180deg,#e9f9ff,#f1edff);border-bottom:2px solid #e4dcfb}.journey-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:23px;color:#432cb5}.islands{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.island{font:inherit;padding:12px 8px;border:2px solid #d1c4f2;border-radius:18px;background:#fff;color:#483489;font-size:19px;cursor:pointer}.island.current{background:#fff0bd;border-color:#e1a02f;box-shadow:0 4px 0 #edcb79}.island:disabled{opacity:.4;cursor:not-allowed}.trail{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;background:#dcefdc;border-radius:24px;border:2px dashed #a3c6a3}.stone{min-width:45px;min-height:45px;border-radius:50%;border:2px solid #c7bdde;background:#fff;font:inherit;font-size:21px;color:#504268;cursor:pointer;box-shadow:0 3px 0 #bcb2cd}.stone.here{background:#ffdf85;border:3px solid #8d5bce;transform:scale(1.12);animation:fx-float 2s infinite}.stone.won{background:#fff0a3}.stone.tried{background:#e8e4fa}.stone:disabled{opacity:.5;cursor:not-allowed}.pip{display:flex;align-items:center;justify-content:center;gap:12px}.pip p{font-size:21px;margin:14px 0}.explorer{font-size:36px}.chest{display:block;margin:0 auto 10px;background:#ffe29b;color:#6f4600;font-size:23px;border-color:#dcac4b;animation:fx-pulse 1.5s infinite}.intro-islands{font-size:clamp(28px,5vw,48px);margin:25px 0}.treasure-summary{font-size:45px;letter-spacing:8px;margin:15px}.stage{min-height:0;padding-top:20px}dialog{max-width:min(540px,90vw);border:4px solid #6844cb;border-radius:28px;padding:28px;text-align:center;color:#362675;font:inherit;box-shadow:0 20px 90px #36267555}dialog::backdrop{background:#2a1f5680}dialog h2{font-size:34px}dialog p{font-size:23px;line-height:1.5}.treasure-icon{font-size:80px}dialog .btn{font-size:22px;background:#6040d7;color:#fff}button:focus-visible{outline:4px solid #ef8e32;outline-offset:3px}@media(max-width:700px){.journey{padding:18px 14px 10px}.journey-head{font-size:20px}.islands{grid-template-columns:1fr 1fr}.island{font-size:18px}.stone{min-width:42px;min-height:42px}.pip p{font-size:19px}}
+    .activity{display:flex;flex-direction:column;gap:18px}.activity input{width:100%;font-size:28px;padding:18px;border:3px solid #d9cff8;border-radius:16px;color:#20285c}.check{background:#6040d7;color:white;font-size:24px}.built,.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.built{border:2px dashed #b49be9;min-height:100px;padding:16px;border-radius:18px;align-items:center}.bank{padding:10px}.word{font-size:24px}.word:disabled{opacity:.25;background:#ddd;transform:none}.answer{font-size:clamp(23px,3vw,28px)}.feedback{font-size:23px;line-height:1.5}.instruction{font-size:23px}.submitted{font-size:26px;text-align:center;overflow-wrap:anywhere}.start label{font-size:22px}.progress>div{width:0}button{touch-action:manipulation}.top{font-size:18px}@media(max-width:700px){.stage{min-height:0}.top{padding:16px 12px;gap:8px}.word{font-size:21px}.card{padding:18px 12px}.controls .mid-actions .btn{font-size:17px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="frame" id="startScreen">
+      <div class="start">
+        <div class="stars">⭐ ✨ ⭐</div>
+        <div class="kicker">Maths in English · Sets, Numbers & Powers</div>
+        <h1>Maths Explorer: Sets &amp; Powers</h1>
+        <p>36 challenges · 4 rounds · About 20–30 minutes · No timer</p>
+        <label for="nameInput">Student name</label><br><input maxlength="80" id="nameInput" placeholder="Enter your name">
+        <br>
+        <div class="intro-islands" aria-hidden="true">🫧 ➜ 🔢 ➜ 🧪 ➜ 🏰</div><p>Explore sets, numbers, operations and powers in English. Earn adventure stars, build a correct-answer streak and open treasure chests. Tap visited stepping stones to review.</p><button class="btn" id="startBtn">Start Adventure →</button>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="gameScreen">
+      <div class="top">
+        <div class="pill" id="roundPill">Round 1 / 3</div>
+        <div class="pill">⭐ <span id="score">0</span> / <span id="total">36</span> points</div>
+        <div class="pill" id="questionPill">Question 1 / 36</div>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+
+      <div class="journey" aria-label="Adventure map">
+        <div class="journey-head"><strong id="zoneName"></strong><span id="adventureStars">⭐ 0 stars</span><span id="streakCount">🔥 Streak 0</span></div>
+        <div class="islands" id="islands"></div>
+        <div class="trail" id="trail" aria-label="Stepping stones"></div>
+        <div class="pip"><span class="explorer" aria-hidden="true">🧑‍🚀</span><p id="pipMessage" aria-live="polite"></p></div>
+        <button class="btn chest hidden" id="chestBtn">🎁 Open treasure</button>
+      </div>
+      <div class="stage">
+        <div class="kicker" id="kicker">Quick choice · 1 of 4</div>
+        <h1 id="title">Choose the best answer</h1>
+        <div class="instruction" id="instruction">Pick the sentence that sounds natural.</div>
+
+        <div class="card">
+          <div class="question" id="question"></div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"></div><div id="sourceSupport"></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="backBtn">← Back</button>
+          <div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div>
+          <button class="btn next" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="resultScreen">
+      <div class="result-area">
+        <div class="result-stars">🌟 🎉 🌟</div>
+        <h1>Great Job, <span id="playerResult"></span>!</h1>
+        <div class="result-score"><span id="finalPoints">0</span>/<span id="finalTotal">36</span></div>
+        <p class="result-sub" id="resultMessage"></p>
+        <div class="treasure-summary" id="treasureSummary"></div><p class="result-sub" id="adventureResult"></p><p class="result-sub" id="recordStatus"></p>
+        <button class="btn" id="playAgainBtn">↻ Play Again</button>
+      </div>
+    </section>
+  <dialog id="treasureDialog" aria-labelledby="treasureTitle"><div class="treasure-icon" id="treasureIcon">💎</div><h2 id="treasureTitle">Treasure unlocked!</h2><p id="treasureText"></p><button class="btn" id="closeTreasure">Continue exploring →</button></dialog>
+  <div class="fx-particles" id="fxParticles" aria-hidden="true"></div>
+    <div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div>
+  </main>
+
+<script src="/minigame/shared/teacher-records-config.js"></script>
+<script src="/minigame/shared/teacher-records.js"></script>
+<script>
+
+const QUESTIONS=[{"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "Build the definition. Start with “A set”.", "explain": "A set is a well-defined collection of objects. Each object in it is an element.", "source": "assets/sets.webp", "instruction": "Tap the words in order. Tap a chosen word to undo.", "type": "order", "answer": "A set is a collection of objects."}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "A = {2, 4, 6}. Select every element that belongs to A.", "explain": "The elements of A are 2, 4 and 6. The numbers 3 and 5 do not belong to A.", "source": "assets/sets.webp", "instruction": "Select ALL correct answers, then check.", "type": "multi", "choices": ["2", "3", "4", "5", "6"], "correct": [0, 2, 4], "answer": "2, 4 and 6"}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "Which shows a set in tabular (roster) form?", "explain": "Tabular or roster form lists the elements inside braces. The set-builder option describes a rule.", "source": "assets/sets.webp", "instruction": "Choose the best answer.", "choices": ["A = {1, 2, 3}", "A is interesting.", "A = {x | x is a natural number less than 4}"], "a": 0}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "Which is the set-builder form of {2, 4, 6}?", "explain": "Set-builder form describes the elements with a rule. Even natural numbers from 2 to 6 are 2, 4 and 6.", "source": "assets/sets.webp", "instruction": "Choose the best answer.", "choices": ["{2, 4, 6}", "{x | x is an even natural number and 2 ≤ x ≤ 6}", "{x | x is an odd natural number less than 7}"], "a": 1}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "A = {red, blue, green}. What is the cardinality of A?", "explain": "Cardinality is the number of distinct elements. A has three elements, so n(A) = 3.", "source": "assets/subsets.webp", "instruction": "Type a number, then check.", "type": "number", "answer": "3"}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "Which set has no elements?", "explain": "∅ is the empty set. {0} has one element, the number zero. {∅} also has one element: the empty set itself.", "source": "assets/subsets.webp", "instruction": "Choose the best answer.", "choices": ["{0}", "{∅}", "∅"], "a": 2}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "A = {1, 2, 3}. Select ALL sets B for which B ⊆ A.", "explain": "Every element of B must belong to A. The empty set and A itself are both subsets of A. {1, 4} is not a subset because 4 is not in A.", "source": "assets/subsets.webp", "instruction": "Select ALL correct answers, then check.", "type": "multi", "choices": ["∅", "{1, 3}", "{1, 4}", "{1, 2, 3}"], "correct": [0, 1, 3], "answer": "∅, {1, 3} and {1, 2, 3}"}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "A = {1, 2, 3} and B = {3, 1, 2}. Which is true?", "explain": "Equal sets have the same elements. Their order does not matter.", "source": "assets/subsets.webp", "instruction": "Choose the best answer.", "choices": ["A and B have different elements.", "A = B", "A has more elements than B."], "a": 1}, {"round": 1, "title": "Set Explorer", "kicker": "Set Explorer", "q": "If A ⊆ B and B ⊆ A, what can we conclude?", "explain": "Each set contains all the elements of the other, so they are equal. This game uses ⊆ for a subset that may be equal to the other set.", "source": "assets/subsets.webp", "instruction": "Choose the best answer.", "choices": ["A = B", "A has exactly one element.", "A and B have no elements in common."], "a": 0}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "Using the worksheet’s convention, which statement about 0 is correct?", "explain": "Here, whole numbers are 0, 1, 2, … and natural numbers are 1, 2, 3, … . Conventions for natural numbers can differ; follow the worksheet here.", "source": "assets/numbers.webp", "instruction": "Choose the best answer.", "choices": ["0 is neither whole nor natural.", "0 is natural but not whole.", "0 is whole but not natural."], "a": 2}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "Which list begins the natural numbers used in this lesson?", "explain": "The supplied lesson starts the natural numbers at 1.", "source": "assets/numbers.webp", "instruction": "Choose the best answer.", "choices": ["0, 1, 2, 3, …", "1, 2, 3, 4, …", "−1, 0, 1, 2, …"], "a": 1}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "Which pair contains two consecutive whole numbers?", "explain": "Consecutive numbers follow each other: their difference is 1.", "source": "assets/numbers.webp", "instruction": "Choose the best answer.", "choices": ["7 and 8", "7 and 9", "8 and 10"], "a": 0}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "What whole number comes immediately after 19?", "explain": "19 and 20 are consecutive whole numbers because 20 − 19 = 1.", "source": "assets/numbers.webp", "instruction": "Type a number, then check.", "type": "number", "answer": "20"}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "Build the sentence. Start with “There”.", "explain": "The decimal (base-ten) system uses ten digits: 0, 1, 2, 3, 4, 5, 6, 7, 8 and 9.", "source": "assets/numbers.webp", "instruction": "Tap the words in order. Tap a chosen word to undo.", "type": "order", "answer": "There are ten digits in the decimal system."}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "503 is a number. How many digits are used to write it?", "explain": "The number 503 is written using three digits: 5, 0 and 3. A digit is a symbol used to write a number.", "source": "assets/numbers.webp", "instruction": "Choose the best answer.", "choices": ["503 digits", "Two digits", "Three digits"], "a": 2}, {"round": 2, "title": "Number Detective", "kicker": "Number Detective", "q": "IX is a Roman numeral. Write its value as a decimal number.", "explain": "In IX, I before X means one less than ten: 10 − 1 = 9.", "source": "assets/numbers.webp", "instruction": "Type a number, then check.", "type": "number", "answer": "9"}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "In 7 + 5 = 12, what are 7 and 5 called?", "explain": "The numbers being added are summands, also called addends. Their result is the sum.", "source": "assets/operations.webp", "instruction": "Choose the best answer.", "choices": ["Products", "Summands (addends)", "Quotients"], "a": 1}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "Build the sentence about 7 + 5 = 12. Start with “The sum”.", "explain": "A sum is the result of addition. Seven plus five equals twelve.", "source": "assets/operations.webp", "instruction": "Tap the words in order. Tap a chosen word to undo.", "type": "order", "answer": "The sum of seven and five is twelve.", "accepted": ["The sum of seven and five is twelve.", "The sum of five and seven is twelve."]}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "In 3 × 4 = 12, what are 3 and 4 called?", "explain": "The numbers being multiplied are factors.", "source": "assets/operations.webp", "instruction": "Choose the best answer.", "choices": ["Factors", "Summands", "Differences"], "a": 0}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "In 3 × 4 = 12, what is 12 called?", "explain": "The product is the result of multiplication.", "source": "assets/operations.webp", "instruction": "Choose the best answer.", "choices": ["The divisor", "The remainder", "The product"], "a": 2}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "7 + 5 = 5 + 7 shows which property?", "explain": "Commutative means changing the order does not change the result. Here, the summands change places.", "source": "assets/operations.webp", "instruction": "Choose the best answer.", "choices": ["Associative property", "Commutative property", "Distributive property"], "a": 1}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "3 × 4 = 4 × 3 shows which property?", "explain": "Multiplication is commutative: the order of the factors does not change the product.", "source": "assets/operations.webp", "instruction": "Choose the best answer.", "choices": ["Commutative property", "Associative property", "Subtraction property"], "a": 0}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "Select ALL examples of the associative property.", "explain": "Associative means regrouping without changing the order. Both addition and multiplication are associative. Swapping the numbers is commutative, not regrouping.", "source": "assets/operations.webp", "instruction": "Select ALL correct answers, then check.", "type": "multi", "choices": ["(2 + 3) + 4 = 2 + (3 + 4)", "2 + 3 = 3 + 2", "(2 × 3) × 4 = 2 × (3 × 4)", "10 − 3 = 3 − 10"], "correct": [0, 2], "answer": "The first and third equations"}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "20 − 7 = 13. Which order names 20, 7 and 13 correctly?", "explain": "Minuend − subtrahend = difference. Here: 20 − 7 = 13.", "source": "assets/division.webp", "instruction": "Choose the best answer.", "choices": ["Subtrahend, minuend, difference", "Minuend, difference, subtrahend", "Minuend, subtrahend, difference"], "a": 2}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "17 ÷ 4 = 4 remainder 1. Which order names 17, the dividing 4, the answer 4 and 1?", "explain": "Dividend ÷ divisor = quotient with a remainder. Check: 17 = 4 × 4 + 1, and 0 ≤ 1 < 4.", "source": "assets/division.webp", "instruction": "Choose the best answer.", "choices": ["Divisor, dividend, quotient, remainder", "Dividend, divisor, quotient, remainder", "Dividend, quotient, remainder, divisor"], "a": 1}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "37 is divided by 2. What is the remainder?", "explain": "37 = 2 × 18 + 1, so the remainder is 1. A non-negative integer ending in 1, 3, 5, 7 or 9 has remainder 1 when divided by 2.", "source": "assets/division.webp", "instruction": "Type a number, then check.", "type": "number", "answer": "1"}, {"round": 3, "title": "Operation Lab", "kicker": "Operation Lab", "q": "Which numbers leave a remainder of 1 when divided by 5? Select ALL.", "explain": "41 = 5 × 8 + 1 and 46 = 5 × 9 + 1. A whole number ending in 1 or 6 leaves remainder 1 when divided by 5.", "source": "assets/division.webp", "instruction": "Select ALL correct answers, then check.", "type": "multi", "choices": ["40", "41", "45", "46"], "correct": [1, 3], "answer": "41 and 46"}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "In 3⁴, which number is the base?", "explain": "The base is the number used as a repeated factor. 3⁴ = 3 × 3 × 3 × 3.", "source": "assets/powers.webp", "instruction": "Choose the best answer.", "choices": ["4", "12", "3"], "a": 2}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "In 3⁴, which number is the exponent?", "explain": "The exponent is 4. It tells us that the base 3 is used as a factor four times.", "source": "assets/powers.webp", "instruction": "Choose the best answer.", "choices": ["4", "3", "81"], "a": 0}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Calculate 3⁴.", "explain": "3⁴ = 3 × 3 × 3 × 3 = 81. A power is not the base multiplied by its exponent.", "source": "assets/powers.webp", "instruction": "Type a number, then check.", "type": "number", "answer": "81"}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Calculate 7⁰.", "explain": "Any non-zero number raised to the power 0 equals 1. The base here is 7, which is not zero.", "source": "assets/power-rules.webp", "instruction": "Type a number, then check.", "type": "number", "answer": "1"}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Complete the multiplication rule. Start with “Multiply”.", "explain": "For the same base, add the exponents: aᵐ × aⁿ = aᵐ⁺ⁿ. For example, 2³ × 2² = 2⁵. This game uses positive integer bases and non-negative integer exponents.", "source": "assets/power-rules.webp", "instruction": "Tap the words in order. Tap a chosen word to undo.", "type": "order", "answer": "Multiply powers with the same base by adding their exponents."}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Simplify 5⁶ ÷ 5².", "explain": "For the same non-zero base, subtract the exponents: 5⁶ ÷ 5² = 5⁶⁻² = 5⁴.", "source": "assets/power-rules.webp", "instruction": "Choose the best answer.", "choices": ["5³", "5⁴", "5⁸"], "a": 1}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Simplify (2³)² as a single power of 2.", "explain": "Raise a power to a power by multiplying the exponents: (2³)² = 2³ˣ² = 2⁶.", "source": "assets/power-rules.webp", "instruction": "Choose the best answer.", "choices": ["2⁶", "2⁵", "2⁹"], "a": 0}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Compare powers with the same base: 2⁵ ___ 2⁴.", "explain": "The common base 2 is greater than 1, so the larger exponent gives the larger value. 32 > 16.", "source": "assets/power-rules.webp", "instruction": "Choose the best answer.", "choices": ["<", "=", ">"], "a": 2}, {"round": 4, "title": "Power Castle", "kicker": "Power Castle", "q": "Compare powers with the same positive exponent: 3² ___ 5².", "explain": "For these positive bases and exponent 2, the larger base gives the larger value: 9 < 25.", "source": "assets/power-rules.webp", "instruction": "Choose the best answer.", "choices": ["<", ">", "="], "a": 0}];
+const MODE = "present";
+const $ = id => document.getElementById(id);
+const state = QUESTIONS.map(() => ({choice:null}));
+let pos = 0;
+let player = "";
+let soundOn = true;
+let audioCtx = null;
+let roundTimer = null;
+let startedAt = null;
+let attemptId = "", finished = false;
+const norm = s => s.toLowerCase().replace(/[’]/g,"'").replace(/[.,!?]/g,"").replace(/\s+/g," ").trim();
+const correctAt = i => state[i].choice !== null && (QUESTIONS[i].type ? state[i].choice === true : state[i].choice === QUESTIONS[i].a);
+const ZONES=[{"name": "Set Island", "icon": "🫧", "badge": "💠", "treasure": "Set Crystal", "tip": "An element belongs to a set. Cardinality counts distinct elements. The empty set has no elements."}, {"name": "Number Trail", "icon": "🔢", "badge": "🔑", "treasure": "Number Key", "tip": "This worksheet starts natural numbers at 1 and whole numbers at 0. A digit is a symbol; a number can have several digits."}, {"name": "Operation Lab", "icon": "🧪", "badge": "⚙️", "treasure": "Operation Gear", "tip": "Check the words as well as the answer: summands, sum, factors, product, minuend, subtrahend, dividend, divisor, quotient and remainder."}, {"name": "Power Castle", "icon": "🏰", "badge": "🏆", "treasure": "Power Trophy", "tip": "For powers with the same base: add exponents when multiplying and subtract them when dividing by a non-zero power. Multiply exponents when raising a power to a power."}];
+let openedChests=new Set();
+function adventureStats(){
+  let stars=0,streak=0,best=0;
+  state.forEach((st,i)=>{if(st.choice===null)return;if(correctAt(i)){streak++;best=Math.max(best,streak);stars+=10+Math.min(streak-1,4)*2;}else streak=0;});
+  return {stars,streak,best};
+}
+function zoneDone(round){return QUESTIONS.every((q,i)=>q.round!==round || state[i].choice!==null);}
+function updateAdventure(){
+  const round=QUESTIONS[pos].round,z=ZONES[round-1],stats=adventureStats();
+  $("zoneName").textContent=z.icon+" "+z.name;
+  $("adventureStars").textContent="⭐ "+stats.stars+" stars";
+  $("streakCount").textContent="🔥 Streak "+stats.streak;
+  const islands=$("islands");islands.replaceChildren();
+  ZONES.forEach((zone,i)=>{const b=document.createElement("button");b.className="island"+(i+1===round?" current":"");const first=QUESTIONS.findIndex(q=>q.round===i+1);b.disabled=i>0&&!zoneDone(i);b.textContent=(zoneDone(i+1)?"✅ ":"")+zone.icon+" "+zone.name;b.setAttribute("aria-label",zone.name+(b.disabled?", locked":""));b.onclick=()=>{pos=first;render();};islands.appendChild(b);});
+  const trail=$("trail");trail.replaceChildren();
+  QUESTIONS.forEach((q,i)=>{if(q.round!==round)return;const b=document.createElement("button");b.className="stone"+(i===pos?" here":"")+(state[i].choice!==null?(correctAt(i)?" won":" tried"):"");b.textContent=i===pos?"🧑‍🚀":state[i].choice!==null?(correctAt(i)?"⭐":"✓"):String(i+1);b.disabled=i>0&&state[i-1].choice===null;b.setAttribute("aria-label","Challenge "+(i+1)+(state[i].choice!==null?", completed":"")+(i===pos?", current":""));b.onclick=()=>{pos=i;render();};trail.appendChild(b);});
+  const done=state[pos].choice!==null;
+  $("pipMessage").textContent=done?(correctAt(pos)?(stats.streak>1?"A "+stats.streak+"-answer streak! Your adventure stars are growing!":"Nice work! You earned adventure stars. Move to the next stepping stone!"):"A tricky stone! Read the explanation, then keep exploring."):"Mission "+(pos+1)+": "+["explore sets and elements!","follow the number trail!","solve an operation puzzle!","unlock a power rule!"][round-1];
+  const chest=$("chestBtn");chest.classList.toggle("hidden",!zoneDone(round));chest.textContent=openedChests.has(round)?"✨ View "+z.treasure:"🎁 Open "+z.name+" treasure!";chest.onclick=()=>openTreasure(round);
+}
+function openTreasure(round){
+  const z=ZONES[round-1];openedChests.add(round);$("treasureIcon").textContent=z.badge;$("treasureTitle").textContent=z.treasure+" collected!";$("treasureText").textContent=z.tip;$("treasureDialog").showModal();chime("round");particles(40);updateAdventure();
+}
+$("closeTreasure").onclick=()=>$("treasureDialog").close();
+const totalRounds = Math.max(...QUESTIONS.map(q=>q.round));
+$("total").textContent = QUESTIONS.length;
+const roundElement = () => $(MODE === "present" ? "roundPill" : "round");
+const counterElement = () => $(MODE === "present" ? "questionPill" : "counter");
+
+function points() {
+  return state.reduce((n,s,idx)=>n+(correctAt(idx) ? 1 : 0),0);
+}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+function animateScore() {
+  const el=$("score");
+  el.textContent=points();
+  el.classList.remove("score-pulse");
+  void el.offsetWidth;
+  el.classList.add("score-pulse");
+}
+function toastRound(round){
+  if(roundTimer)clearTimeout(roundTimer);
+  $("roundToastText").textContent=ZONES[round-1].icon+" "+ZONES[round-1].name;
+  $("roundToast").classList.remove("hidden");
+  chime("round");
+  roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),900);
+}
+function setScreen(id){
+  ["startScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+function start(){
+  const name=$("nameInput").value.trim();
+  if(!name){alert("Please enter your name first.");$("nameInput").focus();return;}
+  player=name;
+  openedChests=new Set();
+  attemptId=(typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)); finished=false;
+  startedAt=Date.now();
+  pos=0;
+  state.forEach(s=>{Object.keys(s).forEach(k=>delete s[k]);s.choice=null;});
+  setScreen("gameScreen");
+  render();
+  toastRound(QUESTIONS[0].round);
+}
+function render(){
+  const q=QUESTIONS[pos], st=state[pos];
+  updateAdventure();
+  roundElement().textContent="Round "+q.round+" / "+totalRounds+(MODE==="picture"?" · Picture questions":"");
+  counterElement().textContent="Question "+(pos+1)+" / "+QUESTIONS.length;
+  $("bar").style.width=((state.filter(s=>s.choice!==null).length/QUESTIONS.length)*100)+"%";
+  $("score").textContent=points();
+  $("kicker").textContent=(q.kicker||"Picture questions")+" · "+(pos+1)+" of "+QUESTIONS.length;
+  if(MODE==="present"){
+    $("title").textContent=q.title;
+    $("instruction").textContent=q.instruction;
+    $("question").textContent=q.q;
+  }else{
+    $("prompt").textContent=q.prompt;
+    const photo=$("picture");
+    photo.innerHTML="";
+    if(q.image){
+      const img=document.createElement("img");img.src=q.image;img.alt=q.alt||q.picture||"Question picture";
+      photo.appendChild(img);
+    }else{photo.innerHTML=placeholder(q.picture||"Picture prompt");}
+    photo.style.animation="none";
+    void photo.offsetWidth;
+    photo.style.animation="";
+  }
+  const answerBox=$("answers");
+  answerBox.innerHTML="";
+  answerBox.classList.remove("activity");
+  if(q.type){ renderActivity(q,st,answerBox); } else q.choices.forEach((label,n)=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="answer";b.textContent=label;
+    if(st.choice!==null){
+      b.disabled=true;
+      if(n===q.a)b.classList.add("good");
+      if(n===st.choice && n!==q.a)b.classList.add("bad");
+    }else{b.onclick=()=>answer(n);}
+    answerBox.appendChild(b);
+  });
+  const feedback=$("feedback");
+  feedback.textContent=st.choice===null ? "" : (correctAt(pos) ? "Correct! ⭐ " + q.explain : "Incorrect. 💡 " + (q.type ? "Answer: " + q.answer + " · " : "The correct answer is highlighted. ") + q.explain);
+  feedback.className="feedback"+(st.choice===null?"":correctAt(pos)?" success":" error");
+  feedback.setAttribute("aria-live","polite");
+  const source=$("sourceSupport");source.replaceChildren();
+  if(st.choice!==null){const details=document.createElement("details"),summary=document.createElement("summary"),img=document.createElement("img");summary.textContent="📘 Source lesson goal";img.src=q.source;img.alt="Relevant lesson objective from the supplied maths syllabus";img.className="source-image";details.append(summary,img);source.appendChild(details);
+    const note=document.createElement("p");note.className="source-caption";note.textContent="In this game: ⊆ means subset, allowing equality. Remainder questions always specify the divisor.";source.appendChild(note);
+  }
+  $("nextBtn").disabled=st.choice===null;
+  $("nextBtn").classList.toggle("ready",st.choice!==null);
+  $("nextBtn").textContent=pos===QUESTIONS.length-1?"See Results →":"Next →";
+  $("backBtn").disabled=pos===0;
+  const scene=$("gameScreen").querySelector(MODE==="present"?".stage":".content");
+  scene.classList.remove("fx-enter");
+  void scene.offsetWidth;
+  scene.classList.add("fx-enter");
+}
+function renderActivity(q,st,box){
+  box.classList.add("activity");
+  if(q.type==="multi"){
+    st.selected=st.selected||[];
+    if(st.choice!==null){const response=document.createElement("p");response.className="submitted";response.textContent="Your selection: "+st.response;box.appendChild(response);return;}
+    const group=document.createElement("div");group.className="multi-grid";
+    const check=document.createElement("button");check.className="btn check";check.textContent="Check answer ✓";check.disabled=!st.selected.length;
+    q.choices.forEach((label,i)=>{const b=document.createElement("button");b.className="answer multi"+(st.selected.includes(i)?" selected":"");b.setAttribute("aria-pressed",String(st.selected.includes(i)));b.textContent=label;b.onclick=()=>{if(st.selected.includes(i))st.selected=st.selected.filter(x=>x!==i);else st.selected.push(i);b.classList.toggle("selected",st.selected.includes(i));b.setAttribute("aria-pressed",String(st.selected.includes(i)));check.disabled=!st.selected.length;};group.appendChild(b);});
+    check.onclick=()=>{if(st.choice!==null)return;st.response=st.selected.map(i=>q.choices[i]).join("; ");st.choice=st.selected.length===q.correct.length&&q.correct.every(i=>st.selected.includes(i));chime(st.choice?"correct":"wrong");if(st.choice)particles(24);render();animateScore();};box.append(group,check);return;
+  }
+  if(st.choice!==null){const done=document.createElement("p");done.className="submitted";done.textContent="Your answer: "+st.response;box.appendChild(done);return;}
+  const check=document.createElement("button");check.className="btn check";check.textContent="Check answer ✓";check.disabled=true;
+  let getResponse;
+  if(q.type==="number"){
+    const input=document.createElement("input");input.id="typedAnswer";input.autocomplete="off";input.spellcheck=false;input.setAttribute("aria-label","Your numerical answer");input.placeholder="Type a number…";input.inputMode="numeric";input.value=st.draft||"";
+    input.oninput=()=>{st.draft=input.value;check.disabled=!input.value.trim();};
+    input.onkeydown=e=>{if(e.key==="Enter"&&!check.disabled)check.click();};box.appendChild(input);getResponse=()=>input.value;check.disabled=!input.value.trim();
+  }else{
+    if(!st.tokens){st.tokens=q.answer.split(" ").map((word,id)=>({word,id}));for(let i=st.tokens.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[st.tokens[i],st.tokens[j]]=[st.tokens[j],st.tokens[i]];}st.selected=[];}
+    const built=document.createElement("div"),bank=document.createElement("div");built.className="built";built.setAttribute("aria-label","Your sentence");bank.className="bank";
+    const draw=()=>{built.replaceChildren();bank.replaceChildren();
+      if(!st.selected.length){let hint=document.createElement("span");hint.textContent="Build your sentence here…";built.appendChild(hint);}
+      st.selected.forEach(id=>{let b=document.createElement("button");b.className="btn word";b.textContent=st.tokens.find(t=>t.id===id).word;b.onclick=()=>{st.selected=st.selected.filter(x=>x!==id);draw();};built.appendChild(b);});
+      st.tokens.forEach(t=>{let b=document.createElement("button");b.className="btn word";b.textContent=t.word;b.disabled=st.selected.includes(t.id);b.onclick=()=>{st.selected.push(t.id);draw();};bank.appendChild(b);});check.disabled=st.selected.length!==st.tokens.length;};
+    box.append(built,bank);getResponse=()=>st.selected.map(id=>st.tokens.find(t=>t.id===id).word).join(" ");draw();
+  }
+  check.onclick=()=>{if(st.choice!==null)return;st.response=getResponse().trim();st.choice=q.type==="number"?/^\d+$/.test(st.response)&&Number(st.response)===Number(q.answer):(q.accepted||[q.answer]).some(a=>norm(st.response)===norm(a));chime(st.choice?"correct":"wrong");if(st.choice)particles(24);render();animateScore();};box.appendChild(check);
+}
+function answer(choice){
+  if(state[pos].choice!==null)return;
+  state[pos].choice=choice;
+  const correct=choice===QUESTIONS[pos].a;
+  chime(correct?"correct":"wrong");
+  if(correct)particles(24);
+  render();
+  animateScore();
+}
+function next(){
+  if(state[pos].choice===null)return;
+  if(pos===QUESTIONS.length-1){finish();return;}
+  const prevRound=QUESTIONS[pos].round;
+  pos++;
+  render();
+  if(QUESTIONS[pos].round!==prevRound)toastRound(QUESTIONS[pos].round);
+}
+function back(){if(pos>0){pos--;render();}}
+function restart(){
+  openedChests=new Set();
+  attemptId=(typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)); finished=false;
+  startedAt=Date.now();
+  pos=0;state.forEach(s=>{Object.keys(s).forEach(k=>delete s[k]);s.choice=null;});setScreen("gameScreen");render();toastRound(QUESTIONS[0].round);
+}
+async function finish(){
+  if(finished || state.some(s=>s.choice===null))return;
+  finished=true;
+  const finishingId=attemptId;
+  setScreen("resultScreen");
+  const score=points();
+  $("playerResult").textContent=player;
+  $("finalPoints").textContent=score;
+  $("finalTotal").textContent=QUESTIONS.length;
+  const stats=adventureStats();
+  $("adventureResult").textContent="⭐ "+stats.stars+" adventure stars · Best streak: "+stats.best+" · All 4 islands explored!";
+  $("treasureSummary").textContent=ZONES.map(z=>z.badge).join("  ");
+  const pct=Math.round(score/QUESTIONS.length*100);
+  $("resultMessage").textContent = pct>=85 ? "Amazing! You're a maths explorer!" : pct>=60 ? "Great effort! Keep practicing and level up!" : "Every try makes you stronger. Play again!";
+  $("resultMessage").textContent += " · " + pct + "% · " + Math.max(0,Math.round((Date.now()-startedAt)/1000)) + " seconds";
+  try { localStorage.setItem("setsPowersLastResult",JSON.stringify({studentName:player,gameTitle:document.title,score,total:QUESTIONS.length,percentage:pct,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:finishingId,gameUrl:location.href})); } catch (_) {}
+  chime("finish");
+  particles(100);
+
+  const preview = /\/_templates?\//.test(location.pathname);
+  if(preview){
+    $("recordStatus").textContent="Template preview — score not sent.";
+    return;
+  }
+
+  $("recordStatus").textContent="Sending score to your teacher…";
+  if(window.TeacherRecords){
+    let result;
+    try { result=await TeacherRecords.submit({
+      attemptId: finishingId,
+      completedAt:new Date().toISOString(),
+      gameUrl:location.href,
+      studentName:player,
+      gameTitle:document.title,
+      score,
+      total:QUESTIONS.length,
+      durationSeconds:startedAt ? Math.max(0,Math.round((Date.now()-startedAt)/1000)) : 0
+    });
+    } catch (_) { result={sent:false}; }
+    if(attemptId!==finishingId)return;
+    $("recordStatus").textContent=result.sent
+      ? "✅ Score sent to your teacher."
+      : "⚠️ Score saved on this device, but could not be sent right now.";
+  }else{
+    $("recordStatus").textContent="⚠️ Result kept on this device. Score could not be sent right now.";
+  }
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  $("soundBtn").textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";
+  $("soundBtn").setAttribute("aria-pressed",String(soundOn));
+}
+$("startBtn").addEventListener("click",start);
+$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")start();});
+$("nextBtn").addEventListener("click",next);
+$("backBtn").addEventListener("click",back);
+$("restartBtn").addEventListener("click",restart);
+$("playAgainBtn").addEventListener("click",restart);
+$("soundBtn").addEventListener("click",toggleSound);
+
+</script>
+</body>
+</html>

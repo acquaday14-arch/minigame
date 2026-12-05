@@ -442,5 +442,11 @@
     "description": "24 activities from both supplied images: 10 expression checks, 7 sentence builders and all 7 discussion statements. Original images, vocabulary support, two sample viewpoints after speaking and a self/partner/teacher checklist. 38 points; no timer.",
     "level": "A2–B1 · Speaking",
     "path": "./agree-disagree-quest/"
+  },
+  {
+    "title": "Maths Explorer: Sets & Powers",
+    "description": "36 syllabus-based English activities: sets and elements, roster/set-builder forms, cardinality, empty sets, subsets, whole/natural numbers, Roman numerals, operation vocabulary, properties, remainders and powers. Choices, select-all tasks, number gaps and sentence builders. Source excerpts after answers. No timer.",
+    "level": "A2–B1 · Maths in English",
+    "path": "./sets-powers-quest/"
   }
 ]
