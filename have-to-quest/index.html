@@ -332,7 +332,7 @@ function render(){
   answerBox.classList.toggle('wide',q.type!=='choice');
   const feedback=$("feedback");
   feedback.textContent=st.choice===null ? "" : (st.choice===q.a ? "Excellent! Correct answer! ⭐" : "Incorrect — learn from the answer below. 💡");
-  if(st.choice!==null) feedback.textContent+=(q.accepted?' Answer: '+q.accepted[0]+'. ':' ')+q.why;
+  if(st.choice!==null) feedback.textContent+=(q.accepted?' Answer: '+q.accepted[0]+' ':' ')+q.why;
   $("sourceRules").classList.toggle('hidden',st.choice===null);
   $("sourceRules").open=false;
   feedback.className="feedback"+(st.choice===null?"":st.choice===q.a?" success":" error");
