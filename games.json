@@ -430,5 +430,11 @@
     "description": "30 KET activities: 10 grammar choices, 8 typed gaps, 8 sentence builders and 4 short-answer dialogues. Have to, has to, negatives, questions and no necessity. Original grammar page after answers. No timer.",
     "level": "A2 · KET",
     "path": "./have-to-quest/"
+  },
+  {
+    "title": "In, On & At Quest",
+    "description": "32 KET activities: 12 time choices, 10 place gaps, 6 sentence builders and 4 everyday conversations. Clock times, days, months, dates, holidays, surfaces, containers and transport. No timer.",
+    "level": "A2 · KET",
+    "path": "./in-on-at-quest/"
   }
 ]
