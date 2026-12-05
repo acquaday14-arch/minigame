@@ -439,8 +439,8 @@
   },
   {
     "title": "Agree & Disagree Quest",
-    "description": "21 opinion-completion activities for all 7 worksheet statements: choose an agree/disagree expression, fill a sentence gap and build a full opinion. Includes all 10 poster expressions, reasons, original images and completed opinion feedback. No timer.",
-    "level": "A2–B1 · Opinion sentences",
+    "description": "Guided two-column matching for all 7 supplied statements: pair 2 agree/disagree openings with 2 because-reasons on each screen (14 pairs total). Tap to match, check, read completed opinions aloud. Original images; no definition quizzes, typing or word-order tasks. No timer.",
+    "level": "A2 · Guided opinion matching",
     "path": "./agree-disagree-quest/"
   },
   {
