@@ -460,5 +460,11 @@
     "description": "32 illustrated activities: all 8 land/aquatic habitats, all 8 plants, 8 plant-to-habitat matches and 8 drag-or-tap sentence builders. Consistent AI pictures, larger-picture view and speaking replies. No timer.",
     "level": "A1–A2 · Nature & English",
     "path": "./habitat-plant-quest/"
+  },
+  {
+    "title": "Town Life Quest",
+    "description": "30 A2 activities: 10 quantifiers, 10 jobs/workplaces and 10 asking/giving directions. Includes 6 tappable town-map challenges, 4 typed gaps, 6 guided sentence builders, explanations and read-aloud prompts. No timer.",
+    "level": "A2 · Everyday English",
+    "path": "./town-life-quest/"
   }
 ]

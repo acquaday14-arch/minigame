@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en" data-template-effects-version="2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Town Life Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+h1{line-height:1.1;font-size:clamp(34px,5vw,56px)}.card{width:min(900px,100%)}.question{font-size:clamp(25px,3.4vw,34px);line-height:1.4}.stage{min-height:580px}.answer{font-size:25px;min-height:64px;overflow-wrap:anywhere}.btn{font-size:21px;min-height:50px}.wide{display:flex;flex-direction:column;gap:16px}.typed{width:100%;min-width:0;font-size:26px;padding:16px;border:2px solid #d9cff8;border-radius:16px;color:#20285c;background:white;overflow-wrap:anywhere}.tilezone{display:flex;flex-wrap:wrap;gap:10px;padding:12px;min-height:70px;background:#f4f0ff;border-radius:16px}.tilezone .answer{font-size:23px;padding:12px}.tilezone .answer:disabled{opacity:.3}.tilezone .btn{background:#e2fff1;font-size:23px}.feedback{font-size:21px;line-height:1.5}.speaking{padding:16px;background:#eef9ff;border-radius:16px;margin-top:16px;font-size:20px;line-height:1.5}#progressLabel{padding:9px;font-size:18px}.start label{font-size:22px}.start p{line-height:1.5}.start input{font-size:23px}.map-scroll{max-width:100%;overflow:auto;border:2px solid #ded5f7;border-radius:18px;margin:16px 0}.map-board{position:relative;width:100%;min-width:540px;aspect-ratio:3/2}.map-board.zoomed{min-width:900px}.map-board img{display:block;width:100%;height:100%}.map-hit{position:absolute;background:transparent;border:4px solid transparent;border-radius:20px;cursor:pointer;padding:0}.map-hit:hover{border-color:#a88aee;background:#a88aee16}.map-hit.good{border-color:#18a56f;background:#28bf8625;animation:pop .3s}.map-hit.bad{border-color:#d54a68;background:#f3547425;animation:shake .3s}.map-hit:disabled{cursor:default}.map-help{font-size:19px;line-height:1.5;background:#fff6d4;padding:14px;border-radius:14px}.map-hit:focus-visible,input:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}.zoom-control{font-size:18px}.frame{max-width:100%}@media(max-width:700px){body{padding:6px}.app{width:100%}.top{padding:16px;gap:8px}.pill{padding:8px;font-size:16px}.stage{padding:22px 12px}.card{padding:16px}.start{padding:36px 18px}.controls{gap:8px}.mid-actions{flex-wrap:wrap}.controls .mid-actions .btn{font-size:18px}.answer{font-size:23px}.tilezone .answer,.tilezone .btn{font-size:21px}}@media(max-width:450px){.map-board{min-width:540px}.question{font-size:25px}}
+</style>
+</head>
+<body>
+  <main class="app">
+    <section class="frame" id="startScreen">
+      <div class="start">
+        <div class="stars">⭐ ✨ ⭐</div>
+        <div class="kicker">A2 · 30 activities · No timer</div>
+        <h1>Town Life Quest</h1>
+        <p>Explore everyday English in three rounds:<br>Quantifiers → Jobs &amp; workplaces → Asking for &amp; giving directions.<br>Choose, complete, build sentences and tap places on the town map.</p>
+        <label for="nameInput">Your name</label><br><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" role="alert"></p>
+        <br>
+        <button class="btn" id="startBtn">Start Challenge</button>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="gameScreen">
+      <div class="top">
+        <div class="pill" id="roundPill">Round 1 / 3</div>
+        <div class="pill">⭐ <span id="score">0</span> / <span id="total">4</span> points</div>
+        <div class="pill" id="questionPill">Question 1 / 4</div>
+      </div>
+      <div class="progress"><div id="bar"></div></div><div class="center" id="progressLabel" aria-live="polite"></div>
+
+      <div class="stage">
+        <div class="kicker" id="kicker">Quick choice · 1 of 4</div>
+        <h1 id="title">Choose the best answer</h1>
+        <div class="instruction" id="instruction">Pick the sentence that sounds natural.</div>
+
+        <div class="card">
+          <div class="question" id="question"></div>
+          <div id="mapArea"></div><div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div><div id="say" class="hidden"></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="backBtn">← Back</button>
+          <div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div>
+          <button class="btn next" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="resultScreen">
+      <div class="result-area">
+        <div class="result-stars">🌟 🎉 🌟</div>
+        <h1>Great Job, <span id="playerResult"></span>!</h1>
+        <div class="result-score"><span id="finalPoints">0</span>/<span id="finalTotal">4</span></div>
+        <p class="result-sub" id="resultMessage"></p><p id="breakdown" class="result-sub"></p>
+        <p class="result-sub" id="recordStatus"></p>
+        <button class="btn" id="playAgainBtn">↻ Play Again</button>
+      </div>
+    </section>
+  <div class="fx-particles" id="fxParticles" aria-hidden="true"></div>
+    <div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div>
+  </main>
+
+<script src="/minigame/shared/teacher-records-config.js"></script>
+<script src="/minigame/shared/teacher-records.js"></script>
+<script>
+const QUESTIONS=[
+ {
+  "round": 1,
+  "type": "choice",
+  "q": "How _____ apples do we need?",
+  "choices": [
+   "much",
+   "many",
+   "a little"
+  ],
+  "a": 1,
+  "why": "Use how many with plural countable nouns, such as apples.",
+  "say": "Ask your partner how many apples they usually buy."
+ },
+ {
+  "round": 1,
+  "type": "choice",
+  "q": "How _____ water is in the bottle?",
+  "choices": [
+   "a few",
+   "many",
+   "much"
+  ],
+  "a": 2,
+  "why": "Use how much with uncountable nouns, such as water.",
+  "say": "Ask your partner how much water they drink every day."
+ },
+ {
+  "round": 1,
+  "type": "choice",
+  "q": "There aren’t _____ eggs left in the fridge.",
+  "choices": [
+   "any",
+   "some",
+   "a little"
+  ],
+  "a": 0,
+  "why": "Any is the usual choice in a neutral negative sentence. Eggs are countable.",
+  "say": "Say one thing you do not have at home."
+ },
+ {
+  "round": 1,
+  "type": "choice",
+  "q": "Would you like _____ tea?",
+  "choices": [
+   "many",
+   "some",
+   "a few"
+  ],
+  "a": 1,
+  "why": "Some is natural when offering food or drink. Tea is uncountable here.",
+  "say": "Offer your partner some tea or water."
+ },
+ {
+  "round": 1,
+  "type": "choice",
+  "q": "We have _____ milk — just enough for two cups of tea.",
+  "choices": [
+   "a few",
+   "many",
+   "a little"
+  ],
+  "a": 2,
+  "why": "A little goes with uncountable milk. It means a small amount.",
+  "say": "Say one thing you only need a little of."
+ },
+ {
+  "round": 1,
+  "type": "choice",
+  "q": "There are _____ biscuits on the plate — only three.",
+  "choices": [
+   "a few",
+   "much",
+   "a little"
+  ],
+  "a": 0,
+  "why": "A few goes with plural countable nouns, such as biscuits.",
+  "say": "Name a snack you have a few of."
+ },
+ {
+  "round": 1,
+  "type": "gap",
+  "q": "Complete with much or many: There isn’t _____ sugar in this tea.",
+  "accepted": [
+   "much"
+  ],
+  "a": 0,
+  "why": "Sugar is uncountable, so use much.",
+  "say": "Ask how much sugar your partner wants in tea."
+ },
+ {
+  "round": 1,
+  "type": "gap",
+  "q": "Complete with a few or a little: I have _____ coins in my pocket.",
+  "accepted": [
+   "a few"
+  ],
+  "a": 0,
+  "why": "Coins are plural and countable, so use a few.",
+  "say": "Say how many coins you have, or make up a number."
+ },
+ {
+  "round": 1,
+  "type": "order",
+  "q": "Build the sentence. Start with “There are”.",
+  "words": [
+   "There are",
+   "a lot of",
+   "people",
+   "at the station."
+  ],
+  "accepted": [
+   "There are a lot of people at the station."
+  ],
+  "a": 0,
+  "why": "A lot of can be used with plural countable people.",
+  "say": "Tell your partner a place where there are a lot of people."
+ },
+ {
+  "round": 1,
+  "type": "order",
+  "q": "Build the sentence. Start with “We do not have”.",
+  "words": [
+   "We do not have",
+   "enough money",
+   "for a taxi."
+  ],
+  "accepted": [
+   "We do not have enough money for a taxi."
+  ],
+  "a": 0,
+  "why": "Enough comes before the noun: enough money.",
+  "say": "What can you do if you do not have enough money for a taxi?"
+ },
+ {
+  "round": 2,
+  "type": "choice",
+  "q": "I teach children and give lessons at a school. What is my job?",
+  "choices": [
+   "A mechanic",
+   "A teacher",
+   "A chef"
+  ],
+  "a": 1,
+  "why": "A teacher gives lessons at a school.",
+  "say": "Tell your partner what your favourite teacher teaches."
+ },
+ {
+  "round": 2,
+  "type": "choice",
+  "q": "I cook meals in a restaurant kitchen. What is my job?",
+  "choices": [
+   "A firefighter",
+   "A hairdresser",
+   "A chef"
+  ],
+  "a": 2,
+  "why": "A chef cooks food, often in a restaurant kitchen.",
+  "say": "Say what a chef does and where a chef works."
+ },
+ {
+  "round": 2,
+  "type": "choice",
+  "q": "I am a nurse. Which workplace is the best match?",
+  "choices": [
+   "A hospital",
+   "A garage",
+   "A bakery"
+  ],
+  "a": 0,
+  "why": "Nurses often care for patients in hospitals.",
+  "say": "Say one job you might see in a hospital."
+ },
+ {
+  "round": 2,
+  "type": "choice",
+  "q": "I put out fires. I work with a team at a fire station. What am I?",
+  "choices": [
+   "A teacher",
+   "A firefighter",
+   "A mechanic"
+  ],
+  "a": 1,
+  "why": "A firefighter puts out fires. The workplace in this description is a fire station.",
+  "say": "Complete: A firefighter works at a…"
+ },
+ {
+  "round": 2,
+  "type": "choice",
+  "q": "I cut and style people’s hair in a salon. What is my job?",
+  "choices": [
+   "A chef",
+   "A pilot",
+   "A hairdresser"
+  ],
+  "a": 2,
+  "why": "A hairdresser cuts and styles hair, often in a salon.",
+  "say": "Say when you last visited a hairdresser."
+ },
+ {
+  "round": 2,
+  "type": "choice",
+  "q": "I repair cars in a garage. What is my job?",
+  "choices": [
+   "A mechanic",
+   "A nurse",
+   "A teacher"
+  ],
+  "a": 0,
+  "why": "A mechanic repairs vehicles and can work in a garage.",
+  "say": "Say what a mechanic repairs."
+ },
+ {
+  "round": 2,
+  "type": "gap",
+  "q": "Bakers make bread in a _____.",
+  "accepted": [
+   "bakery",
+   "baker’s",
+   "baker’s shop"
+  ],
+  "a": 0,
+  "why": "A bakery is a place where bread is made or sold.",
+  "say": "Name something you can buy at a bakery."
+ },
+ {
+  "round": 2,
+  "type": "gap",
+  "q": "A _____ delivers letters to people’s homes.",
+  "accepted": [
+   "postal worker",
+   "postman",
+   "postwoman",
+   "mail carrier",
+   "mailman",
+   "mailwoman"
+  ],
+  "a": 0,
+  "why": "A postal worker delivers letters. Postman, postwoman and mail carrier are also accepted.",
+  "say": "Say where you can go to send a letter."
+ },
+ {
+  "round": 2,
+  "type": "order",
+  "q": "Build the sentence. Start with “Doctors”.",
+  "words": [
+   "Doctors",
+   "work",
+   "in",
+   "a hospital."
+  ],
+  "accepted": [
+   "Doctors work in a hospital."
+  ],
+  "a": 0,
+  "why": "A doctor can work in a hospital. Other workplaces are also possible.",
+  "say": "Name another place where a doctor can work."
+ },
+ {
+  "round": 2,
+  "type": "order",
+  "q": "Build the sentence. Start with “She”.",
+  "words": [
+   "She",
+   "works",
+   "at",
+   "the police station."
+  ],
+  "accepted": [
+   "She works at the police station."
+  ],
+  "a": 0,
+  "why": "Use at when naming a workplace as a location.",
+  "say": "Complete: A police officer works at a…"
+ },
+ {
+  "round": 3,
+  "type": "map",
+  "q": "Start at START, facing north (↑). Turn right onto Main Street. Go past Pine Road. Tap the building on your left.",
+  "answer": "Library",
+  "why": "Turning right from north means going east. Beyond Pine Road, the library is on the north side, on your left.",
+  "say": "Give your partner the same directions aloud.",
+  "route": {
+   "turn": "right",
+   "past": 600,
+   "side": "left"
+  }
+ },
+ {
+  "round": 3,
+  "type": "map",
+  "q": "Start at START, facing north (↑). Turn right onto Main Street. Go past Pine Road. Tap the building on your right.",
+  "answer": "Fire station",
+  "why": "After you turn east and pass Pine Road, the fire station is south of Main Street, on your right.",
+  "say": "Ask your partner how to get to the fire station.",
+  "route": {
+   "turn": "right",
+   "past": 600,
+   "side": "right"
+  }
+ },
+ {
+  "round": 3,
+  "type": "map",
+  "q": "Start at START, facing north (↑). Turn left onto Main Street. Tap the building on your right.",
+  "answer": "Hospital",
+  "why": "Turning left from north means going west. The hospital is north of Main Street, on your right.",
+  "say": "Explain how to get from START to the hospital.",
+  "route": {
+   "turn": "left",
+   "side": "right"
+  }
+ },
+ {
+  "round": 3,
+  "type": "map",
+  "q": "Start at START, facing north (↑). Turn left onto Main Street. Tap the building on your left.",
+  "answer": "Bakery",
+  "why": "You are travelling west. Your left is the south side of Main Street, where the bakery is.",
+  "say": "Ask your partner where the bakery is.",
+  "route": {
+   "turn": "left",
+   "side": "left"
+  }
+ },
+ {
+  "round": 3,
+  "type": "map",
+  "q": "Which building is opposite the bank, across Main Street? Tap it.",
+  "answer": "School",
+  "why": "The school and the bank face each other across Main Street.",
+  "say": "Say what is opposite the hospital on the map.",
+  "route": null
+ },
+ {
+  "round": 3,
+  "type": "map",
+  "q": "Which building is between the bakery and the fire station? Tap it.",
+  "answer": "Bank",
+  "why": "On the south side of Main Street, the order is bakery, bank, fire station.",
+  "say": "Say where the bank is using between.",
+  "route": null
+ },
+ {
+  "round": 3,
+  "type": "choice",
+  "q": "“Excuse me, how can I get to the library?” Choose a useful reply.",
+  "choices": [
+   "It is a very interesting book.",
+   "Go straight on, then turn left.",
+   "I like reading novels."
+  ],
+  "a": 1,
+  "why": "The question asks for directions. Go straight on and turn left describe a route.",
+  "say": "Practise this short exchange with your partner."
+ },
+ {
+  "round": 3,
+  "type": "choice",
+  "q": "You did not hear the directions clearly. What can you say?",
+  "choices": [
+   "You’re welcome.",
+   "It closes at five.",
+   "Could you repeat that, please?"
+  ],
+  "a": 2,
+  "why": "Ask someone to repeat the directions when you have not heard clearly.",
+  "say": "Say the polite request aloud, then practise asking for directions."
+ },
+ {
+  "round": 3,
+  "type": "order",
+  "q": "Build the sentence. Start with “How”.",
+  "words": [
+   "How",
+   "can",
+   "I",
+   "get to",
+   "the hospital?"
+  ],
+  "accepted": [
+   "How can I get to the hospital?"
+  ],
+  "a": 0,
+  "why": "A polite route question is: Excuse me, how can I get to the hospital?",
+  "say": "Use the question to ask about a different place."
+ },
+ {
+  "round": 3,
+  "type": "order",
+  "q": "Build the sentence. Start with “Turn right”.",
+  "words": [
+   "Turn right",
+   "at",
+   "the traffic lights."
+  ],
+  "accepted": [
+   "Turn right at the traffic lights."
+  ],
+  "a": 0,
+  "why": "Turn right at a landmark such as the traffic lights.",
+  "say": "Give a short direction using turn left or turn right."
+ }
+];
+const PLACES=[{"name": "Hospital", "x": 30, "y": 30, "color": "#ffe7ec", "symbol": "+"}, {"name": "School", "x": 330, "y": 30, "color": "#fff1bd", "symbol": "ABC"}, {"name": "Library", "x": 630, "y": 30, "color": "#e7deff", "symbol": "BOOKS"}, {"name": "Bakery", "x": 30, "y": 380, "color": "#ffe2c5", "symbol": "BREAD"}, {"name": "Bank", "x": 330, "y": 380, "color": "#d4f4df", "symbol": "$"}, {"name": "Fire station", "x": 630, "y": 380, "color": "#d8efff", "symbol": "FIRE"}];
+const $=id=>document.getElementById(id),totalRounds=3;
+let pos=0,player='',soundOn=true,audioCtx=null,roundTimer=null,startedAt=null,attemptId='',finished=false,zoomed=false,state=[];
+function shuffled(n){const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fresh(){return QUESTIONS.map(q=>({done:false,correct:false,response:null,text:'',tiles:[],order:q.words?shuffled(q.words.length):[]}));}
+function points(){return state.filter(s=>s.done&&s.correct).length;}
+function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[.,?!]/g,'').replace(/\s+/g,' ').trim();}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function btn(text,fn,cls='btn'){const b=node('button',cls,text);b.type='button';b.onclick=fn;return b;}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+function animateScore() {
+  const el=$("score");
+  el.textContent=points();
+  el.classList.remove("score-pulse");
+  void el.offsetWidth;
+  el.classList.add("score-pulse");
+}
+function toastRound(round){
+  if(roundTimer)clearTimeout(roundTimer);
+  $("roundToastText").textContent="Round "+round+" / "+totalRounds;
+  $("roundToast").classList.remove("hidden");
+  chime("round");
+  roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),900);
+}
+function setScreen(id){
+  ["startScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+
+function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Please enter your name first.';$('nameInput').focus();return;}player=name;restart();}
+function restart(){startedAt=Date.now();attemptId=window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);finished=false;pos=0;zoomed=false;state=fresh();setScreen('gameScreen');render();toastRound(1);}
+function render(){
+ const q=QUESTIONS[pos],s=state[pos];$('roundPill').textContent='Round '+q.round+' / 3';$('total').textContent=QUESTIONS.length;$('score').textContent=points();$('questionPill').textContent='Activity '+(pos+1)+' / '+QUESTIONS.length;
+ const completed=state.filter(s=>s.done).length;$('bar').style.width=completed/QUESTIONS.length*100+'%';$('progressLabel').textContent=completed+' / '+QUESTIONS.length+' completed';
+ $('kicker').textContent=['','Shopping basket','People at work','Explore the town'][q.round];$('title').textContent=['','Quantifiers','Jobs & workplaces','Asking & giving directions'][q.round];$('instruction').textContent=q.type==='map'?'Read the directions, then tap a building on the map.':q.type==='order'?'Tap the chunks in order. Tap a chosen chunk to undo.':q.type==='gap'?'Type the missing word or words.':'Choose the best answer.';$('question').textContent=q.q;
+ $('answers').replaceChildren();$('mapArea').replaceChildren();$('answers').classList.toggle('wide',q.type!=='choice');
+ if(q.type==='map')renderMap(q,s);else if(q.type==='choice')renderChoice(q,s);else if(q.type==='gap')renderGap(q,s);else renderOrder(q,s);
+ const correctAnswer=q.answer||(q.choices?q.choices[q.a]:q.accepted[0]);$('feedback').textContent=s.done?(s.correct?'Correct! ⭐ ':'Incorrect — check the answer below. ')+'Answer: '+correctAnswer+' — '+q.why:'';$('feedback').className='feedback'+(s.done?(s.correct?' success':' error'):'');$('say').textContent=s.done?'Say it aloud: '+q.say:'';$('say').className=s.done?'speaking':'hidden';
+ $('nextBtn').disabled=!s.done;$('nextBtn').classList.toggle('ready',s.done);$('nextBtn').textContent=pos===QUESTIONS.length-1?'See Results →':'Next →';$('backBtn').disabled=pos===0;
+ const scene=$('gameScreen').querySelector('.stage');scene.classList.remove('fx-enter');void scene.offsetWidth;scene.classList.add('fx-enter');
+}
+function renderChoice(q,s){q.choices.forEach((text,i)=>{const b=btn(text,()=>commit(i,i===q.a),'answer');b.disabled=s.done;if(s.done){if(i===q.a)b.classList.add('good');if(i===s.response&&i!==q.a)b.classList.add('bad');}$('answers').append(b);});}
+function renderGap(q,s){if(s.done){$('answers').append(node('p','typed','Your answer: '+s.text));return;}const input=node('input','typed');input.id='typedInput';input.value=s.text;input.placeholder='Type here';input.setAttribute('aria-label','Missing words');input.autocomplete='off';input.spellcheck=false;input.oninput=()=>s.text=input.value;const check=btn('Check answer',()=>{if(!input.value.trim())return;s.text=input.value.trim();commit(s.text,q.accepted.some(a=>norm(a)===norm(s.text)));});check.id='checkGap';input.onkeydown=e=>{if(e.key==='Enter')check.click();};$('answers').append(input,check);}
+function renderOrder(q,s){if(s.done){$('answers').append(node('p','typed','Your sentence: '+s.text));return;}const chosen=node('div','tilezone'),bank=node('div','tilezone');chosen.id='chosen';chosen.setAttribute('aria-label','Your sentence');bank.id='wordBank';const buttons=new Map();const check=btn('Check sentence',()=>{s.text=s.tiles.map(i=>q.words[i]).join(' ');commit(s.text,q.accepted.some(a=>norm(a)===norm(s.text)));});check.id='checkOrder';
+ function draw(){chosen.replaceChildren();s.tiles.forEach(i=>chosen.append(btn(q.words[i],()=>{s.tiles=s.tiles.filter(n=>n!==i);buttons.get(i).disabled=false;draw();})));check.disabled=s.tiles.length!==q.words.length;}
+ s.order.forEach(i=>{const b=btn(q.words[i],()=>{s.tiles.push(i);b.disabled=true;draw();},'answer');b.disabled=s.tiles.includes(i);buttons.set(i,b);bank.append(b);});draw();$('answers').append(chosen,bank,check);}
+function renderMap(q,s){const area=$('mapArea');area.append(node('p','map-help','North is up (↑). START is at Oak Road and Main Street. For route questions, start facing north. Tap a labelled building.'));
+ const zoom=btn(zoomed?'Normal map size':'Zoom map',()=>{zoomed=!zoomed;board.classList.toggle('zoomed',zoomed);zoom.textContent=zoomed?'Normal map size':'Zoom map';zoom.setAttribute('aria-pressed',String(zoomed));},'btn zoom-control');zoom.id='zoomMap';zoom.setAttribute('aria-pressed',String(zoomed));const scroll=node('div','map-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Town map. Scroll horizontally if needed.');const board=node('div','map-board'+(zoomed?' zoomed':''));board.id='townMap';const img=node('img');img.src='assets/town-map.svg';img.alt='Town map: Main Street runs east–west. Oak Road and Pine Road run north–south. North is up.';board.append(img);
+ PLACES.forEach(place=>{const b=btn('',()=>commit(place.name,place.name===q.answer),'map-hit');b.dataset.place=place.name;b.setAttribute('aria-label',place.name);b.title=place.name;b.style.left=place.x/900*100+'%';b.style.top=place.y/600*100+'%';b.style.width=240/900*100+'%';b.style.height=180/600*100+'%';b.disabled=s.done;if(s.done){if(place.name===q.answer)b.classList.add('good');if(place.name===s.response&&!s.correct)b.classList.add('bad');}board.append(b);});scroll.append(board);area.append(zoom,scroll);}
+function commit(response,correct){const s=state[pos];if(s.done)return;s.done=true;s.response=response;s.correct=correct;chime(correct?'correct':'wrong');if(correct)particles(22);render();animateScore();}
+function next(){if(!state[pos].done)return;if(pos===QUESTIONS.length-1){finish();return;}const round=QUESTIONS[pos].round;pos++;render();if(QUESTIONS[pos].round!==round)toastRound(QUESTIONS[pos].round);window.scrollTo?.({top:0,behavior:'instant'});}
+function back(){if(pos>0){pos--;render();}}
+function backup(payload){try{const key='miniGameTeacherRecordsBackupV1',rows=JSON.parse(localStorage.getItem(key)||'[]');if(!rows.some(r=>r.attemptId===payload.attemptId))rows.unshift(payload);localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));return true;}catch(_){return false;}}
+async function finish(){if(finished||state.some(s=>!s.done))return;finished=true;const submitting=attemptId,score=points(),pct=Math.round(score/QUESTIONS.length*100);setScreen('resultScreen');$('playerResult').textContent=player;$('finalPoints').textContent=score;$('finalTotal').textContent=QUESTIONS.length;$('resultMessage').textContent=pct+'% · Keep exploring everyday English!';$('breakdown').textContent=['Quantifiers','Jobs','Directions'].map((name,i)=>name+': '+state.slice(i*10,i*10+10).filter(s=>s.correct).length+'/10').join(' · ');chime('finish');particles(100);
+ if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';return;}const payload={studentName:player,gameTitle:document.title,score,total:QUESTIONS.length,percentage:pct,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:submitting,gameUrl:location.href};$('recordStatus').textContent='Sending score to your teacher…';try{if(!window.TeacherRecords)throw Error('helper unavailable');const result=await TeacherRecords.submit(payload);if(attemptId!==submitting)return;$('recordStatus').textContent=result.sent?'✅ Score sent to your teacher.':'Score kept on this device. Could not send right now.';}catch(_){const saved=backup(payload);if(attemptId===submitting)$('recordStatus').textContent=saved?'Score kept on this device. Could not send right now.':'Please show this result to your teacher; saving is unavailable.';}}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+$('startBtn').onclick=start;$('nameInput').onkeydown=e=>{if(e.key==='Enter')start();};$('nextBtn').onclick=next;$('backBtn').onclick=back;$('restartBtn').onclick=restart;$('playAgainBtn').onclick=restart;$('soundBtn').onclick=toggleSound;
+</script>
+</body></html>
