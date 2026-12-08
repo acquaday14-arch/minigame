@@ -466,5 +466,11 @@
     "description": "30 A2 activities: 10 quantifiers, 10 jobs/workplaces and 10 asking/giving directions. Includes 6 tappable town-map challenges, 4 typed gaps, 6 guided sentence builders, explanations and read-aloud prompts. No timer.",
     "level": "A2 · Everyday English",
     "path": "./town-life-quest/"
+  },
+  {
+    "title": "Past Simple Verb Quest",
+    "description": "36 activities: 8 regular past forms, 4 -ed ending sounds, 8 irregular verb matches, 8 past simple grammar choices, 6 drag-or-tap sentence builders and 2 sentence corrections. No timer.",
+    "level": "A1–A2",
+    "path": "./past-simple-verbs/"
   }
 ]
