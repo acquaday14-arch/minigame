@@ -472,5 +472,11 @@
     "description": "36 activities: 8 regular past forms, 4 -ed ending sounds, 8 irregular verb matches, 8 past simple grammar choices, 6 drag-or-tap sentence builders and 2 sentence corrections. No timer.",
     "level": "A1–A2",
     "path": "./past-simple-verbs/"
+  },
+  {
+    "title": "Jobs & Daily Life Quest",
+    "description": "36 A2 activities: 10 job clues, 8 workplace matches, 12 questions across three daily-life readings and 6 drag-or-tap sentence builders. No timer.",
+    "level": "A2",
+    "path": "./jobs-daily-life/"
   }
 ]
