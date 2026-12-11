@@ -484,5 +484,11 @@
     "description": "Combined review of 12 vocabulary topics: the 30 Vietnamese-meaning choices and 20 English contextual blanks from the prepared question set. Two word banks, answer review and teacher records. No timer.",
     "level": "A2–B1",
     "path": "./vocabulary-mix-50/"
+  },
+  {
+    "title": "Mystery Speaking Duel",
+    "description": "Two adult learners take turns answering 30 conversation prompts across present simple, present continuous and past simple. Teacher judges spoken answers; correct answers unlock mystery bonuses, penalties, shields or double points. 15 turns each; no timer.",
+    "level": "A2–early B1 · 2 players",
+    "path": "./mystery-speaking-duel/"
   }
 ]
