@@ -493,8 +493,8 @@
   },
   {
     "title": "Treasure Time Expedition",
-    "description": "A cooperative A/B/C dialogue adventure for two adults: 18 Flyers Part 2-style best-reply questions (9 past and 9 future), automatic marking, one retry, five locations, shared points and a secret-word treasure chest. 9 turns each, no timer.",
-    "level": "A2–early B1 · 2-player co-op",
+    "description": "Individual homework: 18 Flyers Part 2-style A/B/C dialogue replies (9 past and 9 future), automatic marking, one retry, explanations, five locations and a treasure reward. One student per attempt; Teacher Records score out of 18. No timer.",
+    "level": "A2–early B1 · Individual homework",
     "path": "./treasure-time-expedition/"
   },
   {
