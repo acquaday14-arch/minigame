@@ -1,0 +1,219 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dolphins & Daisy · Movers Practice</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"><style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  textarea{font:inherit}button,input,textarea{touch-action:manipulation}button{min-height:48px}button:disabled{cursor:default}.app{width:min(1240px,100%)}.stage{padding:22px 28px;min-height:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.08}.start{padding:48px 28px}.start label{font-size:24px}.start p{max-width:760px;margin:20px auto;line-height:1.5;font-size:21px}.start input{font-size:23px}.primary{background:linear-gradient(135deg,#5935d4,#7952e7);color:white;border:0}.intro-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:24px}.intro-tags span{background:#eee8ff;border-radius:30px;padding:10px 16px;font-size:19px}.instruction{line-height:1.5;margin:12px auto 20px}.practice-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}.practice-layout.no-reference{display:block}.practice-layout.no-reference .activity{max-width:1000px}.reference{background:#f8f5ff;border:2px solid #d9cff8;border-radius:22px;padding:16px;min-width:0}.card{padding:22px;min-width:0;width:100%}.question{font-size:clamp(24px,2.6vw,31px);line-height:1.4;margin:14px 0 22px}.answers{grid-template-columns:1fr;gap:10px}.answer{font-size:21px;line-height:1.35;text-align:left;min-height:57px}.answers.word-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.word-grid .answer{text-align:center;font-size:21px;padding:14px 10px;overflow-wrap:anywhere}.local-counter{font-size:17px;color:#755c9d;text-align:center}.progress-label{text-align:center;margin:10px;font-size:18px}.reading{font-family:'Trebuchet MS',Arial,sans-serif;font-size:20px;line-height:1.7;max-height:450px;overflow:auto;padding:12px 4px}.reading p{margin:0 0 17px}.reading .gap{display:inline-block;color:#6543b2;background:#ece4ff;border-radius:7px;padding:0 7px;font-weight:bold}.reading .current{outline:2px solid #bc8e16;background:#fff0b3;color:#654500}.reading .filled{background:#dff5eb;color:#126246}.example{font-family:'Trebuchet MS',Arial,sans-serif;white-space:pre-line;font-size:18px;line-height:1.55;background:#fff2c8;border-radius:14px;padding:14px;margin:10px 0}.reference summary{font-size:22px;cursor:pointer;padding:10px 0;font-weight:600}.picture-btn{display:block;border:0;background:white;border-radius:14px;padding:0;width:100%;overflow:hidden;cursor:zoom-in}.picture-btn img{display:block;width:100%;max-height:240px;object-fit:contain}.small-button{display:block;margin:8px auto;font-size:16px;min-height:40px;padding:8px 14px}#textArea{text-align:center}#textArea label,#writingArea label{display:block;font-size:21px;margin-bottom:10px}#textInput{display:block;width:100%;border:3px solid #c4adee;border-radius:14px;padding:14px;color:#30245d;font-size:26px;margin-bottom:15px}.small,.source-credit{font-family:'Trebuchet MS',Arial,sans-serif!important;font-size:15px!important;line-height:1.6!important}.source-credit{text-align:center;color:#6d6488;padding:25px 12px 0}.error{color:#b33b52}.feedback{font-size:21px;line-height:1.5;margin-top:17px;white-space:pre-line}.controls .btn{font-size:20px;min-height:50px}input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:4px solid #f6c65d;outline-offset:3px}.part-results{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:25px auto}.part-results span{padding:12px;background:#f1eaff;border-radius:14px;font-size:18px}.writing-result{max-width:780px;margin:24px auto;padding:22px;border:2px solid #d9cff8;border-radius:22px}.writing-result h2{font-size:28px;color:#5335bb}.writing-result #storyResult{font-family:'Trebuchet MS',Arial,sans-serif;white-space:pre-wrap;font-size:22px;line-height:1.6;text-align:left;overflow-wrap:anywhere}.result-actions{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}.result-area .btn{font-size:20px}.result-area{padding:35px 22px}#wordCount{font-size:20px}dialog{width:min(1100px,95vw);max-height:95vh;border:4px solid #5b36d6;border-radius:22px;padding:15px}dialog::backdrop{background:#231448bb}dialog img{width:100%;max-height:80vh;object-fit:contain}dialog .btn{display:block;margin:10px auto}.activity.review-mode{border-color:#e4bc44}.top{gap:10px}.current-line{border-left:4px solid #ecbd38;padding-left:12px}.start #resumeBtn{background:white;color:#5435b5;border:2px solid #c5b3ed;margin-left:10px}@media(max-width:850px){body{padding:8px}.practice-layout{grid-template-columns:1fr}.stage{padding:20px 14px}.reading{max-height:340px}.picture-btn img{max-height:270px}.answers.word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:14px;font-size:16px}.controls .btn{font-size:17px;padding:11px 13px}.mid-actions{flex-wrap:wrap}.start{padding:36px 20px}.card{padding:18px}.question{font-size:26px}.controls .restart{display:inline-flex}.result-score{font-size:70px!important}.result-area{padding:28px 15px}.start #resumeBtn{margin-left:0}.pill{padding:8px 12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.practice-layout.compact-reference{display:block}.compact-reference .reference{max-width:1000px;margin:0 auto 18px;padding:10px}.compact-reference .example{margin:0}.compact-reference .answers{grid-template-columns:1fr 1fr}.compact-reference .answers.word-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.part-writing .picture-btn img{max-height:650px}@media(max-width:850px){.compact-reference .answers{grid-template-columns:1fr}.compact-reference .answers.word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.picture-crop{position:relative;overflow:hidden;width:100%;background:white;min-height:0!important;padding:0!important;border-radius:14px}.picture-crop img{position:absolute;display:block;height:auto!important;max-height:none!important;object-fit:initial!important;max-width:none!important}.reference .picture-btn{min-height:0}#largeCrop{max-width:100%;margin:auto}.reading{max-height:460px}.answers .answer{text-align:center;font-size:25px}.instruction{font-size:22px}.source-credit{margin-top:18px}
+</style></head><body><main class="app">
+<section id="startScreen" class="frame start"><div class="kicker">A1 Movers · Reading & Writing</div><h1>Dolphins & Daisy<br>Reading Quest</h1><p>Read, think, write — one question at a time.</p><div class="intro-tags"><span>Parts 4 &amp; 5</span><span>10 marked questions</span><span>No timer</span></div><p>Read about dolphins, then join Daisy at the farm. Get feedback after every answer and save your progress.</p><label for="nameInput">Your name</label><br><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" class="error" role="alert"></p><button class="btn primary" id="startBtn">Start practice</button><button class="btn hidden" id="resumeBtn">Resume saved practice</button><p class="small">Independent practice adapted from the supplied A1 Movers pages. Original text and illustrations © Cambridge Assessment English.</p></section>
+<section id="gameScreen" class="frame hidden"><header class="top"><div class="pill" id="roundPill"></div><div class="pill">⭐ <span id="score">0</span> / 10 points</div><div class="pill" id="questionPill"></div></header><div class="progress"><div id="bar"></div></div><p class="progress-label" id="progressLabel"></p><div class="stage"><div id="kicker" class="kicker"></div><h1 id="title"></h1><p class="instruction" id="instruction"></p><div class="practice-layout"><aside id="reference" class="reference hidden"><div id="pictureArea" class="hidden"><button id="pictureBtn" class="picture-btn" aria-label="Enlarge question picture"><img id="picture" alt=""></button><button id="enlargeBtn" class="btn small-button">Larger picture</button></div><div class="example hidden" id="example"></div><details id="readingDetails"><summary>Read the text</summary><div class="reading" id="reading"></div></details></aside><section class="card activity" id="activityCard" aria-label="Current question"><div class="local-counter" id="localCounter"></div><div class="question" id="question"></div><div id="answers" class="answers"></div><div id="textArea" class="hidden"><label for="textInput" id="textLabel">Your answer</label><input id="textInput" autocomplete="off" spellcheck="false" maxlength="120"><button id="checkText" class="btn primary">Check answer</button></div><p id="inputError" class="error" role="alert"></p><div id="feedback" class="feedback" role="status"></div></section></div><nav class="controls" aria-label="Practice controls"><button class="btn" id="backBtn">← Back</button><div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div><button class="btn next" id="nextBtn">Next →</button></nav></div></section>
+<section id="resultScreen" class="frame hidden"><div class="result-area"><div class="result-stars">🌟 🎉 🌟</div><h1>Well done, <span id="playerResult"></span>!</h1><div class="result-score"><span id="finalPoints"></span>/10</div><p class="result-sub" id="resultMessage"></p><p id="recordStatus" aria-live="polite"></p><div id="partResults" class="part-results"></div><button class="btn" id="downloadBtn">Download my result</button><div class="result-actions"><button class="btn" id="reviewBtn">Review my answers</button><button class="btn" id="playAgainBtn">↻ Play Again</button></div></div></section>
+<footer class="source-credit">Original text and illustrations © Cambridge Assessment English. Practice adaptation from the supplied pages; not an official exam score.</footer></main><dialog id="imageDialog" aria-label="Larger question picture"><div id="largeCrop" class="picture-crop"><img id="largeImage" alt=""></div><button class="btn" id="closeImage">Close picture</button></dialog><div class="fx-particles" id="fxParticles" aria-hidden="true"></div><div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>New part ✨</small><span id="roundToastText"></span></div></div>
+<script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>
+const DATA={"sections": [{"title": "Dolphins", "tip": "Read the text. Choose the right word for each gap.", "picture": {"src": "assets/dolphins-source.webp", "width": 558, "height": 799, "crop": [136, 215, 293, 133], "alt": "Three dolphins jumping out of the sea."}, "text": "Dolphins are part of the whale family. They are smaller [1] most whales and they have small teeth.\n\nDolphins are very clever animals. They learn things very [2] and a dolphin can make noises to ‘talk’ to another dolphin.\n\nDolphins live with their families. They like to play in the water and to jump [3] of the water and back in again.\n\nA lot of people [4] sail boats say that dolphins like to be near people. They come very near to boats and sometimes they [5] with the boats for days."}, {"title": "Daisy at the farm", "tip": "Read the story. Complete each sentence with 1, 2 or 3 words.", "picture": {"src": "assets/farm-car-source.webp", "width": 458, "height": 698, "crop": [75, 163, 303, 162], "alt": "Daisy and her parents travel to the farm in a blue car."}, "picture2": {"src": "assets/farm-rain-source.webp", "width": 479, "height": 570, "crop": [82, 50, 302, 162], "alt": "Daisy’s family arrives at the farm. It is raining outside the house."}, "example": "Daisy’s home was in the city.\nDaisy’s family went to the countryside by car every weekend.", "text": "Daisy’s family lived in a flat in the city, but every weekend they drove to the countryside to see Daisy’s grandparents. They lived on a farm.\n\nIn the car, last Saturday, the family talked about the farm.\n‘It’s so quiet there!’ Daisy’s mum said.\n‘I like working outside!’ her father said.\n‘I love helping Grandpa with all the animals,’ Daisy said. ‘Look! Here we are!’\n\nThey were surprised when they saw six noisy trucks on the farm. And when they got out of the car, it started to rain. It was cold, too.\n‘Oh dear!’ Daisy’s mum said. ‘It’s very noisy here today.’\n‘And I can’t work outside in this rain,’ Daisy’s father said.\n\n‘Well, you two can sit and have tea with Grandma,’ said Daisy. ‘But I have to help Grandpa with the cows and sheep!’"}], "questions": [{"part": 1, "n": 1, "type": "choice", "prompt": "They are smaller ____ most whales.", "choices": ["then", "that", "than"], "answer": "than", "ex": "Use “than” to compare dolphins with most whales."}, {"part": 1, "n": 2, "type": "choice", "prompt": "They learn things very ____.", "choices": ["quick", "quickly", "quickest"], "answer": "quickly", "ex": "“Quickly” describes how they learn."}, {"part": 1, "n": 3, "type": "choice", "prompt": "They like to jump ____ of the water and back in again.", "choices": ["out", "from", "up"], "answer": "out", "ex": "The phrase is “jump out of the water”."}, {"part": 1, "n": 4, "type": "choice", "prompt": "A lot of people ____ sail boats say that dolphins like to be near people.", "choices": ["which", "what", "who"], "answer": "who", "ex": "Use “who” to talk about people."}, {"part": 1, "n": 5, "type": "choice", "prompt": "Sometimes they ____ with the boats for days.", "choices": ["swam", "swim", "swimming"], "answer": "swim", "ex": "The text describes what dolphins often do, so use the present simple “swim”."}, {"part": 2, "n": 1, "type": "text", "prompt": "Daisy’s mother liked the farm because it was a ____ place.", "answer": "quiet", "accepted": ["quiet"], "maxWords": 3, "ex": "In the car, Daisy’s mum said, “It’s so quiet there!”"}, {"part": 2, "n": 2, "type": "text", "prompt": "Daisy enjoyed working with ____ on the farm.", "answer": "the animals", "accepted": ["the animals", "animals", "all the animals", "Grandpa", "her grandpa", "her grandfather"], "maxWords": 3, "ex": "Daisy said she loved helping Grandpa with all the animals."}, {"part": 2, "n": 3, "type": "text", "prompt": "There were some ____ outside the house when they drove into the farm.", "answer": "noisy trucks", "accepted": ["noisy trucks", "trucks"], "maxWords": 3, "ex": "The family saw six noisy trucks when they arrived."}, {"part": 2, "n": 4, "type": "text", "prompt": "Daisy’s dad didn’t want to ____ in the wet weather.", "answer": "work outside", "accepted": ["work outside", "work", "go outside", "be outside"], "maxWords": 3, "ex": "Daisy’s father said, “I can’t work outside in this rain.”"}, {"part": 2, "n": 5, "type": "text", "prompt": "Daisy told ____ to go and have tea with her grandmother.", "answer": "her parents", "accepted": ["her parents", "mum and dad", "her mum", "her dad", "her mother", "her father"], "maxWords": 3, "ex": "Daisy said “you two” to her mum and dad: they could have tea with Grandma."}]};
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+const $=id=>document.getElementById(id), QUESTIONS=DATA.questions, SECTIONS=DATA.sections;
+const SCORE_TOTAL=QUESTIONS.length, SAVE_KEY='dolphins-daisy-practice-v1', HISTORY_KEY='dolphins-daisy-attempts-v1';
+let state=[],pos=0,player='',soundOn=true,audioCtx=null,roundTimer=null,startedAt=0,attemptId='',finished=false,submitted=false,reviewing=false;
+function freshState(){return QUESTIONS.map(()=>({input:'',answer:null,correct:false}));}
+function points(){return state.filter(s=>s.correct).length;}
+function done(){return state.filter(s=>s.answer!==null).length;}
+function normalize(s){return String(s).normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?,;:]+$/g,'').trim().replace(/\s+/g,' ');}
+function wordCount(s){return (String(s).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}
+function isCorrect(q,input){const n=normalize(input);return (q.accepted||[q.answer]).some(x=>normalize(x)===n);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeRead(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch(_){return null;}}
+function save(){if(!attemptId)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,state,pos,player,soundOn,startedAt,attemptId,finished,submitted}));}catch(_){}}
+function savedAttempt(){const a=safeRead(SAVE_KEY);return a&&a.v===1&&Array.isArray(a.state)&&a.state.length===QUESTIONS.length&&a.player&&a.attemptId?a:null;}
+function setScreen(id){['startScreen','gameScreen','resultScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function reset(){state=freshState();pos=0;startedAt=Date.now();attemptId=window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);finished=false;submitted=false;reviewing=false;renderedPos=-1;lastPart=0;save();}
+function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Please enter your name first.';$('nameInput').focus();return;}player=name;reset();setScreen('gameScreen');render();toastRound();}
+function resume(){const a=savedAttempt();if(!a)return;state=a.state;pos=Math.min(Math.max(Number(a.pos)||0,0),QUESTIONS.length-1);player=a.player;soundOn=a.soundOn;startedAt=a.startedAt;attemptId=a.attemptId;finished=Boolean(a.finished);submitted=a.submitted;reviewing=false;renderedPos=-1;lastPart=0;updateSound();if(finished){showResults();$('recordStatus').textContent='Saved result restored. No duplicate score was sent.';return;}setScreen('gameScreen');render();}
+function restart(){if(!finished&&done()>0&&!window.confirm('Restart this attempt? Your current score will reset.'))return;reset();setScreen('gameScreen');render();toastRound();}
+function toastRound(){if(roundTimer)clearTimeout(roundTimer);$('roundToastText').textContent='Part '+(QUESTIONS[pos].part+3)+' · '+SECTIONS[QUESTIONS[pos].part-1].title;$('roundToast').classList.remove('hidden');chime('round');roundTimer=setTimeout(()=>$('roundToast').classList.add('hidden'),1000);}
+function renderReading(part){let text=SECTIONS[part-1].text||'';return text.split('\n\n').map(p=>'<p>'+esc(p).replace(/\[(\d+)\]/g,(_,n)=>{const i=QUESTIONS.findIndex(q=>q.part===part&&q.n===Number(n)),s=state[i];const filled=s&&s.answer!==null;return '<span class="gap'+(i===pos?' current':'')+(filled?' filled':'')+'">'+(filled?esc(QUESTIONS[i].answer):'('+n+') ____')+'</span>';})+'</p>').join('');}
+function render(){const q=QUESTIONS[pos],sec=SECTIONS[q.part-1],s=state[pos],locked=s.answer!==null;
+ $('roundPill').textContent='Part '+(q.part+3)+' · '+q.part+' / 2';$('questionPill').textContent=(reviewing?'Review ':'Activity ')+(pos+1)+' / '+QUESTIONS.length;$('score').textContent=points();$('bar').style.width=done()/QUESTIONS.length*100+'%';$('progressLabel').textContent=done()+' / '+QUESTIONS.length+' activities completed';$('kicker').textContent=reviewing?'Answer review':'Reading & Writing';$('title').textContent=sec.title;$('instruction').textContent=sec.tip;$('localCounter').textContent='Part '+(q.part+3)+' · Question '+q.n+' / '+QUESTIONS.filter(x=>x.part===q.part).length;$('question').textContent=q.prompt;
+ const hasRef=Boolean(sec.picture||sec.text||sec.example);$('reference').classList.toggle('hidden',!hasRef);document.querySelector('.practice-layout').classList.toggle('no-reference',!hasRef);document.querySelector('.practice-layout').classList.remove('compact-reference');document.querySelector('.practice-layout').classList.toggle('part-writing',q.part===7);$('activityCard')?.classList.toggle('review-mode',reviewing);$('example').classList.toggle('hidden',!sec.example);$('example').textContent=sec.example||'';$('pictureArea').classList.toggle('hidden',!sec.picture);if(sec.picture)showPicture($('pictureBtn'),$('picture'),pictureFor(q));else $('picture').removeAttribute('src');$('readingDetails').classList.toggle('hidden',!sec.text);$('reading').innerHTML=renderReading(q.part);if(sec.text&&lastPart!==q.part)$('readingDetails').open=window.innerWidth>850;$('readingDetails').querySelector('summary').textContent=q.part===5?'Read Sarah’s story':'Read the full text';lastPart=q.part;
+ $('answers').innerHTML='';$('answers').classList.remove('word-grid');$('textArea').classList.toggle('hidden',q.type!=='text');$('inputError').textContent='';
+ if(q.type==='choice')q.choices.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=c;b.disabled=locked||reviewing;if(locked){if(c===q.answer)b.classList.add('good');else if(c===s.answer)b.classList.add('bad');}b.onclick=()=>answer(c);$('answers').appendChild(b);});
+ if(q.type==='text'){$('textInput').value=s.input;$('textInput').disabled=locked||reviewing;$('textInput').placeholder=q.maxWords===1?'One word':'1–3 words';$('textLabel').textContent=q.maxWords===1?'Write ONE word':'Write 1, 2 or 3 words';$('checkText').disabled=locked||reviewing;}
+ $('feedback').textContent=locked?((s.correct?'Correct! ⭐':'Incorrect. 💡')+'\n'+(!s.correct?'Answer: '+q.answer+'\n':'')+q.ex):'';$('feedback').className='feedback'+(locked?(s.correct?' success':' error'):'');$('nextBtn').disabled=!locked;$('nextBtn').textContent=pos===QUESTIONS.length-1?(reviewing?'Back to results':'Finish practice'):'Next →';$('backBtn').disabled=pos===0;
+ const card=document.querySelector('.activity');card.classList.remove('fx-enter');void card.offsetWidth;card.classList.add('fx-enter');if(renderedPos!==pos){window.scrollTo(0,0);renderedPos=pos;}save();}
+let lastPart=0,renderedPos=-1;
+function answer(value){const q=QUESTIONS[pos],s=state[pos];if(finished||reviewing||s.answer!==null)return;s.answer=value;s.correct=isCorrect(q,value);chime(s.correct?'correct':'wrong');if(s.correct)particles(16);render();}
+function checkText(){const q=QUESTIONS[pos],s=state[pos];if(q.type!=='text'||s.answer!==null||finished)return;const v=$('textInput').value.trim();if(!v){$('inputError').textContent='Please write your answer first.';return;}if(wordCount(v)>q.maxWords){$('inputError').textContent='Use '+(q.maxWords===1?'ONE word.':'1–3 words.');return;}s.input=v;answer(v);}
+function next(){if(state[pos].answer===null)return;if(pos===QUESTIONS.length-1){if(reviewing){setScreen('resultScreen');return;}finish();return;}const part=QUESTIONS[pos].part;pos++;render();if(!reviewing&&part!==QUESTIONS[pos].part)toastRound();}
+function back(){if(pos>0){pos--;render();}}
+function resultPayload(){return {studentName:player,gameTitle:document.title,score:points(),total:SCORE_TOTAL,percentage:Math.round(points()/SCORE_TOTAL*100),durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId,gameUrl:location.href};}
+function showResults(){setScreen('resultScreen');$('playerResult').textContent=player;$('finalPoints').textContent=points();$('resultMessage').textContent=Math.round(points()/SCORE_TOTAL*100)+'% · Well done! Review your answers or try again.';$('partResults').innerHTML='';for(let p=1;p<=SECTIONS.length;p++){const items=QUESTIONS.map((q,i)=>({q,s:state[i]})).filter(x=>x.q.part===p),tag=document.createElement('span');tag.textContent='Part '+(p+3)+': '+items.filter(x=>x.s.correct).length+' / '+items.length;$('partResults').appendChild(tag);}}
+
+async function finish(){if(finished||done()!==QUESTIONS.length)return;finished=true;const id=attemptId,payload=resultPayload();showResults();chime('finish');particles(85);try{const rows=safeRead(HISTORY_KEY)||[];if(!rows.some(r=>r.attemptId===id))rows.unshift({...payload,answers:state.map(s=>s.answer)});localStorage.setItem(HISTORY_KEY,JSON.stringify(rows.slice(0,30)));}catch(_){}
+ if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';save();return;}if(submitted)return;submitted=true;save();$('recordStatus').textContent='Sending your score to your teacher…';try{const r=window.TeacherRecords?await window.TeacherRecords.submit(payload):{sent:false};if(id!==attemptId)return;$('recordStatus').textContent=r.sent?'✅ Score sent to your teacher.':'Your result is kept on this device. The score could not be sent right now.';}catch(_){if(id===attemptId)$('recordStatus').textContent='Your result is kept on this device. The score could not be sent right now.';}}
+function download(){const lines=[document.title,'Student: '+player,'Attempt: '+attemptId,'Score: '+points()+'/'+SCORE_TOTAL,'','ANSWER REVIEW'];QUESTIONS.forEach((q,i)=>{lines.push('Part '+(q.part+3)+', Q'+q.n+': '+q.prompt,'Your answer: '+state[i].answer,'Answer: '+q.answer,'');});const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='dolphins-daisy-'+player.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+function updateSound(){$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+function toggleSound(){soundOn=!soundOn;updateSound();save();}
+function pictureFor(q){const sec=SECTIONS[q.part-1];return q.part===2&&q.n>=3?sec.picture2:sec.picture;}
+function showPicture(box,img,pic){const [x,y,w,h]=pic.crop;box.classList.add('picture-crop');box.style.aspectRatio=w+'/'+h;img.src=pic.src;img.alt=pic.alt;img.style.width=(pic.width/w*100)+'%';img.style.left=(-x/w*100)+'%';img.style.top=(-y/h*100)+'%';}
+function enlarge(){showPicture($('largeCrop'),$('largeImage'),pictureFor(QUESTIONS[pos]));$('imageDialog').showModal();}
+
+$('startBtn').onclick=start;$('resumeBtn').onclick=resume;$('nameInput').onkeydown=e=>{if(e.key==='Enter')start();};$('nextBtn').onclick=next;$('backBtn').onclick=back;$('restartBtn').onclick=restart;$('playAgainBtn').onclick=restart;$('soundBtn').onclick=toggleSound;$('checkText').onclick=checkText;$('textInput').onkeydown=e=>{if(e.key==='Enter')checkText();};$('textInput').oninput=()=>{if(state[pos].answer===null){state[pos].input=$('textInput').value;save();}};$('downloadBtn').onclick=download;$('reviewBtn').onclick=()=>{reviewing=true;pos=0;lastPart=0;setScreen('gameScreen');render();};$('pictureBtn').onclick=enlarge;$('enlargeBtn').onclick=enlarge;$('closeImage').onclick=()=>$('imageDialog').close();const previous=savedAttempt();if(previous){$('resumeBtn').classList.remove('hidden');$('resumeBtn').textContent=previous.finished?'View saved result':'Resume saved practice';$('nameInput').value=previous.player;}state=freshState();
+
+</script></body></html>
