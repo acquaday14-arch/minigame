@@ -496,5 +496,11 @@
     "description": "A cooperative speaking adventure for two adults: 30 past-simple and future (going to/will) conversations, five locations, partner rescue attempts, shared points, clue collection and a secret-word treasure chest. Teacher judged, 15 lead turns each, no timer.",
     "level": "A2–early B1 · 2-player co-op",
     "path": "./treasure-time-expedition/"
+  },
+  {
+    "title": "Flyers Test 2 · Reading & Writing Practice",
+    "description": "All 7 parts from the supplied paper: 43 automatically marked questions plus a 20-word picture story for teacher review. Full readings, original illustrations, instant feedback, saved progress, answer review and downloadable writing. No timer.",
+    "level": "A2 · Flyers",
+    "path": "./flyers-test-2/"
   }
 ]
