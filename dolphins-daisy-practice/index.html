@@ -184,7 +184,7 @@ function savedAttempt(){const a=safeRead(SAVE_KEY);return a&&a.v===1&&Array.isAr
 function setScreen(id){['startScreen','gameScreen','resultScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function reset(){state=freshState();pos=0;startedAt=Date.now();attemptId=window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);finished=false;submitted=false;reviewing=false;renderedPos=-1;lastPart=0;save();}
 function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Please enter your name first.';$('nameInput').focus();return;}player=name;reset();setScreen('gameScreen');render();toastRound();}
-function resume(){const a=savedAttempt();if(!a)return;state=a.state;pos=Math.min(Math.max(Number(a.pos)||0,0),QUESTIONS.length-1);player=a.player;soundOn=a.soundOn;startedAt=a.startedAt;attemptId=a.attemptId;finished=Boolean(a.finished);submitted=a.submitted;reviewing=false;renderedPos=-1;lastPart=0;updateSound();if(finished){showResults();$('recordStatus').textContent='Saved result restored. No duplicate score was sent.';return;}setScreen('gameScreen');render();}
+function resume(){const a=savedAttempt();if(!a)return;state=a.state;pos=Math.min(Math.max(Number(a.pos)||0,0),QUESTIONS.length-1);player=a.player;soundOn=a.soundOn;startedAt=a.startedAt;attemptId=a.attemptId;finished=Boolean(a.finished);submitted=a.submitted;reviewing=false;renderedPos=-1;lastPart=0;updateSound();if(finished){showResults();$('recordStatus').textContent='Restored from this device. Check with your teacher before submitting again.';return;}setScreen('gameScreen');render();}
 function restart(){if(!finished&&done()>0&&!window.confirm('Restart this attempt? Your current score will reset.'))return;reset();setScreen('gameScreen');render();toastRound();}
 function toastRound(){if(roundTimer)clearTimeout(roundTimer);$('roundToastText').textContent='Part '+(QUESTIONS[pos].part+3)+' · '+SECTIONS[QUESTIONS[pos].part-1].title;$('roundToast').classList.remove('hidden');chime('round');roundTimer=setTimeout(()=>$('roundToast').classList.add('hidden'),1000);}
 function renderReading(part){let text=SECTIONS[part-1].text||'';return text.split('\n\n').map(p=>'<p>'+esc(p).replace(/\[(\d+)\]/g,(_,n)=>{const i=QUESTIONS.findIndex(q=>q.part===part&&q.n===Number(n)),s=state[i];const filled=s&&s.answer!==null;return '<span class="gap'+(i===pos?' current':'')+(filled?' filled':'')+'">'+(filled?esc(QUESTIONS[i].answer):'('+n+') ____')+'</span>';})+'</p>').join('');}
@@ -205,7 +205,18 @@ function resultPayload(){return {studentName:player,gameTitle:document.title,sco
 function showResults(){setScreen('resultScreen');$('playerResult').textContent=player;$('finalPoints').textContent=points();$('resultMessage').textContent=Math.round(points()/SCORE_TOTAL*100)+'% · Well done! Review your answers or try again.';$('partResults').innerHTML='';for(let p=1;p<=SECTIONS.length;p++){const items=QUESTIONS.map((q,i)=>({q,s:state[i]})).filter(x=>x.q.part===p),tag=document.createElement('span');tag.textContent='Part '+(p+3)+': '+items.filter(x=>x.s.correct).length+' / '+items.length;$('partResults').appendChild(tag);}}
 
 async function finish(){if(finished||done()!==QUESTIONS.length)return;finished=true;const id=attemptId,payload=resultPayload();showResults();chime('finish');particles(85);try{const rows=safeRead(HISTORY_KEY)||[];if(!rows.some(r=>r.attemptId===id))rows.unshift({...payload,answers:state.map(s=>s.answer)});localStorage.setItem(HISTORY_KEY,JSON.stringify(rows.slice(0,30)));}catch(_){}
- if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';save();return;}if(submitted)return;submitted=true;save();$('recordStatus').textContent='Sending your score to your teacher…';try{const r=window.TeacherRecords?await window.TeacherRecords.submit(payload):{sent:false};if(id!==attemptId)return;$('recordStatus').textContent=r.sent?'✅ Score sent to your teacher.':'Your result is kept on this device. The score could not be sent right now.';}catch(_){if(id===attemptId)$('recordStatus').textContent='Your result is kept on this device. The score could not be sent right now.';}}
+ if(/\/_templates?\//.test(location.pathname)){$('recordStatus').textContent='Template preview — score not sent.';save();return;}if(submitted)return;
+ save();
+ $('recordStatus').textContent='Sending your score to your teacher…';
+ let result;
+ try { result=await window.TeacherRecords?.submit(payload); } catch (_) {}
+ if(id!==attemptId)return;
+ submitted=result?.sent===true;
+ save();
+ $('recordStatus').textContent=submitted?'✅ Score sent to your teacher.':
+   (result?.backedUp?'Submission unconfirmed. A copy is saved on this device.':'Submission unconfirmed.')+
+   ' Download your result and share it with your teacher.';
+}
 function download(){const lines=[document.title,'Student: '+player,'Attempt: '+attemptId,'Score: '+points()+'/'+SCORE_TOTAL,'','ANSWER REVIEW'];QUESTIONS.forEach((q,i)=>{lines.push('Part '+(q.part+3)+', Q'+q.n+': '+q.prompt,'Your answer: '+state[i].answer,'Answer: '+q.answer,'');});const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='dolphins-daisy-'+player.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 function updateSound(){$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}

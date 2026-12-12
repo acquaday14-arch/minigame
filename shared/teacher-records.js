@@ -15,9 +15,12 @@
   function backup(payload) {
     try {
       const rows = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
+      if (!Array.isArray(rows)) return false;
+      if (rows.some(row => row && row.attemptId === payload.attemptId)) return true;
       rows.unshift(payload);
       localStorage.setItem(BACKUP_KEY, JSON.stringify(rows.slice(0, 100)));
-    } catch (_) {}
+      return true;
+    } catch (_) { return false; }
   }
 
   async function submit(input) {
@@ -33,23 +36,30 @@
       gameUrl: input.gameUrl || location.href
     };
 
-    backup(payload);
+    const backedUp = backup(payload);
 
     const c = cfg();
-    if (!c.enabled || !c.endpoint) return { sent: false, reason: "not_configured", payload };
+    if (!c.enabled || !c.endpoint) return { sent: false, reason: "not_configured", payload, backedUp };
 
     try {
-      await fetch(c.endpoint, {
+      const response = await fetch(c.endpoint, {
         method: "POST",
-        mode: "no-cors",
+        mode: "cors",
+        credentials: "omit",
         cache: "no-store",
         keepalive: true,
         headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify(payload)
       });
-      return { sent: true, payload };
+      // Apps Script can return HTTP 200 even when the Sheet write failed.
+      if (!response.ok) return { sent: false, reason: "http_error", payload, backedUp };
+      const result = await response.json();
+      if (result?.ok !== true || result.error || (result.attemptId && result.attemptId !== payload.attemptId)) {
+        return { sent: false, reason: "not_confirmed", payload, backedUp };
+      }
+      return { sent: true, payload, backedUp };
     } catch (error) {
-      return { sent: false, reason: "network_error", error, payload };
+      return { sent: false, reason: "network_error", error, payload, backedUp };
     }
   }
 
