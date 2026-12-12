@@ -502,5 +502,11 @@
     "description": "All 7 parts from the supplied paper: 43 automatically marked questions plus a 20-word picture story for teacher review. Full readings, original illustrations, instant feedback, saved progress, answer review and downloadable writing. No timer.",
     "level": "A2 · Flyers",
     "path": "./flyers-test-2/"
+  },
+  {
+    "title": "Circus Picture Quest",
+    "description": "24 A2 Flyers picture-description activities from the three supplied circus pictures: 12 choices, 6 one-word gaps and 6 drag-or-tap sentence builders. Say-it-aloud prompts, optional listen-and-repeat, large original pictures and teacher records. No timer.",
+    "level": "A2 · Flyers · Picture description",
+    "path": "./circus-picture-quest/"
   }
 ]
