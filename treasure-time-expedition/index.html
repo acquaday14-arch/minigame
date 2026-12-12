@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Treasure Time Expedition</title><meta name="description" content="A cooperative past and future speaking adventure for two adult learners."><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+body{padding:18px 14px}.app{width:min(1120px,100%)}.start{padding:36px 28px}.hero-gift{font-size:64px;line-height:1.1;margin:18px}.start h1{font-size:clamp(40px,6vw,68px);line-height:1.03}.intro{line-height:1.5}.tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0}.tags span,.tense{background:#eee7ff;border-radius:999px;padding:8px 15px;font-size:17px;color:#5335b1;display:inline-block}.names{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:700px;margin:28px auto 10px;text-align:left}.names label{font-size:20px}.names input{display:block;width:100%;margin-top:8px}.btn{min-height:48px;font-size:18px}.primary{background:#6040d7;color:white;border-color:#6040d7}.small{font-family:"Trebuchet MS",Arial,sans-serif;font-size:16px!important;line-height:1.5;color:#5e627a!important}.rules{margin:24px auto 0;max-width:850px;text-align:left;border:2px solid #ded5f7;border-radius:18px;padding:15px 20px;font-size:17px;line-height:1.6;background:#faf8ff}.rules summary{cursor:pointer;font-size:19px;color:#5335b1}.rules li+li{margin-top:8px}#nameError{color:#ac2944;min-height:24px;margin:4px}.top{grid-template-columns:1fr auto 1fr;padding:16px 22px}.scoreboards{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px 24px 0}.player-card{border:3px solid #ddd4f6;border-radius:20px;padding:14px 18px;background:#fcfaff;position:relative;min-width:0}.player-card.active{border-color:#6844db;box-shadow:0 0 0 4px #ece4ff}.player-card.p2{background:#f1fcfa}.player-card.p2.active{border-color:#138778;box-shadow:0 0 0 4px #d7f5ee}.player-card h2{font-size:23px;margin:0 0 6px;overflow-wrap:anywhere}.player-score{font-size:36px;color:#5335b1;font-weight:700}.p2 .player-score{color:#107c6e}.player-card .small{margin:3px 0}.powers{font-size:16px;min-height:23px;color:#59439e}.active-tag{font-size:14px;text-transform:uppercase;color:#57419d;letter-spacing:.05em}.stage{min-height:0;padding:22px 24px 24px}.turn-heading{text-align:center;margin-bottom:18px}#turnTitle{font-size:clamp(30px,4vw,43px);line-height:1.15;margin:8px 0 12px;overflow-wrap:anywhere}.card{width:min(940px,100%);padding:24px}.question{font-size:clamp(27px,3.2vw,37px);line-height:1.3;margin:0 0 20px}.follow{padding:16px 20px;background:#edf7ff;border:2px solid #d2e7f7;border-radius:18px;text-align:center}.follow span{color:#556899;font-size:15px;text-transform:uppercase;letter-spacing:.04em}.follow p{font-size:23px;line-height:1.35;margin:8px 0 0}.speaking-help{font-size:17px;text-align:center;line-height:1.5;color:#626981}#guideBtn{display:block;margin:18px auto 0}.guide{background:#f7f3ff;border:2px solid #e1d8fa;border-radius:18px;padding:18px;margin-top:16px;font-size:18px;line-height:1.5}.guide h2{font-size:24px;margin:0}.guide p{margin:10px 0}.guide details{background:white;border-radius:12px;padding:12px 16px}.guide summary{cursor:pointer;color:#5335b1}.judge-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.correct{background:#dcf9ec;border-color:#44b88a;color:#106749}.incorrect{background:#fff0f2;border-color:#ec94a8;color:#9e2e4c}.feedback{margin:18px 0 0;min-height:0;line-height:1.4;font-size:21px}.gift-section{margin-top:24px;padding-top:20px;border-top:2px dashed #ded5f7;text-align:center}.gift-section h2{font-size:25px;margin:0 0 18px}.gifts{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.gift{background:#fff8e6;border:2px solid #edcc77;border-radius:18px;padding:15px 7px 12px;color:#795413;cursor:pointer;min-height:130px;font-family:inherit;font-size:17px;transition:.18s}.gift:nth-child(2n){background:#fcebf4;border-color:#eab9d3}.gift:nth-child(3n){background:#e9f9f6;border-color:#9edbcf}.gift-icon{display:block;font-size:48px;line-height:1.2;margin-bottom:8px}.gift:not(:disabled):hover{transform:translateY(-5px) rotate(-2deg);box-shadow:0 7px 0 #eadff8}.gift:focus-visible{outline:4px solid #6844db;outline-offset:3px}.gift:active{transform:scale(.95)}.gift:disabled{cursor:default}.gift.locked{opacity:.45}.gift.opened{background:#eee4ff;border-color:#7849dd;animation:pop .4s}.reward{margin-top:18px;padding:20px;border-radius:18px;background:#f3eaff;border:2px solid #baa2ef;font-size:24px;line-height:1.4;animation:fx-pop .4s}.reward.penalty{background:#fff0f3;border-color:#f1a0b7;color:#a92d4f}.results{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:850px;margin:20px auto}.results .player-card{padding:24px}.results h2{font-size:30px}.results .player-score{font-size:56px}.result-area{padding:40px 24px}.result-area h1{overflow-wrap:anywhere;line-height:1.15}.result-area .secondary{background:white;color:#5335b1;border:2px solid #d8ccef;margin:10px}.review-row{border-top:1px solid #ddd3ef;padding:14px 0}.review-row p{margin:6px 0;font-family:"Trebuchet MS",Arial,sans-serif;font-size:16px}.review-row strong{font-size:18px}button:disabled{cursor:not-allowed}.controls .restart{display:inline-flex}.progress>div{width:0}.top .pill{overflow-wrap:anywhere}.top .pill:nth-child(2){text-align:center}.result-status{font-size:16px!important;line-height:1.5}.tense-note{font-size:16px;color:#62577c}h2{line-height:1.3}@media(max-width:850px){.gifts{grid-template-columns:repeat(3,1fr)}.gift{min-height:112px}.gift-icon{font-size:40px}.top{font-size:15px;gap:10px}.top .pill{padding:8px 12px}}@media(max-width:600px){body{padding:8px}.frame{border-width:3px;border-radius:24px}.start{padding:28px 16px}.names{grid-template-columns:1fr;gap:12px}.scoreboards{padding:16px 12px 0;gap:10px}.player-card{padding:12px 10px}.player-card h2{font-size:20px}.player-score{font-size:30px}.player-card .small{font-size:14px!important}.powers{font-size:14px}.stage{padding:20px 12px}.card{padding:19px 14px}.follow{padding:12px}.follow p{font-size:21px}.gifts{gap:8px}.gift{font-size:16px}.results{grid-template-columns:1fr}.top{grid-template-columns:1fr 1fr}.top .pill:nth-child(2){grid-column:1/-1;grid-row:2}.controls .mid-actions{grid-column:1/-1;grid-row:2}.rules{padding:12px 15px}.rules ol{padding-left:22px}.judge-buttons{grid-template-columns:1fr}.guide{padding:14px}.result-area{padding:32px 16px}.reward{font-size:21px}.mid-actions .btn{font-size:17px}.result-area h1{font-size:38px}}
+
+.start{padding:36px 24px}.island-art{max-width:880px;margin:24px auto 8px}.island-art svg{width:100%;height:auto;display:block}.route{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:20px 24px 6px}.route-stop{text-align:center;border:2px solid #dcd4f0;border-radius:18px;background:#f8f6ff;padding:10px 5px;color:#77758a;font-size:16px}.route-stop b{display:block;font-size:27px;margin:3px 0}.route-stop.current{border-color:#7047d6;background:#eee7ff;color:#5032a5}.route-stop.done{border-color:#5ab68d;background:#e9fcf1;color:#1d7457}.chapter-banner{display:flex;align-items:center;gap:18px;background:#e9f8ff;border:2px solid #c9e6f2;border-radius:20px;padding:18px 22px;margin:0 auto 20px;max-width:940px}.chapter-banner>span{font-size:49px}.chapter-banner .kicker{text-align:left}.chapter-banner p{font-family:"Trebuchet MS",Arial,sans-serif;font-size:18px;line-height:1.5;margin:8px 0 0}.partner{text-align:center;font-size:19px;color:#536080;margin:4px 0 14px;overflow-wrap:anywhere}.repair-panel{background:#fff7df;border:2px solid #eccf83;border-radius:18px;padding:20px;margin-top:20px;font-size:19px;line-height:1.5}.repair-panel h2{font-size:25px;margin:0}.repair-panel p{margin:10px 0}.clue-preview{margin:24px auto;font-size:70px;border:4px solid #dab74b;background:#fff2bb;color:#816017;border-radius:24px;width:120px;height:120px;display:grid;place-items:center}.clue-row{display:flex;justify-content:center;gap:12px;margin:24px auto;flex-wrap:wrap}.clue-letter{background:#fff1b9;color:#705518;border:3px solid #dbbc5a;border-radius:16px;min-width:66px;padding:12px;font-size:36px;line-height:1.3;font-weight:700}.clue-letter.locked{background:#f0edf7;border-color:#d8d1e6;color:#817790}.team-total{font-size:30px;font-weight:600;color:#5032b3;line-height:1.4}.code-input{font-family:inherit;text-transform:uppercase;text-align:center;letter-spacing:.12em;border:3px solid #d3c6f0;border-radius:16px;padding:15px;font-size:30px;max-width:90%;width:330px;margin:10px auto}.vault-chest{font-size:75px;line-height:1;margin:30px 0}#codeError{color:#a5324d;min-height:25px}.opened-treasure{font-size:65px;margin-bottom:25px;animation:fx-float 2s infinite}.medal{font-size:45px;color:#674a17}.result-area .btn{margin:8px}.result-area label{font-size:21px}#clueMessage{max-width:750px;margin:20px auto;line-height:1.5}.stage{min-height:0}.card{width:min(940px,100%)}.top{position:relative}.result-area h1{line-height:1.1}.progress>div{width:0}.result-area #finalTeamPoints{font-size:38px}@media(max-width:650px){.route{padding:14px 10px 5px;gap:5px}.route-stop{font-size:12px;padding:8px 3px;border-radius:12px}.route-stop b{font-size:23px}.chapter-banner{padding:14px;gap:12px}.chapter-banner p{font-size:16px}.chapter-banner>span{font-size:36px}.clue-letter{min-width:46px;font-size:29px;padding:8px}.clue-row{gap:7px}.repair-panel{padding:14px;font-size:18px}.partner{font-size:18px}.team-total{font-size:25px}.opened-treasure{font-size:48px}.start{padding:30px 16px}}
+
+.chest-illustration{position:relative;width:230px;height:170px;margin:35px auto 25px;filter:drop-shadow(0 12px 8px #50358622)}.chest-lid{position:absolute;width:230px;height:72px;top:0;background:linear-gradient(#bf8950,#926035);border:8px solid #e8bc4f;border-radius:65px 65px 8px 8px;z-index:2;transform-origin:8px 62px}.chest-lid:after{content:"";position:absolute;left:90px;top:-6px;width:28px;height:68px;background:#e8bc4f}.chest-body{position:absolute;top:64px;left:0;width:230px;height:100px;background:repeating-linear-gradient(0deg,#8b532e 0 22px,#a46a3c 22px 26px);border:8px solid #e8bc4f;border-radius:6px 6px 19px 19px;display:grid;place-items:center}.chest-body span{font-size:42px;z-index:3}.is-open .chest-lid{transform:rotate(-27deg) translateY(-17px)}.is-open{margin-top:45px}.opened-treasure{margin-bottom:-5px;position:relative;z-index:4}
+</style></head><body><main class="app">
+<section class="frame" id="startScreen"><div class="start">
+ <div class="kicker">Two explorers · One team · One treasure</div><div class="hero-gift" aria-hidden="true">🗺️ 🧭</div><h1>Treasure Time<br>Expedition</h1><p class="intro">Remember the past. Plan your next move.<br>Speak together to unlock the lost treasure.</p>
+ <div class="tags"><span>Past simple</span><span>Future: going to</span><span>Future: will</span></div>
+ <div class="island-art" aria-hidden="true"><svg viewBox="0 0 900 180"><rect width="900" height="180" rx="28" fill="#def5ff"/><path d="M15 140Q110 110 190 142T380 140T570 142T760 140T900 142" fill="none" stroke="#a8dcea" stroke-width="8"/><path d="M55 105Q75 40 170 65L240 120Q185 164 80 145Z M300 90Q350 25 420 80L445 130L305 145Z M495 115L560 35L620 120Z M670 120Q690 45 760 65L840 120Z" fill="#aeddbd" stroke="#75b99b" stroke-width="3"/><path d="M110 120Q230 25 360 112T560 115T780 107" fill="none" stroke="#8263c3" stroke-width="5" stroke-dasharray="10 10"/><text x="80" y="112" font-size="45">⛵</text><text x="325" y="110" font-size="45">🌲</text><text x="520" y="112" font-size="45">⛰️</text><text x="735" y="114" font-size="45">🏛️</text></svg></div>
+ <div class="names"><label>Explorer 1<input id="name1" maxlength="40" placeholder="First learner’s name"></label><label>Explorer 2<input id="name2" maxlength="40" placeholder="Second learner’s name"></label></div><p id="nameError" role="alert"></p><button class="btn primary" id="startBtn">Begin the expedition</button><p class="small">30 conversations · 15 lead turns each · No timer<br>One shared screen, in class or through screen sharing. Teacher assesses spoken answers.</p>
+ <details class="rules"><summary>Your mission & how to play</summary><ol><li>Cross five locations. Each location has six conversations.</li><li>The lead explorer answers the main question. The partner asks the follow-up aloud, listens and helps. Swap lead roles next turn.</li><li>After speaking, open Teacher check. Correct first try earns <b>10 team points</b>. If you need practice, work together and try once more: a successful repair earns <b>5 points</b>.</li><li>After every six completed conversations, collect one clue letter. Practising difficult answers still moves the story forward.</li><li>Collect all five letters and use them in order to open the treasure chest. Earn a bronze, silver or gold reward together.</li></ol><p>Gold: 240–300 points. Silver: 150–235 points. Bronze: 0–145 points. Teacher Records track each learner’s first-try accuracy separately; repaired answers are shown in the result.</p></details>
+</div></section>
+<section id="gameScreen" class="frame hidden">
+ <header class="top"><div class="pill" id="stagePill"></div><div class="pill">⭐ Team <span id="teamPoints">0</span> / 300</div><div class="pill" id="questionPill"></div></header><div class="progress" role="progressbar" aria-label="Completed conversations" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><div id="bar"></div></div>
+ <div id="route" class="route" aria-label="Expedition route"></div>
+ <div class="stage"><div class="chapter-banner"><span id="sceneIcon" aria-hidden="true"></span><div><div class="kicker" id="sceneTitle"></div><p id="story"></p></div></div><div class="turn-heading"><h1 id="turnTitle"></h1><p class="partner" id="partner"></p><span id="tense" class="tense"></span></div>
+ <div class="card"><p class="question" id="question"></p><div class="follow"><span>Partner: ask this follow-up aloud</span><p id="follow"></p></div><p class="speaking-help">Lead explorer: give 1–2 complete sentences. Partner: listen, ask and add an idea.</p><button id="guideBtn" class="btn primary">We’ve answered · Teacher check</button>
+ <section id="teacherGuide" class="guide hidden"><h2>Teacher check</h2><p>✓ Clear, relevant answer &nbsp; ✓ Appropriate past or future form</p><p id="tip"></p><details id="modelDetails"><summary>One possible answer</summary><p id="model"></p></details><p class="small">Accept different true answers. For future forms, accept another form when it fits the intended meaning.</p><div id="judgeButtons" class="judge-buttons"><button id="correctBtn" class="btn correct">✓ Correct · +10 team points</button><button id="wrongBtn" class="btn incorrect">Let’s repair it together</button></div></section>
+ <section id="repairPanel" class="repair-panel hidden"><h2>🤝 Team rescue</h2><p>The partner gives a hint. The lead explorer says the corrected answer aloud. You have one repair attempt.</p><div class="judge-buttons"><button id="repairedBtn" class="btn correct">✓ Repaired · +5 points</button><button id="practiceBtn" class="btn incorrect">Keep practising · 0 points</button></div></section>
+ <div id="feedback" class="feedback" role="status" aria-live="polite"></div><p id="reviewNote" class="small hidden">This conversation has been scored. Back is for review only.</p></div>
+ <nav class="controls" aria-label="Game controls"><button id="backBtn" class="btn">Back</button><div class="mid-actions"><button id="soundBtn" class="btn" aria-pressed="true">🔊 Sound On</button><button id="restartBtn" class="btn restart">Restart</button></div><button id="nextBtn" class="btn next">Continue</button></nav></div>
+</section>
+<section id="checkpointScreen" class="frame hidden"><div class="result-area"><div class="result-stars" id="checkpointIcon"></div><div class="kicker">A path opens ahead</div><h1 id="checkpointTitle"></h1><p class="result-sub" id="checkpointStory"></p><p class="team-total">⭐ <span id="checkpointPoints"></span> team points</p><div id="cluePreview" class="clue-preview" aria-hidden="true">?</div><button id="collectBtn" class="btn">Collect your clue</button><div id="clueReveal" class="hidden"><p id="clueMessage" role="status" class="result-sub"></p><div id="clueRow" class="clue-row"></div><button id="continueBtn" class="btn">Travel to the next location</button></div></div></section>
+<section id="vaultScreen" class="frame hidden"><div class="result-area"><div class="kicker">The final chamber</div><h1>The lost treasure</h1><div class="chest-illustration" aria-hidden="true"><div class="chest-lid"></div><div class="chest-body"><span>🔒</span></div></div><p class="result-sub">You made it here together. Use your five clue letters <b>in the order collected</b> to unlock the chest.</p><div id="vaultLetters" class="clue-row"></div><label for="codeInput">Enter the secret word</label><br><input id="codeInput" class="code-input" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false"><p id="codeError" role="alert"></p><button id="unlockBtn" class="btn">Unlock our treasure</button></div></section>
+<section id="resultScreen" class="frame hidden"><div class="result-area"><div class="opened-treasure" aria-hidden="true">💎 ✨ 🪙</div><div class="chest-illustration is-open" aria-hidden="true"><div class="chest-lid"></div><div class="chest-body"><span>🔓</span></div></div><div class="kicker">Expedition complete</div><h1>Treasure unlocked!</h1><p id="teamNames" class="result-sub"></p><div id="medal" class="medal"></div><p id="finalTeamPoints" class="team-total"></p><p id="rewardText" class="result-sub"></p><div id="results" class="results"></div><p class="small">Teacher Records: each explorer’s first-try correct answers out of 15. Repairs helped your shared journey and are shown above.</p><button id="playAgainBtn" class="btn">New expedition</button><button id="changeNamesBtn" class="btn secondary">Change explorers</button><details class="rules"><summary>Review your expedition</summary><div id="matchReview"></div></details></div></section>
+<div id="fxParticles" class="fx-particles" aria-hidden="true"></div>
+</main>
+<script id="lessons" type="application/json">[{"tense": "Past simple", "q": "What did you do on your last day off?", "follow": "Who did you spend it with?", "model": "I visited my parents and had lunch with them. We talked about our week.", "tip": "Use finished past forms: visited, had, talked."}, {"tense": "Future · going to", "q": "What are you going to do next weekend?", "follow": "How are you going to get there?", "model": "I’m going to visit a friend. I’m going to travel by bus.", "tip": "Use am/is/are going to + base verb for a plan."}, {"tense": "Future · going to", "q": "You and your partner are planning a short trip. Where are you going to go?", "follow": "What are you going to pack?", "model": "We’re going to go to the beach. We’re going to pack sunscreen and comfortable clothes.", "tip": "Use we are going to + base verb. Accept any sensible agreed plan."}, {"tense": "Past simple", "q": "Tell your partner about the last journey you took.", "follow": "How did you travel, and how long did it take?", "model": "I went to another town by coach. It took about three hours.", "tip": "Use went and took. After did in a question, use the base verb."}, {"tense": "Past simple", "q": "What did you forget to bring on a trip or to work once?", "follow": "What did you do about it?", "model": "I forgot my charger. I borrowed one from a colleague.", "tip": "Use forgot, borrowed or other relevant past forms."}, {"tense": "Future · will", "q": "Your partner’s bag is heavy. Offer to help them.", "follow": "What else will you do to help before you leave?", "model": "I’ll carry your bag. I’ll check the tickets too.", "tip": "Use will + base verb for an offer made now. I’ll means I will."}, {"tense": "Future · going to", "q": "You are going to walk through the forest tomorrow. How are you going to prepare?", "follow": "What are you going to take with you?", "model": "We’re going to check the route. We’re going to take water and a map.", "tip": "Use going to + base verb for preparation plans. Imagined details are welcome."}, {"tense": "Past simple", "q": "Tell your partner about a time you got lost or went the wrong way.", "follow": "How did you find the right way?", "model": "I took the wrong bus last month. I asked the driver for help.", "tip": "Use took and asked. If this never happened, tell an imagined past story."}, {"tense": "Past simple", "q": "What did you do the last time bad weather changed your plans?", "follow": "How did you feel about the change?", "model": "It rained on Sunday, so I stayed at home. I felt disappointed.", "tip": "Use rained, stayed and felt to describe a finished event."}, {"tense": "Future · going to", "q": "The forecast says tomorrow will be rainy. What is your team going to do instead of hiking?", "follow": "What are you going to do if the café is full?", "model": "We’re going to visit a museum. If the café is full, we’re going to eat somewhere else.", "tip": "Use going to for the new plan. In an if-clause about the future, use present simple: if it is full."}, {"tense": "Future · will", "q": "You think the next part of the journey looks difficult. Make a prediction about it.", "follow": "How will you help each other?", "model": "I think the climb will be tiring. We’ll take breaks and help each other.", "tip": "Use will + base verb for a prediction or commitment. Accept a sensible different prediction."}, {"tense": "Past simple", "q": "Tell your partner about a time someone helped you.", "follow": "What did you say or do to thank them?", "model": "A colleague helped me with a report. I thanked her and bought her a coffee.", "tip": "Use helped, thanked and bought. Keep the finished story in the past."}, {"tense": "Past simple", "q": "What interesting place did you visit in the past?", "follow": "What did you see there?", "model": "I visited a history museum last year. I saw old photographs and tools.", "tip": "Use visited and saw. Accept any real or imagined finished visit."}, {"tense": "Future · going to", "q": "You have an afternoon free in a new town. What are you going to visit?", "follow": "Why are you going to choose that place?", "model": "I’m going to visit the old town because I like historic buildings.", "tip": "Use am going to + base verb for a personal plan. The reason may use present simple."}, {"tense": "Future · going to", "q": "You and your partner want to organise a small office event. What are you going to do first?", "follow": "Who is going to book the room?", "model": "We’re going to choose a date first. My partner is going to book the room.", "tip": "Use we are going to and my partner is going to. Follow both with a base verb."}, {"tense": "Past simple", "q": "Tell your partner about a small mistake you made at work or while travelling.", "follow": "How did you fix it?", "model": "I sent an email to the wrong person. I apologised and sent it to the right person.", "tip": "Use made, sent and apologised. An imagined example is fine."}, {"tense": "Past simple", "q": "What did you learn or try for the first time recently?", "follow": "Was it easy or difficult? Why?", "model": "I tried a new computer program last week. It was difficult, but a colleague helped me.", "tip": "Use tried, was and helped for a finished learning experience."}, {"tense": "Future · will", "q": "Your partner says, “I can’t understand this map.” Respond with an offer.", "follow": "What will you do first?", "model": "I’ll help you read it. I’ll look for our starting point first.", "tip": "Use I’ll + base verb for a spontaneous offer. Accept other helpful offers."}, {"tense": "Future · going to", "q": "You need to finish an important task this week. How are you going to organise your time?", "follow": "What are you going to do first?", "model": "I’m going to make a list. I’m going to finish the urgent work first.", "tip": "Use going to + base verb for a planned course of action."}, {"tense": "Past simple", "q": "Tell your partner about a busy day you had recently.", "follow": "Why was it busy?", "model": "I had three meetings on Monday. I finished work late because I had a deadline.", "tip": "Use had, finished and was. Present simple is not the main tense for a finished day."}, {"tense": "Past simple", "q": "When did you last work with someone to solve a problem?", "follow": "What did each person do?", "model": "My colleague and I fixed a booking problem yesterday. She called the hotel, and I checked the details.", "tip": "Use worked, fixed, called and checked, or other suitable past forms."}, {"tense": "Future · going to", "q": "You and your partner are going to meet tomorrow. Make a clear plan together.", "follow": "Where and when are you going to meet?", "model": "We’re going to meet outside the station at nine. We’re going to have coffee first.", "tip": "Use going to for the agreed plan and include a place and time."}, {"tense": "Future · will", "q": "What do you think workplaces will be like in ten years?", "follow": "Will people work from home more often?", "model": "I think people will use more technology. Some people will work from home more often.", "tip": "Use will or won’t + base verb for a prediction. Different opinions are welcome."}, {"tense": "Past simple", "q": "Tell your partner about a time you were tired but finished something important.", "follow": "What helped you keep going?", "model": "I was tired after work, but I finished my English homework. My partner encouraged me.", "tip": "Use was, finished and encouraged. Accept any relevant past experience."}, {"tense": "Past simple", "q": "What was the best part of your last holiday or day off?", "follow": "Why did you enjoy it?", "model": "The best part was a meal with my family. I enjoyed it because we had time to talk.", "tip": "Use was, enjoyed and had for the finished occasion."}, {"tense": "Future · going to", "q": "What are you going to do to improve your English next week?", "follow": "How is your partner going to help you?", "model": "I’m going to practise speaking every morning. My partner is going to ask me questions.", "tip": "Use going to + base verb for a practical learning plan."}, {"tense": "Future · going to", "q": "You find a treasure chest with your partner. What are you going to do after opening it?", "follow": "How are you going to share the reward?", "model": "We’re going to look inside together. We’re going to share the reward equally.", "tip": "Use we are going to + base verb. Accept any cooperative plan."}, {"tense": "Past simple", "q": "Think back to the start of today’s expedition. What did you talk about?", "follow": "How did your partner help you during the game?", "model": "We talked about our trips and plans. My partner helped me correct a sentence.", "tip": "Use talked, helped and other past forms. Base the answer on your actual game."}, {"tense": "Past simple", "q": "Which challenge in this expedition did you find most difficult?", "follow": "What did you do to improve your answer?", "model": "I found the map question difficult. I listened to my partner and tried again.", "tip": "Use found, listened and tried. Different choices of challenge are fine."}, {"tense": "Future · will", "q": "Promise your partner one thing you will do to keep practising together.", "follow": "When will you do it?", "model": "I’ll send you a speaking question tomorrow. We’ll practise again after work.", "tip": "Use will + base verb for a promise. Make a concrete, suitable commitment."}]</script><script id="engine">class Expedition{
+ constructor(names){this.players=names.map(name=>({name,first:0,recovered:0}));this.pos=0;this.points=0;this.claimed=[false,false,false,false,false];this.opened=false;this.turns=Array.from({length:30},()=>({phase:'question',first:null,recovered:false,earned:0}));}
+ get turn(){return this.turns[this.pos];}
+ get owner(){return this.pos%2;}
+ get stage(){return Math.floor(this.pos/6);}
+ get letters(){return ['B','R','A','V','E'].filter((_,i)=>this.claimed[i]);}
+ get complete(){return this.turns.every(t=>t.phase==='settled')&&this.claimed.every(Boolean);}
+ reveal(){if(this.turn.phase!=='question')return false;this.turn.phase='judge';return true;}
+ judge(ok){const t=this.turn;if(t.phase!=='judge'||typeof ok!=='boolean')return false;t.first=ok;if(ok){t.phase='settled';t.earned=10;this.points+=10;this.players[this.owner].first++;}else{t.phase='repair';}return true;}
+ repair(ok){const t=this.turn;if(t.phase!=='repair'||typeof ok!=='boolean')return false;t.recovered=ok;t.phase='settled';if(ok){t.earned=5;this.points+=5;this.players[this.owner].recovered++;}return true;}
+ claimClue(){const s=this.stage;if(this.claimed[s]||!this.turns.slice(s*6,s*6+6).every(t=>t.phase==='settled'))return false;this.claimed[s]=true;return true;}
+ next(){if(this.turn.phase!=='settled'||this.pos===29||(this.pos%6===5&&!this.claimed[this.stage]))return false;this.pos++;return true;}
+ back(){if(this.pos===0)return false;this.pos--;return true;}
+ unlock(code){if(!this.complete||this.opened||String(code).trim().toUpperCase()!=='BRAVE')return false;this.opened=true;return true;}
+}
+</script><script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+const $=id=>document.getElementById(id),QUESTIONS=JSON.parse($('lessons').textContent);
+const STAGES=[
+ {name:'Harbour of Beginnings',short:'Harbour',icon:'⛵',story:'An old captain gives you a torn map. Share memories of real journeys and make your first plans together.',end:'The captain trusts your teamwork and gives you the first piece of the treasure code.'},
+ {name:'Forest of Choices',short:'Forest',icon:'🌲',story:'The trail divides and clouds gather. Remember how you solved problems before, then decide what to do next.',end:'You find the safe path through the forest. A hidden sign reveals your second clue.'},
+ {name:'Ruins of Memories',short:'Ruins',icon:'🏛️',story:'The old ruins hold stories of past explorers. Share what you learned and plan your next move.',end:'The stone doorway opens. You uncover another letter beneath an ancient compass.'},
+ {name:'Mountain of Teamwork',short:'Mountain',icon:'⛰️',story:'The climb is steep. Help your partner, discuss past challenges and make clear plans to reach the summit.',end:'You reach the summit together. A carved marker holds the fourth letter.'},
+ {name:'Chamber of Tomorrow',short:'Chamber',icon:'🧰',story:'The treasure is close. Look back on your teamwork and make a promise for the future.',end:'You have reached the final chamber. Take the last letter, then unlock the treasure together.'}
+];
+let game=null,matchId='',startedAt=0,finished=false,soundOn=true,audioCtx=null;
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function screen(id){['startScreen','gameScreen','checkpointScreen','vaultScreen','resultScreen'].forEach(s=>$(s).classList.toggle('hidden',s!==id));$(id).scrollIntoView({block:'start',behavior:'auto'});}
+function start(){const names=[$('name1').value.trim(),$('name2').value.trim()];if(names.some(n=>!n)){$('nameError').textContent='Please enter both explorers’ names.';return;}if(names[0].toLowerCase()===names[1].toLowerCase()){$('nameError').textContent='Use different names or add initials.';return;}$('nameError').textContent='';begin(names);}
+function begin(names){game=new Expedition(names);matchId=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();startedAt=Date.now();finished=false;$('codeInput').value='';$('codeError').textContent='';$('results').replaceChildren();screen('gameScreen');render();chime('round');}
+function restart(){if(game)begin(game.players.map(p=>p.name));}
+function render(){
+ const q=QUESTIONS[game.pos],t=game.turn,s=STAGES[game.stage],p=game.players[game.owner],partner=game.players[1-game.owner];
+ $('stagePill').textContent='Location '+(game.stage+1)+' / 5';$('teamPoints').textContent=game.points;$('questionPill').textContent='Conversation '+(game.pos+1)+' / 30';
+ const done=game.turns.filter(t=>t.phase==='settled').length;$('bar').style.width=(done/30*100)+'%';$('bar').parentElement.setAttribute('aria-valuenow',done);
+ $('route').replaceChildren(...STAGES.map((s,i)=>{const n=node('div',undefined,'route-stop'+(game.claimed[i]?' done':i===game.stage?' current':''));if(i===game.stage)n.setAttribute('aria-current','step');n.append(node('b',s.icon),node('span',s.short),node('div',game.claimed[i]?'✓ Clue '+['B','R','A','V','E'][i]:i===game.stage?'Current':'Locked'));return n;}));
+ $('sceneIcon').textContent=s.icon;$('sceneTitle').textContent=s.name;$('story').textContent=s.story;$('turnTitle').textContent=p.name+' leads';$('partner').textContent=partner.name+' is the support explorer · One team, shared points';$('tense').textContent=q.tense;$('question').textContent=q.q;$('follow').textContent=q.follow;
+ $('guideBtn').classList.toggle('hidden',t.phase!=='question');$('teacherGuide').classList.toggle('hidden',t.phase==='question');$('tip').textContent=q.tip;$('model').textContent=q.model;$('modelDetails').open=t.first===false;$('judgeButtons').classList.toggle('hidden',t.phase!=='judge');$('repairPanel').classList.toggle('hidden',t.phase!=='repair');
+ $('feedback').textContent=t.first===null?'':t.phase==='repair'?'Not correct yet. Work together, then let the lead explorer try once more.':t.first?'Correct first try! +10 team points.':t.recovered?'You repaired it together! +5 team points.':'Keep practising. 0 points this time. Say the corrected answer together, then continue the adventure.';
+ $('feedback').className='feedback'+(t.first===null?'':t.phase==='repair'||(!t.first&&!t.recovered)?' error':' success');$('reviewNote').classList.toggle('hidden',t.phase!=='settled');$('backBtn').disabled=game.pos===0;$('nextBtn').disabled=t.phase!=='settled';$('nextBtn').textContent=game.pos%6===5&&!game.claimed[game.stage]?'Discover the clue':game.pos===29?'Enter the final chamber':'Continue';
+}
+function reveal(){if(game.reveal())render();}
+function judge(ok){if(!game.judge(ok))return;chime(ok?'correct':'wrong');if(ok)particles(18);render();}
+function repair(ok){if(!game.repair(ok))return;chime(ok?'correct':'wrong');if(ok)particles(18);render();}
+function next(){if(game.turn.phase!=='settled')return;if(game.pos%6===5&&!game.claimed[game.stage]){checkpoint();return;}if(game.pos===29){vault();return;}if(game.next()){render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});}}
+function back(){if(game.back()){render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});}}
+function clueLetters(id){$(id).replaceChildren(...STAGES.map((_,i)=>node('span',game.claimed[i]?['B','R','A','V','E'][i]:'?','clue-letter'+(game.claimed[i]?'':' locked'))));}
+function checkpoint(){const s=STAGES[game.stage];$('checkpointIcon').textContent=s.icon;$('checkpointTitle').textContent=s.name+' cleared!';$('checkpointStory').textContent=s.end;$('checkpointPoints').textContent=game.points;$('cluePreview').textContent='?';$('collectBtn').disabled=false;$('collectBtn').classList.remove('hidden');$('clueReveal').classList.add('hidden');screen('checkpointScreen');chime('round');}
+function collect(){if(!game.claimClue())return;$('collectBtn').disabled=true;$('collectBtn').classList.add('hidden');$('cluePreview').textContent=game.letters[game.stage];$('clueMessage').textContent='You found letter '+game.letters[game.stage]+'. Keep your clue letters in this order.';clueLetters('clueRow');$('clueReveal').classList.remove('hidden');$('continueBtn').textContent=game.stage===4?'Enter the final chamber':'Travel to '+STAGES[game.stage+1].short;chime('correct');particles(32);}
+function travel(){if(!game.claimed[game.stage])return;if(game.stage===4){vault();return;}if(game.next()){screen('gameScreen');render();chime('round');}}
+function vault(){if(!game.complete)return;clueLetters('vaultLetters');$('codeError').textContent='';screen('vaultScreen');$('codeInput').focus();}
+function unlock(){if(!game.unlock($('codeInput').value)){$('codeError').textContent=game.complete?'Not quite. Read your five clue letters from left to right, then try again.':'Complete all five locations first.';chime('wrong');return;}finish();}
+function review(){ $('matchReview').replaceChildren();QUESTIONS.forEach((q,i)=>{const t=game.turns[i],r=node('div',undefined,'review-row');r.append(node('strong',(i+1)+'. '+game.players[i%2].name+' · '+q.tense+' · +'+t.earned),node('p',q.q),node('p','Follow-up: '+q.follow),node('p','Example: '+q.model),node('p',t.first?'Correct first try':t.recovered?'Repaired with team support':'Needs more practice'));$('matchReview').append(r);});}
+async function finish(){
+ if(finished||!game.complete||!game.opened)return;finished=true;const id=matchId,completedAt=new Date().toISOString(),durationSeconds=Math.max(0,Math.round((Date.now()-startedAt)/1000));screen('resultScreen');$('teamNames').textContent=game.players.map(p=>p.name).join(' + ')+' · One successful team';const level=game.points>=240?'Gold':game.points>=150?'Silver':'Bronze';$('medal').textContent=({Gold:'🥇',Silver:'🥈',Bronze:'🥉'})[level]+' '+level+' Explorer Badge';$('finalTeamPoints').textContent=game.points+' / 300 team points';$('rewardText').textContent='Your shared reward: the '+level+' Explorer Badge and a chest of adventure gems!';$('results').replaceChildren();
+ const statuses=game.players.map((p,i)=>{const c=node('section',undefined,'player-card'+(i?' p2':''));c.append(node('h2',p.name),node('div',p.first+' / 15','player-score'),node('p','Correct on the first try · '+Math.round(p.first/15*100)+'%','small'),node('p',p.recovered+' successful team repairs','small'));const st=node('p','Sending score…','result-status');c.append(st);$('results').append(c);return st;});review();chime('finish');particles(100);
+ const payloads=game.players.map((p,i)=>({studentName:p.name,gameTitle:'Treasure Time Expedition · First-try Speaking',score:p.first,total:15,percentage:Math.round(p.first/15*100),durationSeconds,completedAt,attemptId:id+'-p'+(i+1),gameUrl:location.href}));try{localStorage.setItem('treasureTimeMatch:'+id,JSON.stringify({players:game.players,teamPoints:game.points,claimed:game.claimed,turns:game.turns,records:payloads}));}catch(_){}
+ if(/\/_templates?(?:\/|$)/.test(location.pathname)){statuses.forEach(s=>s.textContent='Preview: score not sent.');return;}
+ await Promise.allSettled(payloads.map(async(p,i)=>{let sent=false;try{if(window.TeacherRecords)sent=!!(await TeacherRecords.submit(p)).sent;}catch(_){}if(matchId!==id)return;statuses[i].textContent=sent?'✅ Score sent to your teacher.':'⚠️ Result kept on this device. Could not send right now.';}));
+}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+for(const [id,fn] of Object.entries({startBtn:start,guideBtn:reveal,correctBtn:()=>judge(true),wrongBtn:()=>judge(false),repairedBtn:()=>repair(true),practiceBtn:()=>repair(false),nextBtn:next,backBtn:back,collectBtn:collect,continueBtn:travel,unlockBtn:unlock,restartBtn:restart,playAgainBtn:restart,changeNamesBtn:()=>screen('startScreen'),soundBtn:toggleSound}))$(id).addEventListener('click',fn);
+['name1','name2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')start();}));$('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+</script></body></html>

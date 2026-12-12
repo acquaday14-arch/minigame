@@ -490,5 +490,11 @@
     "description": "Two adult learners take turns answering 30 conversation prompts across present simple, present continuous and past simple. Teacher judges spoken answers; correct answers unlock mystery bonuses, penalties, shields or double points. 15 turns each; no timer.",
     "level": "A2–early B1 · 2 players",
     "path": "./mystery-speaking-duel/"
+  },
+  {
+    "title": "Treasure Time Expedition",
+    "description": "A cooperative speaking adventure for two adults: 30 past-simple and future (going to/will) conversations, five locations, partner rescue attempts, shared points, clue collection and a secret-word treasure chest. Teacher judged, 15 lead turns each, no timer.",
+    "level": "A2–early B1 · 2-player co-op",
+    "path": "./treasure-time-expedition/"
   }
 ]
