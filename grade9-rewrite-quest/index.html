@@ -1,0 +1,232 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grade 9 Rewrite Quest</title><meta name="description" content="20 câu ôn viết lại câu lớp 9 từ đề cương học kỳ I: chọn đáp án, True/False, sắp xếp và tự viết lại câu."><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  .app{width:min(1100px,100%)}.start{padding:38px 26px}.start h1{line-height:1.1}.start p{line-height:1.6}.round-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:22px auto}.round-chips span{padding:9px 14px;border-radius:999px;background:#eee7ff;color:#5134ae;font-size:17px}.topics{font-size:18px;line-height:1.6;max-width:800px;margin:0 auto 26px;color:#695984}.start label{font-size:21px}.small{font-family:"Trebuchet MS",Arial,sans-serif;font-size:16px!important;line-height:1.5;color:#626a80}#nameError{color:#a22f49;min-height:24px}.frame{overflow:clip}.top{position:sticky;top:0;z-index:5}.progress{position:sticky;top:81px;z-index:5}.progress>div{width:0}.stage{padding:25px;min-height:0}.card{width:min(950px,100%);padding:24px}#gameScreen h1{font-size:clamp(30px,4vw,43px);line-height:1.2}.instruction{font-size:20px;line-height:1.4;margin:12px auto 22px}.source-label{font-size:15px;color:#736b8f;margin-bottom:12px}.original,.candidate{border:2px solid #cfe6f4;background:#edf8ff;border-radius:18px;padding:15px 20px;font-family:"Trebuchet MS",Arial,sans-serif;font-size:24px;line-height:1.5;margin-bottom:16px}.original span,.candidate span{display:block;font-family:"Fredoka","Trebuchet MS",sans-serif;font-size:15px;text-transform:uppercase;color:#61728f;letter-spacing:.04em}.original p,.candidate p{margin:6px 0}.candidate{background:#fff6e2;border-color:#eed595}.task{font-size:21px;line-height:1.5;text-align:center;margin:14px 0 20px}.answers{grid-template-columns:1fr;gap:12px}.answer{font-size:21px;line-height:1.45;text-align:left;min-height:59px}.tf-answers{grid-template-columns:1fr 1fr}.tf-answers .answer{text-align:center;font-size:25px}.btn{min-height:48px;font-size:18px}.primary{background:#6040d7;color:white;border-color:#6040d7}.token-bank,.assembled{display:flex;flex-wrap:wrap;gap:10px;padding:15px;border:2px dashed #d4c8ee;border-radius:17px;min-height:80px;align-content:flex-start}.token-bank{margin-top:16px;background:#f9f6ff}.assembled{background:#f0fbff;border-style:solid;border-color:#b8ddeb}.token{font:inherit;font-size:21px;border:2px solid #cbbce9;border-radius:12px;background:#fff;color:#49338e;padding:10px 13px;cursor:pointer;min-height:48px;transition:.15s}.token:hover:not(:disabled){border-color:#7751cb;transform:translateY(-2px)}.token:active{transform:scale(.96)}.token.used{opacity:.25;background:#e1daee;border-style:dashed;color:#6c6281;cursor:default;box-shadow:none}.token:disabled{cursor:default}.token:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid #edbc58;outline-offset:3px}.assembled .token{background:#e4f6ff;border-color:#a4d0e6}.order-label{margin:16px 0 10px;font-size:18px;color:#665688}.order-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}.input-area{display:block;width:100%;min-height:130px;font-family:"Trebuchet MS",Arial,sans-serif;font-size:23px;line-height:1.5;padding:16px;border:2px solid #d8ccef;border-radius:16px;resize:vertical}.starter{border-radius:12px;background:#eee8ff;padding:12px 16px;font-size:22px;margin-bottom:14px;color:#54349f}.check-row{text-align:center;margin-top:18px}.feedback{min-height:0;font-size:22px;line-height:1.4}.solution{margin-top:18px;background:#eafcf2;border:2px solid #90d3b1;color:#166947;border-radius:16px;padding:17px;font-family:"Trebuchet MS",Arial,sans-serif;font-size:23px;line-height:1.5}.explanation{font-family:"Trebuchet MS",Arial,sans-serif;font-size:18px;line-height:1.65;background:#faf7ff;border-radius:15px;padding:15px 18px;margin-bottom:0}.token-count{text-align:right;font-size:16px;color:#6a6180;margin:8px 0}.result-area{padding:40px 25px}.result-area h1{line-height:1.15;overflow-wrap:anywhere}.breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:850px;margin:24px auto}.breakdown>div{border:2px solid #ded4f7;border-radius:18px;padding:15px;font-size:18px;background:#faf7ff}.breakdown b{display:block;font-size:30px;color:#5b36d6}.record-status{font-size:18px;line-height:1.5}.result-area .secondary{background:white;color:#5434ab;border:2px solid #d4c8f1;margin:10px}.review{margin:28px auto 0;max-width:900px;text-align:left;border:2px solid #dfd6f3;border-radius:18px;padding:17px}.review summary{font-size:21px;cursor:pointer;color:#5434ab}.review-row{border-top:1px solid #ded5ed;padding:16px 0;font-family:"Trebuchet MS",Arial,sans-serif;font-size:17px;line-height:1.5}.review-row p{margin:7px 0}.review-row h2{font-size:21px;font-family:"Fredoka","Trebuchet MS",sans-serif}.review-result{font-weight:bold;color:#227450}.review-result.wrong{color:#ae364e}button:disabled{cursor:not-allowed}.answer:disabled:hover{transform:none}.controls .restart{display:inline-flex}@media(max-width:700px){body{padding:8px}.app{width:100%}.stage{padding:20px 12px}.card{padding:17px 13px}.top{padding:12px;gap:8px;grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2}.progress{top:116px}.pill{font-size:15px;padding:8px 12px}.original,.candidate{font-size:21px;padding:13px 15px}.answer{font-size:19px}.task{font-size:20px}.token{font-size:19px;padding:9px 11px}.token-bank,.assembled{gap:8px;padding:11px}.solution{font-size:21px}.breakdown{grid-template-columns:1fr 1fr}.input-area{font-size:21px}.mid-actions .btn{font-size:17px}.start{padding:30px 17px}}
+
+.sticky-hud{position:sticky;top:0;z-index:5}.top,.progress{position:static}
+</style></head><body><main class="app">
+<section id="startScreen" class="frame"><div class="start"><div class="stars" aria-hidden="true">✍️ ✨ 📚</div><div class="kicker">Grade 9 · Semester 1 · Sentence transformations</div><h1>Rewrite Quest</h1><p>20 câu ôn viết lại câu từ Part 6 của đề cương lớp 9.<br>4 vòng luyện tập · Mỗi lần một câu · Không đếm ngược</p><div class="round-chips"><span>5 Multiple Choice</span><span>5 True / False</span><span>5 Word Order</span><span>5 Rewrite</span></div><div class="topics">Phrasal verbs & từ hỏi + to V · So sánh kép · If / Unless · Wish · Hiện tại hoàn thành</div><label for="nameInput">Tên học sinh</label><br><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Nhập họ tên trước khi bắt đầu"><p id="nameError" role="alert"></p><button id="startBtn" class="btn">Start Challenge</button><p class="small">Mỗi câu chấm một lần. Có thể dùng Back để xem lại.<br>Ở vòng Rewrite, hãy nhập cả câu, bao gồm phần mở đầu được gợi ý.</p></div></section>
+<section id="gameScreen" class="frame hidden"><div class="sticky-hud"><header class="top"><div id="roundPill" class="pill"></div><div class="pill">⭐ Score <span id="score">0</span> / 20</div><div id="questionPill" class="pill"></div></header><div class="progress" role="progressbar" aria-label="Số câu đã trả lời" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div id="bar"></div></div></div><div class="stage"><div id="kicker" class="kicker"></div><h1 id="title"></h1><p id="instruction" class="instruction"></p><div class="card"><div id="sourceLabel" class="source-label"></div><div class="original"><span>Câu gốc</span><p id="source"></p></div><div id="candidateBox" class="candidate hidden"><span>Câu viết lại cần đánh giá</span><p id="candidate"></p></div><div id="task" class="task"></div><div id="activity"></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="solution" class="solution hidden"></div><p id="explanation" class="explanation hidden"></p></div><nav class="controls" aria-label="Game controls"><button id="backBtn" class="btn">Back</button><div class="mid-actions"><button id="soundBtn" class="btn" aria-pressed="true">🔊 Sound On</button><button id="restartBtn" class="btn restart">Restart</button></div><button id="nextBtn" class="btn next">Next</button></nav></div></section>
+<section id="resultScreen" class="frame hidden"><div class="result-area"><div class="result-stars" aria-hidden="true">🌟 🎉 🌟</div><h1>Well done, <span id="studentResult"></span>!</h1><div id="finalScore" class="result-score"></div><p id="resultMessage" class="result-sub"></p><div id="breakdown" class="breakdown"></div><p id="recordStatus" class="record-status" role="status" aria-live="polite"></p><button id="playAgainBtn" class="btn">Play Again</button><button id="changeNameBtn" class="btn secondary">Change Name</button><details class="review"><summary>Xem lại 20 câu và đáp án</summary><div id="reviewList"></div></details></div></section>
+<div id="fxParticles" class="fx-particles" aria-hidden="true"></div><div id="roundToast" class="fx-round-toast hidden" aria-hidden="true"><div class="fx-round-pill"><small>NEW ROUND</small><span id="roundToastText"></span></div></div>
+</main>
+<script id="lessons" type="application/json">[{"type": "mc", "sourceNo": 1, "group": "Phrasal verbs", "source": "To keep the environment unpolluted, the authority encouraged everyone to decrease plastic usage.", "target": "To keep the environment unpolluted, the authority encouraged everyone to cut down on plastic usage.", "ex": "Cut down on = giảm bớt. Cần có on trước đối tượng được giảm; các cụm còn lại không mang nghĩa này.", "task": "Chọn cụm từ hoàn thành câu viết lại: “… encouraged everyone to ___ plastic usage.”", "choices": ["get on with", "cut down on", "find out about", "run out of"], "a": 1}, {"type": "mc", "sourceNo": 6, "group": "Double comparatives", "source": "If you start your homework early, it will be easy to finish it on time.", "target": "The earlier you start your homework, the easier it will be to finish it on time.", "ex": "So sánh kép: The + comparative + S + V, the + comparative + S + V. Early → earlier; easy → easier.", "task": "Chọn câu viết lại tương đương.", "choices": ["The earlier you start your homework, the easier it will be to finish it on time.", "The more early you start your homework, the more easy it will be to finish it on time.", "The earlier you start your homework, the harder it will be to finish it on time.", "Earlier you start your homework, easier it will be to finish it on time."], "a": 0}, {"type": "mc", "sourceNo": 9, "group": "If / Unless", "source": "If you don’t exercise regularly, you won’t stay healthy.", "target": "Unless you exercise regularly, you won’t stay healthy.", "ex": "Unless = if … not. Khi đổi If you don’t exercise thành Unless you exercise, bỏ don’t ở mệnh đề điều kiện; vẫn giữ won’t ở mệnh đề chính.", "task": "Chọn câu bắt đầu bằng Unless và giữ nguyên nghĩa.", "choices": ["Unless you don’t exercise regularly, you won’t stay healthy.", "Unless you exercise regularly, you will stay healthy.", "Unless you exercise regularly, you won’t stay healthy.", "Unless you will exercise regularly, you won’t stay healthy."], "a": 2}, {"type": "mc", "sourceNo": 13, "group": "Wish", "source": "She doesn’t speak French fluently.", "target": "She wishes she spoke French fluently.", "ex": "Ước trái với hiện tại: wish + quá khứ đơn. Không nói lưu loát ở hiện tại → ước mình nói lưu loát: spoke.", "task": "Chọn câu ước phù hợp với tình huống hiện tại.", "choices": ["She wishes she speaks French fluently.", "She wishes she had spoken French fluently.", "She wishes she didn’t speak French fluently.", "She wishes she spoke French fluently."], "a": 3}, {"type": "mc", "sourceNo": 22, "group": "Present perfect", "source": "This is the most memorable trip I have ever taken.", "target": "I have never taken a more memorable trip than this one.", "ex": "The most … I have ever … → I have never … a more … than this one. Câu này phỏng theo câu 22; dùng memorable để diễn đạt phép so sánh tự nhiên hơn.", "task": "Chọn câu có nghĩa: chưa từng có chuyến đi nào đáng nhớ hơn chuyến này.", "choices": ["I have taken a more memorable trip than this one.", "I have never taken a more memorable trip than this one.", "I have never taken a less memorable trip than this one.", "I have never taken this trip before."], "a": 1, "adapted": true}, {"type": "tf", "sourceNo": 2, "group": "Phrasal verbs", "source": "The local library is a great place to get information about the history of our community.", "target": "The local library is a great place to find out about the history of our community.", "ex": "True: find out about = tìm hiểu, thu thập thông tin về. Câu viết lại giữ nghĩa của get information about.", "candidate": "The local library is a great place to find out about the history of our community.", "a": true}, {"type": "tf", "sourceNo": 7, "group": "Double comparatives", "source": "When the city gets more crowded, the traffic becomes worse.", "target": "The more crowded the city gets, the worse the traffic becomes.", "ex": "False: worse là tệ hơn, không phải better. Khi thành phố đông hơn, giao thông tệ hơn; không được đảo nghĩa.", "candidate": "The more crowded the city gets, the better the traffic becomes.", "a": false}, {"type": "tf", "sourceNo": 10, "group": "If / Unless", "source": "Avoid junk food or you will gain weight.", "target": "Unless you avoid junk food, you will gain weight.", "ex": "True: lời cảnh báo “Tránh đồ ăn không lành mạnh, nếu không sẽ tăng cân” tương đương “Nếu không tránh…, bạn sẽ tăng cân”.", "candidate": "Unless you avoid junk food, you will gain weight.", "a": true}, {"type": "tf", "sourceNo": 16, "group": "Wish", "source": "The park near my house is always crowded. I want it to be quieter.", "target": "I wish the park near my house were quieter.", "ex": "False: noisier = ồn ào hơn, trái với quieter = yên tĩnh hơn. Wish diễn tả điều mong muốn khác với hiện tại.", "candidate": "I wish the park near my house were noisier.", "a": false}, {"type": "tf", "sourceNo": 20, "group": "Present perfect", "source": "This is my first time flying on an airplane.", "target": "I have never flown on an airplane before.", "ex": "True: This is my first time + V-ing tương đương have/has never + V3 + before. Fly → flew → flown.", "candidate": "I have never flown on an airplane before.", "a": true}, {"type": "order", "sourceNo": 3, "group": "Phrasal verbs", "source": "In order to have a good relationship with our neighbours, we bought flowers to give to them.", "target": "In order to get on with our neighbours, we bought flowers to give to them.", "ex": "Get on with someone = có mối quan hệ tốt, hòa thuận với ai. Giữ nguyên mục đích và hành động mua hoa.", "accepted": ["In order to get on with our neighbours, we bought flowers to give to them."], "tokens": ["In", "order", "to", "get", "on", "with", "our", "neighbours,", "we", "bought", "flowers", "to", "give", "to", "them."]}, {"type": "order", "sourceNo": 5, "group": "Question words + to V", "source": "Could you tell me where I can buy some local handicrafts?", "target": "Could you tell me where to buy some local handicrafts?", "ex": "Từ hỏi + to V: where I can buy → where to buy. Giữ nguyên phần yêu cầu lịch sự Could you tell me…?", "accepted": ["Could you tell me where to buy some local handicrafts?"], "tokens": ["Could", "you", "tell", "me", "where", "to", "buy", "some", "local", "handicrafts?"]}, {"type": "order", "sourceNo": 8, "group": "Double comparatives", "source": "If you read many books, you will gain much knowledge.", "target": "The more books you read, the more knowledge you will gain.", "ex": "The more + noun + S + V, the more + noun + S + V. Books và knowledge đứng ngay sau more trong mỗi vế.", "accepted": ["The more books you read, the more knowledge you will gain."], "tokens": ["The", "more", "books", "you", "read,", "the", "more", "knowledge", "you", "will", "gain."]}, {"type": "order", "sourceNo": 11, "group": "If / Unless", "source": "Eat a balanced diet and you will improve your physical health.", "target": "If you eat a balanced diet, you will improve your physical health.", "ex": "Điều kiện loại 1: If + hiện tại đơn, will + V. Đổi câu mệnh lệnh + and thành mệnh đề If.", "accepted": ["If you eat a balanced diet, you will improve your physical health.", "You will improve your physical health if you eat a balanced diet."], "tokens": ["If", "you", "eat", "a", "balanced", "diet,", "you", "will", "improve", "your", "physical", "health."]}, {"type": "order", "sourceNo": 19, "group": "Present perfect", "source": "The last time we travelled abroad was in 2020.", "target": "We have not travelled abroad since 2020.", "ex": "The last time + quá khứ đơn + was in + mốc thời gian → have/has not + V3 + since + mốc thời gian. Dùng since 2020, không dùng for 2020.", "accepted": ["We have not travelled abroad since 2020."], "tokens": ["We", "have", "not", "travelled", "abroad", "since", "2020."]}, {"type": "rewrite", "sourceNo": 4, "group": "Question words + to V", "source": "I don’t know what I should do to help my community.", "target": "I don’t know what to do to help my community.", "ex": "What I should do → what to do. Hai từ to ở đây có vai trò khác nhau: what to do và to help.", "start": "I don’t know", "accepted": ["I don’t know what to do to help my community."]}, {"type": "rewrite", "sourceNo": 12, "group": "If / Unless", "source": "He doesn’t sleep enough, so he won’t have energy for the day.", "target": "If he doesn’t sleep enough, he won’t have energy for the day.", "ex": "Dùng If + hiện tại đơn, will/won’t + V. Giữ ý phủ định: nếu không ngủ đủ thì sẽ không có năng lượng cho ngày đó.", "start": "If he", "accepted": ["If he doesn’t sleep enough, he won’t have energy for the day.", "If he does not sleep enough, he will not have enough energy for the day.", "If he does not get enough sleep, he will not have energy for the day.", "If he does not get enough sleep, he will not have enough energy for the day."]}, {"type": "rewrite", "sourceNo": 15, "group": "Wish", "source": "My brother can’t swim, so he can’t join the swimming team.", "target": "My brother wishes he could swim.", "ex": "Ước về khả năng hiện tại: can’t → wish + could. Có thể thêm “and join the swimming team” hoặc “so that he could join the swimming team”.", "start": "My brother wishes", "accepted": ["My brother wishes he could swim.", "My brother wishes he could swim and join the swimming team.", "My brother wishes he could swim so that he could join the swimming team.", "My brother wishes he could swim to join the swimming team.", "My brother wishes he could swim so he could join the swimming team."]}, {"type": "rewrite", "sourceNo": 17, "group": "Present perfect", "source": "I haven’t visited Paris for five years.", "target": "The last time I visited Paris was five years ago.", "ex": "Haven’t + V3 + for + khoảng thời gian → The last time + S + V2 + was + khoảng thời gian + ago. Không được bỏ ago.", "start": "The last time", "accepted": ["The last time I visited Paris was five years ago."]}, {"type": "rewrite", "sourceNo": 21, "group": "Present perfect", "source": "She began learning English 5 years ago.", "target": "She has learned English for five years.", "ex": "Began/started + V-ing + khoảng thời gian + ago → have/has + V3 + for + khoảng thời gian. Chấp nhận learned/learnt và has been learning/studying khi diễn tả việc học vẫn tiếp tục.", "start": "She has", "accepted": ["She has learned English for five years.", "She has learnt English for five years.", "She has been learning English for five years.", "She has studied English for five years.", "She has been studying English for five years."]}]</script><script id="engine">function normalise(value){
+ let s=String(value).normalize('NFC').toLowerCase().replace(/[’‘`]/g,"'").trim();
+ const forms={"don't":"do not","doesn't":"does not","didn't":"did not","haven't":"have not","hasn't":"has not","hadn't":"had not","won't":"will not","can't":"cannot","couldn't":"could not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not"};
+ for(const [short,long] of Object.entries(forms))s=s.replace(new RegExp('\\b'+short+'\\b','g'),long);
+ return s.replace(/\bcan not\b/g,'cannot').replace(/\b(wish|wishes) that\b/g,'$1').replace(/\bfive\b/g,'5').replace(/[,.;:!?]/g,'').replace(/\s+/g,' ').trim();
+}
+class RewriteAttempt{
+ constructor(questions){this.questions=questions;this.states=questions.map(q=>{const bank=q.type==='order'?q.tokens.map((_,i)=>i):[];for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}if(bank.length&&bank.every((x,i)=>x===i))bank.reverse();return{done:false,correct:false,response:null,selected:[],draft:'',bank};});}
+ get score(){return this.states.reduce((n,s)=>n+Number(s.done&&s.correct),0);}
+ get complete(){return this.states.every(s=>s.done);}
+ select(index,id){const q=this.questions[index],s=this.states[index];if(!q||q.type!=='order'||s.done||!Number.isInteger(id)||id<0||id>=q.tokens.length||s.selected.includes(id))return false;s.selected.push(id);return true;}
+ remove(index,slot){const s=this.states[index];if(!s||s.done||!Number.isInteger(slot)||slot<0||slot>=s.selected.length)return false;s.selected.splice(slot,1);return true;}
+ clear(index){const s=this.states[index];if(!s||s.done)return false;s.selected=[];return true;}
+ submit(index,value){
+  const q=this.questions[index],s=this.states[index];if(!q||s.done)return false;let correct=false,response=value;
+  if(q.type==='mc'){if(!Number.isInteger(value)||value<0||value>=q.choices.length)return false;correct=value===q.a;}
+  else if(q.type==='tf'){if(typeof value!=='boolean')return false;correct=value===q.a;}
+  else if(q.type==='order'){const ids=value===undefined?s.selected:value;if(!Array.isArray(ids)||ids.length!==q.tokens.length||new Set(ids).size!==q.tokens.length||ids.some(i=>!Number.isInteger(i)||i<0||i>=q.tokens.length))return false;response=ids.slice();const text=ids.map(i=>q.tokens[i]).join(' ');correct=q.accepted.some(a=>normalise(a)===normalise(text));}
+  else if(q.type==='rewrite'){if(typeof value!=='string'||!value.trim())return false;response=value.trim();correct=q.accepted.some(a=>normalise(a)===normalise(response));}
+  else return false;
+  s.done=true;s.correct=correct;s.response=response;return true;
+ }
+}
+</script><script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+const $=id=>document.getElementById(id),QUESTIONS=JSON.parse($('lessons').textContent);
+const ROUNDS=[['Multiple Choice','Chọn câu viết lại hoặc cụm từ đúng.'],['True / False','Đánh giá câu viết lại: đúng ngữ pháp và giữ nguyên nghĩa hay không?'],['Word Order','Bấm từ để xếp câu. Bấm từ ở hàng trên để trả lại; từ đã chọn sẽ mờ đi.'],['Rewrite','Viết lại cả câu, bắt đầu bằng phần gợi ý.']];
+let game=null,pos=0,player='',attemptId='',startedAt=0,finished=false,soundOn=true,audioCtx=null,roundTimer=null;
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function screen(id){['startScreen','gameScreen','resultScreen'].forEach(s=>$(s).classList.toggle('hidden',s!==id));$(id).scrollIntoView({block:'start',behavior:'auto'});}
+function begin(){game=new RewriteAttempt(QUESTIONS);pos=0;finished=false;attemptId=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();startedAt=Date.now();screen('gameScreen');render();toast(0);}
+function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Vui lòng nhập tên trước khi bắt đầu.';$('nameInput').focus();return;}player=name;$('nameError').textContent='';begin();}
+function restart(){if(player)begin();else start();}
+function toast(round){if(roundTimer)clearTimeout(roundTimer);$('roundToastText').textContent='Round '+(round+1)+' / 4 · '+ROUNDS[round][0];$('roundToast').classList.remove('hidden');chime('round');roundTimer=setTimeout(()=>$('roundToast').classList.add('hidden'),900);}
+function render(){
+ const q=QUESTIONS[pos],s=game.states[pos],round=Math.floor(pos/5),answered=game.states.filter(s=>s.done).length;
+ $('roundPill').textContent='Round '+(round+1)+' / 4';$('score').textContent=game.score;$('questionPill').textContent='Question '+(pos+1)+' / 20';$('bar').style.width=(answered/20*100)+'%';$('bar').parentElement.setAttribute('aria-valuenow',answered);
+ $('kicker').textContent=q.group+' · '+(pos+1)+' / 20';$('title').textContent=ROUNDS[round][0];$('instruction').textContent=ROUNDS[round][1];$('sourceLabel').textContent=(q.adapted?'Phỏng theo':'Đề cương ·')+' Part 6 · Câu '+q.sourceNo;$('source').textContent=q.source;$('task').textContent=q.task||(q.type==='tf'?'Câu viết lại dưới đây có đúng và tương đương với câu gốc không?':q.type==='order'?'Sắp xếp tất cả các từ thành câu viết lại đúng.':'Nhập cả câu, bao gồm phần mở đầu được gợi ý.');
+ $('candidateBox').classList.toggle('hidden',q.type!=='tf');$('candidate').textContent=q.candidate||'';const area=$('activity');area.replaceChildren();
+ if(q.type==='mc'||q.type==='tf'){
+  const box=node('div',undefined,'answers'+(q.type==='tf'?' tf-answers':''));const labels=q.type==='mc'?q.choices:['True','False'];
+  labels.forEach((text,i)=>{const value=q.type==='tf'?i===0:i,b=node('button',(q.type==='mc'?String.fromCharCode(65+i)+'. ':'')+text,'answer');b.type='button';b.disabled=s.done;if(s.done){if(value===q.a)b.classList.add('good');if(value===s.response&&!s.correct)b.classList.add('bad');}b.addEventListener('click',()=>submit(value));box.append(b);});area.append(box);
+ }else if(q.type==='order'){
+  area.append(node('p','Câu của bạn · bấm từ để gỡ','order-label'));const selected=node('div',undefined,'assembled');selected.id='assembled';selected.setAttribute('aria-label','Các từ đã chọn');
+  const selectedIds=s.done?s.response:s.selected;if(!selectedIds.length)selected.append(node('span','Bấm các từ ở dưới để bắt đầu.','small'));
+  selectedIds.forEach((id,slot)=>{const b=node('button',q.tokens[id],'token');b.type='button';b.disabled=s.done;b.setAttribute('aria-label','Trả lại từ '+q.tokens[id]);b.addEventListener('click',()=>{if(game.remove(pos,slot))render();});selected.append(b);});area.append(selected,node('p',selectedIds.length+' / '+q.tokens.length+' từ','token-count'),node('p','Kho từ · từ đã chọn được làm mờ','order-label'));
+  const bank=node('div',undefined,'token-bank');bank.id='wordBank';bank.setAttribute('aria-label','Kho từ');s.bank.forEach(id=>{const used=selectedIds.includes(id),b=node('button',q.tokens[id],'token'+(used?' used':''));b.type='button';b.disabled=s.done||used;b.dataset.tokenId=id;b.setAttribute('aria-pressed',String(used));b.setAttribute('aria-label',q.tokens[id]+(used?' · đã chọn':''));b.addEventListener('click',()=>{if(game.select(pos,id))render();});bank.append(b);});area.append(bank);
+  const controls=node('div',undefined,'order-actions'),clear=node('button','Clear words','btn');clear.id='clearWords';clear.disabled=s.done||!s.selected.length;clear.addEventListener('click',()=>{if(game.clear(pos))render();});const check=node('button','Check answer','btn primary');check.id='checkBtn';check.disabled=s.done||s.selected.length!==q.tokens.length;check.addEventListener('click',()=>submit());controls.append(clear,check);area.append(controls);
+ }else{
+  area.append(node('div','Bắt đầu bằng: '+q.start+'…','starter'));const label=node('label','Câu viết lại của bạn','order-label');label.htmlFor='rewriteInput';const input=node('textarea',undefined,'input-area');input.id='rewriteInput';input.maxLength=450;input.placeholder='Nhập cả câu bằng tiếng Anh…';input.setAttribute('autocomplete','off');input.spellcheck=false;input.value=s.done?s.response:s.draft;input.disabled=s.done;const row=node('div',undefined,'check-row'),check=node('button','Check answer','btn primary');check.id='checkBtn';check.disabled=s.done||!input.value.trim();input.addEventListener('input',()=>{s.draft=input.value;check.disabled=!input.value.trim();});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();submit(input.value);}});check.addEventListener('click',()=>submit(input.value));row.append(check);area.append(label,input,node('p','Chấp nhận chữ hoa/thường, dạng viết tắt và các cách viết tương đương đã liệt kê. Ctrl + Enter để kiểm tra.','small'),row);
+ }
+ $('feedback').textContent=s.done?(s.correct?'Correct! +1 point ⭐':'Incorrect. Xem câu đúng và giải thích bên dưới.'):'';$('feedback').className='feedback'+(s.done?s.correct?' success':' error':'');$('solution').classList.toggle('hidden',!s.done);$('solution').textContent=s.done?'✓ '+q.target:'';$('explanation').classList.toggle('hidden',!s.done);$('explanation').textContent=s.done?q.ex:'';$('nextBtn').disabled=!s.done;$('backBtn').disabled=pos===0;$('nextBtn').textContent=pos===19?'Finish':'Next';$('nextBtn').classList.toggle('ready',s.done);
+}
+function submit(value){if(!game||!game.submit(pos,value))return;const ok=game.states[pos].correct;chime(ok?'correct':'wrong');if(ok)particles(20);render();$('feedback').scrollIntoView({block:'nearest',behavior:'auto'});}
+function next(){if(!game||!game.states[pos].done)return;if(pos===19){finish();return;}const old=Math.floor(pos/5);pos++;render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});if(Math.floor(pos/5)!==old)toast(Math.floor(pos/5));}
+function back(){if(game&&pos>0){pos--;render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});}}
+function responseText(q,s){if(q.type==='mc')return q.choices[s.response];if(q.type==='tf')return s.response?'True':'False';if(q.type==='order')return s.response.map(id=>q.tokens[id]).join(' ');return s.response;}
+async function finish(){
+ if(!game||!game.complete||finished)return;finished=true;const id=attemptId;screen('resultScreen');$('studentResult').textContent=player;$('finalScore').textContent=game.score+' / 20';const pct=Math.round(game.score/20*100);$('resultMessage').textContent=pct+'% · '+(pct>=80?'Rất tốt! Bạn đã nắm chắc các cấu trúc.':pct>=50?'Khá tốt! Hãy xem lại các câu chưa đúng.':'Hãy đọc giải thích và luyện thêm một lượt nhé.');$('breakdown').replaceChildren();ROUNDS.forEach((r,n)=>{const box=node('div',r[0]),points=game.states.slice(n*5,n*5+5).filter(s=>s.correct).length;box.append(node('b',points+' / 5'));$('breakdown').append(box);});$('reviewList').replaceChildren();QUESTIONS.forEach((q,i)=>{const s=game.states[i],row=node('div',undefined,'review-row');row.append(node('h2',(i+1)+'. '+q.group),node('p','Câu gốc: '+q.source),node('p','Bạn trả lời: '+responseText(q,s)),node('p',s.correct?'Correct':'Incorrect','review-result'+(s.correct?'':' wrong')),node('p','Đáp án: '+(q.type==='tf'?(q.a?'True. ':'False. '):'')+q.target),node('p',q.ex));$('reviewList').append(row);});chime('finish');particles(100);
+ const payload={studentName:player,gameTitle:document.title,score:game.score,total:20,percentage:pct,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href};
+ if(/\/_templates?(?:\/|$)/.test(location.pathname)){$('recordStatus').textContent='Preview — score not sent.';return;}
+ let localSaved=false;try{localStorage.setItem('grade9RewriteResult:'+id,JSON.stringify(payload));localSaved=true;}catch(_){}
+ $('recordStatus').textContent='Đang gửi điểm cho giáo viên…';try{if(!window.TeacherRecords)throw Error('missing helper');const result=await TeacherRecords.submit(payload);if(id!==attemptId)return;if(result.sent)$('recordStatus').textContent='✅ Score sent to your teacher.';else $('recordStatus').textContent=localSaved||result.backedUp?'⚠️ Chưa gửi được điểm. Kết quả đã lưu dự phòng trên thiết bị.':'⚠️ Chưa gửi được điểm. Hãy giữ lại màn hình kết quả để báo giáo viên.';}catch(_){if(id===attemptId)$('recordStatus').textContent=localSaved?'⚠️ Chưa gửi được điểm. Kết quả đã lưu dự phòng trên thiết bị.':'⚠️ Chưa gửi được điểm. Hãy giữ lại màn hình kết quả để báo giáo viên.';}
+}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+for(const [id,fn] of Object.entries({startBtn:start,nextBtn:next,backBtn:back,restartBtn:restart,playAgainBtn:restart,soundBtn:toggleSound,changeNameBtn:()=>screen('startScreen')}))$(id).addEventListener('click',fn);$('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')start();});
+</script></body></html>

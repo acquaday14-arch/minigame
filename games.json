@@ -514,5 +514,11 @@
     "description": "10 questions from the supplied A1 Movers pages: 5 Dolphins grammar choices and Daisy at the farm reading questions 1–5. Original illustrations, readable texts, typed answers, saved progress, answer review and teacher records. No timer.",
     "level": "A1 · Movers",
     "path": "./dolphins-daisy-practice/"
+  },
+  {
+    "title": "Grade 9 Rewrite Quest",
+    "description": "20 sentence-transformation activities based on Part 6 of the Grade 9 semester-one review: 5 multiple choice, 5 True/False, 5 tap-to-order and 5 typed rewrites. Covers phrasal verbs, question words + to V, double comparatives, If/Unless, wish and present perfect transformations. Explanations, accepted writing variants and teacher records. No timer.",
+    "level": "Grade 9 · Semester 1",
+    "path": "./grade9-rewrite-quest/"
   }
 ]
