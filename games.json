@@ -520,5 +520,11 @@
     "description": "10 câu tự viết lại câu có gợi ý, chỉ ôn Unit 3–5: If/Unless với modal verbs (3 câu), quá khứ tiếp diễn và Wish (4 câu), hiện tại hoàn thành (3 câu). Chữ lớn cho TV, chấm điểm /10, giải thích và Teacher Records.",
     "level": "Grade 9 · Semester 1",
     "path": "./grade9-rewrite-quest/"
+  },
+  {
+    "title": "Movers Mystery Gift Battle",
+    "description": "Two teams take 24 balanced turns: 12 grammar choices and 12 teacher-judged speaking challenges across past simple, comparatives/superlatives, jobs and places. Open 1 of 5 mystery gifts after every answer. Separate team points, winner celebration and accuracy records. No timer.",
+    "level": "A1 · Movers · 2 teams",
+    "path": "./movers-mystery-gifts/"
   }
 ]
