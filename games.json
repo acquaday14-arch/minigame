@@ -526,5 +526,11 @@
     "description": "Two teams take 24 balanced turns: 12 grammar choices and 12 teacher-judged speaking challenges across past simple, comparatives/superlatives, jobs and places. Open 1 of 5 mystery gifts after every answer. Separate team points, winner celebration and accuracy records. No timer.",
     "level": "A1 · Movers · 2 teams",
     "path": "./movers-mystery-gifts/"
+  },
+  {
+    "title": "Movers Town Quest",
+    "description": "30 questions in 3 rounds: comparatives and superlatives, past simple, jobs and places. Choices, missing words, sentence building and optional speaking. No timer.",
+    "level": "Movers",
+    "path": "./movers-town-quest/"
   }
 ]
