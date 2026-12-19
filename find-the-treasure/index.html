@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find the Treasure</title><meta name="description" content="Collect diamonds in a reading adventure: 10 True/False and 10 fill-in-the-blank questions. Earn 15 diamonds to unlock the treasure door."><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+body{padding:10px}.app{width:min(1600px,100%);margin:0 auto}.frame{overflow:clip}.sticky-hud{position:sticky;top:0;z-index:5;background:white}.top{padding:12px 18px;gap:10px}.pill{font-size:22px;padding:8px 14px}.progress>div{width:0}.door-meter{display:flex;justify-content:space-between;gap:10px;padding:9px 20px;background:#eaf9ff;font-size:21px;color:#274c71}.stage{min-height:0;padding:18px}.trail{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}.trail span{display:grid;place-items:center;border:2px solid #d7cdf2;border-radius:50%;width:36px;height:36px;font-size:18px;color:#66518c;background:#faf7ff}.trail .current{outline:3px solid #ffcb5b;outline-offset:2px}.trail .won{background:#dbf8ed;border-color:#6dc9a2}.trail .missed{background:#fff0f2;border-color:#e4a2aa}.quest-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}.reading{border:2px solid #b8dce9;border-radius:20px;background:#f0faff;min-width:0}.reading summary{cursor:pointer;font-size:25px;padding:15px;font-weight:600;color:#245573}.article{padding:0 20px 20px;font-family:Arial,sans-serif;font-size:24px;line-height:1.55;max-height:68vh;overflow:auto;scrollbar-gutter:stable}.article h2{font-family:"Fredoka",Arial,sans-serif;color:#254b74;font-size:30px;line-height:1.25}.article p{margin:15px 0}.article .lead{font-style:italic}.original-image summary{font-family:"Fredoka",Arial,sans-serif;font-size:21px;padding:10px 0}.original-image img{max-width:100%;width:100%;height:auto;display:block}.kicker{font-size:17px;color:#a43270}#gameScreen h1{font-size:37px;line-height:1.15}.instruction{font-size:23px;line-height:1.4;margin:10px 0 20px}.card{width:100%;padding:22px}.question{font-family:Arial,sans-serif;font-size:32px;line-height:1.4;margin:6px 0 24px;text-align:left;overflow-wrap:anywhere}.answers{gap:14px}.answer{font-size:30px;padding:16px;min-height:64px}.fill-label{display:block;font-size:23px;margin-bottom:10px}.fill-input{display:block;width:100%;font-family:Arial,sans-serif;font-size:30px;border:3px solid #c9b9ed;border-radius:15px;padding:15px;min-width:0}.fill-input:focus-visible{outline:4px solid #ffcf64;outline-offset:3px}.check-row{text-align:center;margin-top:18px}.btn,.mid-actions .btn{font-size:22px;min-height:54px;padding:11px 16px}.primary{background:#6040d7;color:white;border:0}.feedback{font-size:28px;line-height:1.4;min-height:0}.explanation{font-family:Arial,sans-serif;font-size:23px;line-height:1.5;background:#f1fbf5;border:2px solid #a9d8bd;border-radius:16px;padding:16px;overflow-wrap:anywhere}.explanation p{margin:7px 0}.explanation strong{color:#236c4e}.controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px}.mid-actions{flex-wrap:wrap}.controls .restart{display:inline-flex}.answer:disabled:hover{transform:none}.start{padding:30px 24px}.start h1{line-height:1.15}.start p{font-size:25px;line-height:1.5}.start label{font-size:28px}.start input{font-size:28px}.hero-icons{font-size:65px;letter-spacing:14px}.rules{max-width:850px;margin:20px auto;padding:20px;background:#eef8ff;border:2px solid #bbd9ef;border-radius:20px;font-size:27px;line-height:1.7}.rules strong{color:#4b2bb2}.small{font-size:18px!important;color:#526478;line-height:1.5}#nameError{color:#a5344b;font-size:23px;min-height:28px}.result-area{padding:35px 24px}.result-area h1{line-height:1.1}.result-area .result-sub,#explorerResult{font-size:27px;line-height:1.4}.result-area .btn{font-size:25px}.record-status{font-size:21px;line-height:1.5}.secondary{margin:12px}.chamber{position:relative;max-width:500px;min-height:300px;margin:24px auto;display:grid;place-items:center;background:radial-gradient(ellipse,#f9ecb3,#e7ddfa);border-radius:30px;border:3px solid #c9b8ed;overflow:hidden}.treasure-door{width:190px;height:250px;border-radius:85px 85px 8px 8px;border:10px solid #614733;background:repeating-linear-gradient(90deg,#936844 0 28px,#805333 28px 32px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transform-origin:left;transition:transform .7s ease,opacity .7s ease}.door-lock{font-size:65px}.door-word{background:#fff1c9;color:#4e3428;padding:8px 15px;border-radius:12px;font-size:29px}.treasure-door.opened{transform:perspective(600px) rotateY(-85deg);opacity:0;position:absolute;left:calc(50% - 95px)}.treasure{text-align:center;font-size:25px;padding:20px}.treasure>span{font-size:100px}.treasure p{margin:8px}.review{max-width:1100px;margin:20px auto;text-align:left;border:2px solid #ded3f4;border-radius:18px;padding:18px}.review summary{font-size:26px;cursor:pointer}.review-row{font-family:Arial,sans-serif;font-size:22px;line-height:1.5;padding:18px 0;border-top:1px solid #ddd2ed}.review-row p{margin:7px 0}.review-row h2{font-family:"Fredoka",Arial,sans-serif;font-size:24px}.review-row .correct-text{color:#176a4b}.review-row .wrong-text{color:#a32f43}.record-status{min-height:30px}
+@media(max-width:1000px){.quest-layout{grid-template-columns:1fr}.article{max-height:60vh;font-size:24px}.reading summary{font-size:24px}.question{font-size:30px}.pill{font-size:20px}.top{grid-template-columns:1fr auto 1fr}.top>div:nth-child(2){grid-column:auto;grid-row:auto}}
+@media(max-width:600px){body{padding:5px}.frame{border-radius:20px}.top{display:flex;flex-wrap:wrap;justify-content:center;padding:10px}.pill{font-size:17px;padding:7px 10px}.door-meter{font-size:17px;padding:9px 12px}.stage{padding:14px 10px}.trail{gap:5px}.trail span{width:29px;height:29px;font-size:15px}.article{padding:0 14px 14px;font-size:22px}.article h2{font-size:27px}#gameScreen h1{font-size:32px}.question{font-size:28px}.card{padding:18px 14px}.instruction{font-size:21px}.btn,.mid-actions .btn{font-size:19px}.answer{font-size:28px}.explanation{font-size:21px}.start{padding:28px 15px}.start p{font-size:23px}.rules{font-size:23px;padding:17px}.hero-icons{font-size:50px}.result-area{padding:30px 15px}.result-area .btn{font-size:22px}.chamber{min-height:280px}.controls{gap:8px}}
+</style></head><body><main class="app">
+<section id="startScreen" class="frame"><div class="start"><div class="hero-icons" aria-hidden="true">🧭 💎 🗝️</div><p class="kicker">Reading adventure</p><h1>Find the Treasure</h1><p>Read carefully. Collect diamonds. Unlock the treasure door.</p><div class="rules"><b>20 questions · 20 possible diamonds</b><br>10 True / False + 10 fill in the blank<br>One correct answer = 1 diamond<br><strong>The final door needs 15 diamonds.</strong><br>Not enough diamonds? You’re stuck!</div><p>Read the article whenever you need it. Each question is scored once.</p><label for="nameInput">Explorer’s name</label><br><input id="nameInput" maxlength="80" placeholder="Enter your name" autocomplete="name"><p id="nameError" role="alert"></p><button id="startBtn" class="btn">Start the adventure →</button><p class="small">No countdown. Take your time and use the passage.</p></div></section>
+<section id="gameScreen" class="frame hidden"><div class="sticky-hud"><header class="top"><span class="pill" id="roundPill"></span><span class="pill">💎 <span id="score">0</span> / 20 · Score</span><span class="pill" id="questionPill"></span></header><div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div id="bar"></div></div><div class="door-meter"><span id="diamondStatus"></span><span id="gateHint">🔒 Door needs 15 💎</span></div></div><div class="stage"><div id="trail" class="trail" aria-label="Your adventure path"></div><div class="quest-layout"><aside class="reading"><details id="readingPanel" open><summary>📖 Read the passage</summary><div class="article"><h2>Is a man still a child when he’s 30?</h2><p class="lead">Children usually live with their parents — but until what age? 20? 25?</p><p><b>A.</b> Stephen Richardson, a social psychologist, studies the lifestyles of young people in Britain and the USA. He says that today many young people live at home when they are 25 or more. They are happy to live with their parents, go out at night, and spend their money on mobile phones and designer clothes. It’s not only university students, but also young people who have jobs and earn money.</p><p><b>B.</b> In many other European countries children leave home later. In Italy, for example, 30% of men and 18% of women between 30 and 34 live with their parents.</p><p><b>C.</b> This week in Naples a judge decided that Giuseppe Andreoli, aged 70, must pay €750 a month to his ex-wife for their son Marco. Marco lives with his mother — but he’s not a child, he’s a 30-year-old lawyer!</p><p class="small">Adapted from a British newspaper. Answer according to this passage.</p><details class="original-image"><summary>View the original reading image</summary><img src="assets/reading.webp" width="897" height="978" alt="Original reading: Is a man still a child when he’s 30? Stephen Richardson studies young adults living with parents; the article compares Britain, the USA and Italy and describes Marco’s family."></details></div></details></aside><div class="challenge"><p id="kicker" class="kicker"></p><h1 id="title"></h1><p id="instruction" class="instruction"></p><div class="card"><p id="question" class="question"></p><div id="answers"></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="explanation" class="explanation hidden"></div></div><nav class="controls" aria-label="Game controls"><button id="backBtn" class="btn">← Back</button><div class="mid-actions"><button id="soundBtn" class="btn" aria-pressed="true">🔊 Sound On</button><button id="restartBtn" class="btn restart">↻ Restart</button></div><button id="nextBtn" class="btn next">Next →</button></nav></div></div></div></section>
+<section id="resultScreen" class="frame hidden"><div class="result-area"><p class="kicker">The final chamber</p><h1 id="resultTitle"></h1><p id="explorerResult"></p><div id="finalScore" class="result-score"></div><p id="resultMessage" class="result-sub"></p><div class="chamber"><div id="door" class="treasure-door" aria-label="Treasure door"><span class="door-lock" aria-hidden="true">🔒</span><span class="door-word">15 💎</span></div><div id="treasure" class="treasure hidden"><span id="chestIcon" aria-hidden="true">🧰</span><p id="treasureMessage">A treasure chest is waiting!</p></div></div><button id="unlockBtn" class="btn">Unlock the door 🔑</button><button id="chestBtn" class="btn hidden">Open the treasure chest ✨</button><p id="recordStatus" class="record-status" role="status" aria-live="polite"></p><button id="playAgainBtn" class="btn secondary">Try a new adventure ↻</button><details class="review"><summary>Review your 20 answers</summary><div id="reviewList"></div></details></div></section>
+<div id="fxParticles" class="fx-particles" aria-hidden="true"></div><div id="roundToast" class="fx-round-toast hidden" aria-hidden="true"><div class="fx-round-pill"><small>NEW CHALLENGE</small><span id="roundToastText"></span></div></div>
+</main>
+<script id="questionsData" type="application/json">[{"type":"tf","text":"Stephen Richardson studies young people in Britain and the USA.","answer":true,"why":"The passage says he studies their lifestyles in Britain and the USA.","evidence":"Stephen Richardson, a social psychologist, studies the lifestyles of young people in Britain and the USA."},{"type":"tf","text":"All young people in Britain and the USA leave home before they are 25.","answer":false,"why":"The passage says many young people still live at home at 25 or older.","evidence":"He says that today many young people live at home when they are 25 or more."},{"type":"tf","text":"Only university students live with their parents.","answer":false,"why":"Young people with jobs also live with their parents.","evidence":"It’s not only university students, but also young people who have jobs and earn money."},{"type":"tf","text":"Some young people who live at home earn their own money.","answer":true,"why":"The article includes young people who have jobs and earn money.","evidence":"It’s not only university students, but also young people who have jobs and earn money."},{"type":"tf","text":"The young people described in the passage stay at home every night.","answer":false,"why":"Living at home does not mean staying inside every night. The passage says they go out at night.","evidence":"They are happy to live with their parents, go out at night, and spend their money on mobile phones and designer clothes."},{"type":"tf","text":"The article mentions mobile phones and designer clothes as things young people spend money on.","answer":true,"why":"Both purchases are named in paragraph A.","evidence":"… spend their money on mobile phones and designer clothes."},{"type":"tf","text":"In Italy, the passage gives a higher percentage of women than men aged 30–34 living with their parents.","answer":false,"why":"The figures are 30% for men and 18% for women. The percentage for men is higher.","evidence":"In Italy, for example, 30% of men and 18% of women between 30 and 34 live with their parents."},{"type":"tf","text":"Marco is 70 years old.","answer":false,"why":"Giuseppe, Marco’s father, is 70. Marco is 30.","evidence":"Giuseppe Andreoli, aged 70 … their son Marco. … he’s a 30-year-old lawyer!"},{"type":"tf","text":"A judge in Naples decided that Giuseppe must pay his ex-wife €750 each month for Marco.","answer":true,"why":"The judge’s decision concerns a monthly payment to Marco’s mother.","evidence":"This week in Naples a judge decided that Giuseppe Andreoli, aged 70, must pay €750 a month to his ex-wife for their son Marco."},{"type":"tf","text":"Marco lives with his father.","answer":false,"why":"Marco lives with his mother.","evidence":"Marco lives with his mother — but he’s not a child, he’s a 30-year-old lawyer!"},{"type":"fill","text":"Many young people live at home when they are 25 or ___.","answer":"more","accepted":["more"],"why":"The phrase “25 or more” means 25 or older.","evidence":"… many young people live at home when they are 25 or more."},{"type":"fill","text":"Young people spend money on mobile phones and designer ___.","answer":"clothes","accepted":["clothes"],"why":"The passage names designer clothes as one purchase.","evidence":"… spend their money on mobile phones and designer clothes."},{"type":"fill","text":"In many other European countries, children leave home ___.","answer":"later","accepted":["later"],"why":"The word used in paragraph B is “later”.","evidence":"In many other European countries children leave home later."},{"type":"fill","text":"The Italian figures describe people between 30 and ___ years old.","answer":"34","accepted":["34","thirty-four","thirty four"],"why":"The age range in the passage is 30–34.","evidence":"… men and … women between 30 and 34 live with their parents."},{"type":"fill","text":"In Italy, 30% of ___ aged 30–34 live with their parents.","answer":"men","accepted":["men"],"why":"30% refers to men; 18% refers to women.","evidence":"In Italy, for example, 30% of men and 18% of women between 30 and 34 live with their parents."},{"type":"fill","text":"In Italy, 18% of ___ aged 30–34 live with their parents.","answer":"women","accepted":["women"],"why":"18% refers to women.","evidence":"In Italy, for example, 30% of men and 18% of women between 30 and 34 live with their parents."},{"type":"fill","text":"The judge made the decision in the city of ___.","answer":"Naples","accepted":["Naples"],"why":"The decision took place in Naples.","evidence":"This week in Naples a judge decided …"},{"type":"fill","text":"Giuseppe must pay his ex-wife €___ a month for Marco.","answer":"750","accepted":["750","seven hundred and fifty","seven hundred fifty"],"why":"The monthly amount is €750.","evidence":"… must pay €750 a month to his ex-wife for their son Marco."},{"type":"fill","text":"Giuseppe Andreoli is ___ years old.","answer":"70","accepted":["70","seventy"],"why":"Giuseppe, the father, is 70; Marco is 30.","evidence":"… Giuseppe Andreoli, aged 70 …"},{"type":"fill","text":"Marco’s job is a ___.","answer":"lawyer","accepted":["lawyer"],"why":"The last sentence identifies Marco as a lawyer.","evidence":"… he’s not a child, he’s a 30-year-old lawyer!"}]</script><script id="engine">function normalise(value){return String(value).normalize('NFC').toLowerCase().trim().replace(/[€,.!?]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ');}
+class TreasureAttempt{
+ constructor(questions,required=15){this.questions=questions;this.required=required;this.states=questions.map(()=>({done:false,correct:false,response:null,draft:''}));}
+ get score(){return this.states.filter(s=>s.done&&s.correct).length;}
+ get complete(){return this.states.every(s=>s.done);}
+ get canUnlock(){return this.complete&&this.score>=this.required;}
+ answer(index,value){const q=this.questions[index],s=this.states[index];if(!q||s.done)return false;if(q.type==='tf'){if(typeof value!=='boolean')return false;s.correct=value===q.answer;}else{if(typeof value!=='string'||!value.trim())return false;s.correct=q.accepted.some(a=>normalise(a)===normalise(value));}s.response=typeof value==='string'?value.trim():value;s.done=true;return true;}
+}
+</script><script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+
+const $=id=>document.getElementById(id),QUESTIONS=JSON.parse($('questionsData').textContent),NEEDED=15;
+let game=null,pos=0,player='',attemptId='',startedAt=0,finished=false,opened=false,treasureFound=false,soundOn=true,audioCtx=null,roundTimer=null;
+function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
+function screen(id){['startScreen','gameScreen','resultScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$(id).scrollIntoView({block:'start',behavior:'auto'});}
+function begin(){game=new TreasureAttempt(QUESTIONS,NEEDED);pos=0;finished=false;opened=false;treasureFound=false;attemptId=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();startedAt=Date.now();$('readingPanel').open=!(window.matchMedia&&matchMedia('(max-width:1000px)').matches);screen('gameScreen');render();toast(0);}
+function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Please enter your name to start.';$('nameInput').focus();return;}player=name;$('nameError').textContent='';begin();}
+function toast(round){if(roundTimer)clearTimeout(roundTimer);$('roundToastText').textContent=round?'Crystal Cave · Fill in the blank':'Forest Trail · True or False';$('roundToast').classList.remove('hidden');chime('round');roundTimer=setTimeout(()=>$('roundToast').classList.add('hidden'),900);}
+function render(){
+ const q=QUESTIONS[pos],s=game.states[pos],count=game.states.filter(x=>x.done).length,score=game.score;
+ $('roundPill').textContent=pos<10?'🌳 Forest Trail':'⛰️ Crystal Cave';$('score').textContent=score;$('questionPill').textContent='Question '+(pos+1)+' / 20';$('bar').style.width=(count/20*100)+'%';$('bar').parentElement.setAttribute('aria-valuenow',count);$('diamondStatus').textContent='Collected: '+score+' 💎';$('gateHint').textContent=score>=NEEDED?'🔑 Enough diamonds! Finish the trail.':'🔒 Door needs '+(NEEDED-score)+' more 💎';
+ $('trail').replaceChildren();game.states.forEach((st,i)=>{const el=node('span',st.done?st.correct?'💎':'·':String(i+1),(i===pos?'current ':'')+(st.done?st.correct?'won':'missed':''));el.setAttribute('aria-label','Question '+(i+1)+': '+(st.done?st.correct?'diamond collected':'no diamond':'not answered'));$('trail').append(el);});
+ $('kicker').textContent=(pos<10?'Challenge 1 / 2':'Challenge 2 / 2')+' · '+(pos+1)+' / 20';$('title').textContent=q.type==='tf'?'True or False?':'Find the missing word';$('instruction').textContent=q.type==='tf'?'Read the passage, then decide.':'Use a word or number from the passage.';$('question').textContent=q.text;const area=$('answers');area.replaceChildren();
+ if(q.type==='tf'){const grid=node('div',undefined,'answers');[true,false].forEach(value=>{const b=node('button',value?'True':'False','answer');b.type='button';b.disabled=s.done;if(s.done){if(value===q.answer)b.classList.add('good');if(value===s.response&&!s.correct)b.classList.add('bad');}b.addEventListener('click',()=>answer(value));grid.append(b);});area.append(grid);}else{const label=node('label','Your answer','fill-label');label.htmlFor='fillInput';const input=node('input');input.id='fillInput';input.className='fill-input';input.maxLength=80;input.placeholder='Type a word or number…';input.setAttribute('autocomplete','off');input.spellcheck=false;input.disabled=s.done;input.value=s.done?s.response:s.draft;const row=node('div',undefined,'check-row'),b=node('button','Check answer','btn primary');b.id='checkBtn';b.type='button';b.disabled=s.done||!input.value.trim();input.addEventListener('input',()=>{s.draft=input.value;b.disabled=s.done||!input.value.trim();});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer(input.value);}});b.addEventListener('click',()=>answer(input.value));row.append(b);area.append(label,input,row);}
+ $('feedback').textContent=s.done?s.correct?'Correct! +1 diamond 💎':'Incorrect. No diamond this time.':'';$('feedback').className='feedback'+(s.done?s.correct?' success':' error':'');$('explanation').replaceChildren();$('explanation').classList.toggle('hidden',!s.done);if(s.done){$('explanation').append(node('strong','Answer: '+(q.type==='tf'?q.answer?'True':'False':q.answer)),node('p',q.why),node('p','Reading clue: “'+q.evidence+'”'));}
+ $('backBtn').disabled=pos===0;$('nextBtn').disabled=!s.done;$('nextBtn').textContent=pos===19?'Reach the door →':'Next →';$('nextBtn').classList.toggle('ready',s.done);
+}
+function answer(value){if(!game||!game.answer(pos,value))return;const correct=game.states[pos].correct;chime(correct?'correct':'wrong');if(correct)particles(18);render();$('feedback').scrollIntoView({block:'nearest',behavior:'auto'});}
+function next(){if(!game||!game.states[pos].done)return;if(pos===19){finish();return;}const old=pos<10;pos++;render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});if(old&&pos===10)toast(1);}
+function back(){if(game&&pos>0){pos--;render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});}}
+function unlock(){if(!finished||!game.canUnlock||opened)return;opened=true;$('door').classList.add('opened');$('door').setAttribute('aria-label','Open treasure door');$('treasure').classList.remove('hidden');$('unlockBtn').classList.add('hidden');$('chestBtn').classList.remove('hidden');$('resultTitle').textContent='The door is open!';$('resultMessage').textContent='Your diamonds unlocked the chamber. Open the chest to claim your reward!';chime('round');}
+function claim(){if(!opened||treasureFound)return;treasureFound=true;$('chestIcon').textContent='👑';$('treasureMessage').textContent='You found the treasure!';$('resultTitle').textContent='Treasure found!';$('resultMessage').textContent='Your careful reading unlocked the treasure. Well done, explorer!';$('chestBtn').classList.add('hidden');chime('finish');particles(100);}
+async function finish(){
+ if(!game||!game.complete||finished)return;finished=true;const id=attemptId,score=game.score;screen('resultScreen');$('explorerResult').textContent='Explorer: '+player;$('finalScore').textContent=score+' / 20 💎';$('resultTitle').textContent=game.canUnlock?'You reached the treasure door!':'You’re stuck!';$('resultMessage').textContent=game.canUnlock?'You have enough diamonds! Unlock the door to continue.':'The door is locked. You need 15 diamonds, but collected '+score+'. You are '+(NEEDED-score)+' short. Review the reading clues and try a new adventure.';$('unlockBtn').disabled=!game.canUnlock;$('unlockBtn').classList.remove('hidden');$('unlockBtn').textContent=game.canUnlock?'Unlock the door 🔑':'🔒 Door locked · 15 diamonds needed';$('chestBtn').classList.add('hidden');$('treasure').classList.add('hidden');$('door').classList.remove('opened');$('door').setAttribute('aria-label','Locked treasure door');$('chestIcon').textContent='🧰';$('treasureMessage').textContent='A treasure chest is waiting!';if(!game.canUnlock)chime('wrong');
+ $('reviewList').replaceChildren();QUESTIONS.forEach((q,i)=>{const s=game.states[i],row=node('div',undefined,'review-row');row.append(node('h2',(i+1)+'. '+(s.correct?'💎 Correct':'No diamond'),s.correct?'correct-text':'wrong-text'),node('p',q.text),node('p','Your answer: '+(q.type==='tf'?s.response?'True':'False':s.response)),node('p','Correct answer: '+(q.type==='tf'?q.answer?'True':'False':q.answer)),node('p',q.why),node('p','Reading clue: “'+q.evidence+'”'));$('reviewList').append(row);});
+ const payload={studentName:player,gameTitle:document.title,score,total:20,percentage:Math.round(score/20*100),durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href};if(/\/_templates?(?:\/|$)/.test(location.pathname)){$('recordStatus').textContent='Preview — score not sent.';return;}let saved=false;try{localStorage.setItem('findTreasureResult:'+id,JSON.stringify(payload));saved=true;}catch(_){}$('recordStatus').textContent='Sending your score to your teacher…';try{if(!window.TeacherRecords)throw Error('Missing records helper');const result=await TeacherRecords.submit(payload);if(id!==attemptId)return;$('recordStatus').textContent=result.sent?'✅ Score sent to your teacher.':saved||result.backedUp?'⚠️ Could not send your score. A backup is saved on this device.':'⚠️ Could not send your score. Please keep this result screen for your teacher.';}catch(_){if(id===attemptId)$('recordStatus').textContent=saved?'⚠️ Could not send your score. A backup is saved on this device.':'⚠️ Could not send your score. Please keep this result screen for your teacher.';}
+}
+function restart(){if(player)begin();else start();}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+for(const [id,fn] of Object.entries({startBtn:start,nextBtn:next,backBtn:back,restartBtn:restart,playAgainBtn:restart,soundBtn:toggleSound,unlockBtn:unlock,chestBtn:claim}))$(id).addEventListener('click',fn);$('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')start();});
+</script></body></html>
