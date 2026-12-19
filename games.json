@@ -544,5 +544,11 @@
     "description": "Reading adventure based on “Is a man still a child when he’s 30?”: 10 True/False and 10 fill-in-the-blank questions. Collect at least 15 diamonds out of 20 to unlock the final door and reveal the treasure. Includes the reading, original image, explanations, score backup and Teacher Records. No timer.",
     "level": "A2–B1 · Reading",
     "path": "./find-the-treasure/"
+  },
+  {
+    "title": "Past Tense Time Quest",
+    "description": "30 multiple-choice questions in four rounds: past simple, past continuous, using both tenses together and meaning detectives. Immediate explanations, answer review and Teacher Records. No timer.",
+    "level": "A2 · Flyers",
+    "path": "./past-tense-time-quest/"
   }
 ]
