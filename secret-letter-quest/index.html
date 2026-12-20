@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movers Secret Letter Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+.stage{min-height:520px}.top{position:sticky;top:0;z-index:5}.answer,.btn{font-size:22px;min-height:52px}p{line-height:1.5}.context{background:#edf7ff;padding:15px;border-radius:16px;font-size:22px;line-height:1.45;margin-bottom:22px}.answers{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.wordbank,.built{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.built{min-height:80px;border:2px dashed #b8a3ef;padding:14px;border-radius:16px}.token:disabled{background:#e4e4eb;color:#666;opacity:.55}.entry{width:min(420px,100%);padding:14px;border:3px solid #c9b9ef;border-radius:14px;font-size:27px;text-align:center}.feedback{line-height:1.5}.tools{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.progress{height:14px}.progress>div{width:0}label{display:block;font-size:22px;margin:18px 0 8px}.start p{color:#3e4570}.error-message{color:#a63a47;min-height:28px}.round-label{font-size:24px;color:#6144be;text-align:center;margin:4px 0 18px}button:focus-visible,input:focus-visible{outline:4px solid #efac30;outline-offset:3px}.review-row{text-align:left;padding:18px;border:2px solid #ddd2fa;border-radius:18px;margin:16px 0;font-size:21px}.review-row p{margin:8px 0}.result-area .btn{margin:6px}.bartext{text-align:center;font-size:17px;margin:8px}.hint{font-size:19px;color:#586085}.game-heading{font-size:clamp(32px,5vw,46px)}@media(max-width:700px){body{padding:8px}.app{width:100%}.top{padding:14px;gap:8px}.pill{padding:8px;font-size:16px}.stage{padding:22px 13px}.card{padding:18px}.controls{gap:8px}.controls .mid-actions .btn{font-size:17px}.start{padding:35px 18px}.answer,.btn{font-size:21px}.context{font-size:21px}}
+.letter-board{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px}.letter-tile{display:grid;place-items:center;width:66px;height:76px;border:3px solid #bca9f0;border-radius:16px;background:#eee9ff;font-size:34px;font-weight:700;color:#735bad}.letter-tile.open{background:#fff0b8;border-color:#efbd4a;color:#5030ac;box-shadow:0 5px 0 #f2d87c}.letter-tile.new{animation:pop .5s ease}.letter-progress{text-align:center;margin:0 12px 14px;font-size:19px;color:#6248b3}.letter-reveal{display:grid;place-items:center;width:140px;height:155px;background:linear-gradient(135deg,#fff2a8,#ffd475);border:4px solid #e7af3e;border-radius:30px;font-size:100px;color:#5b36d6;margin:25px auto;animation:fx-pop .5s ease}.mystery-final{border-radius:24px;background:#fff8dd;padding:12px;margin:25px auto;max-width:680px;font-size:21px}.result-score:before{content:"Stars: ";font-size:28px}@media(max-width:600px){.letter-board{gap:6px;padding:10px}.letter-tile{width:42px;height:54px;font-size:27px}.letter-progress{font-size:17px}}
+</style></head><body><main class="app">
+<section class="frame" id="startScreen"><div class="start"><div class="stars">⭐ 🏆 ⭐</div><div class="kicker">A1 Movers · Grammar adventure</div><h1>Secret Letter Quest</h1><p>Compare people, animals and things.<br>30 questions · 6 stages · No timer</p><p>Answer 5 questions to unlock a secret letter!<br>Collect all 6 letters to discover the mystery word.<br>Correct answers earn stars. Every completed stage unlocks a letter.</p><label for="nameInput">Your name</label><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" class="error-message" role="alert"></p><button class="btn" id="startBtn">Let's play →</button></div></section>
+<section class="frame hidden" id="gameScreen"><div class="top"><div class="pill" id="roundPill"></div><div class="pill">⭐ Score <span id="score">0</span> / 30</div><div class="pill" id="questionPill"></div></div><div class="progress" role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="30" id="progress"><div id="bar"></div></div><div class="bartext" id="progressText"></div><div class="letter-board" id="letterBoard" aria-label="Secret letters"></div><p class="letter-progress" id="letterProgress"></p>
+<div class="stage" id="stage"><div class="kicker">Movers Secret Letter Quest</div><h1 class="game-heading" id="title"></h1><p class="instruction" id="instruction"></p><div class="card"><div class="context" id="context"></div><div class="question" id="question"></div><div id="activity"></div><div class="feedback" id="feedback" aria-live="polite"></div></div><div class="controls"><button class="btn" id="backBtn">← Back</button><div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div><button class="btn next" id="nextBtn">Next →</button></div></div></section>
+<section class="frame hidden" id="letterScreen"><div class="result-area"><div class="kicker" id="unlockStage"></div><h1>Letter unlocked!</h1><div class="letter-reveal" id="unlockedLetter"></div><p class="result-sub" id="unlockMessage"></p><div class="letter-board" id="rewardBoard" aria-label="Your collected letters"></div><p class="hint" id="rewardHint"></p><button class="btn" id="continueBtn">Continue →</button></div></section>
+<section class="frame hidden" id="resultScreen"><div class="result-area"><div class="result-stars">⭐ 🎉 ⭐</div><h1>Well done, <span id="playerResult"></span>!</h1><div class="mystery-final"><p>You found the secret word!</p><div class="letter-board" id="finalBoard" aria-label="Secret word"></div><p>Family means the people who love and care for you. 💛</p></div><div class="result-score" id="finalScore"></div><p class="result-sub" id="resultMessage"></p><p id="recordStatus" role="status"></p><button class="btn" id="reviewBtn">Review answers</button><button class="btn" id="playAgainBtn">↻ Play Again</button><div id="review" class="hidden"></div></div></section>
+<div class="fx-particles" id="fxParticles" aria-hidden="true"></div><div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div></main>
+<script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>
+"use strict";
+const QUESTIONS=[
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "Tom is 140 cm tall. Ben is 130 cm tall.",
+    "q": "Tom is _____ than Ben.",
+    "options": [
+      "tallest",
+      "taller",
+      "tall"
+    ],
+    "answer": "taller",
+    "why": "Use taller + than to compare two people."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "The red bag is 5 kg. The blue bag is 2 kg.",
+    "q": "The red bag is _____ than the blue bag.",
+    "options": [
+      "heavier",
+      "heaviest",
+      "heavy"
+    ],
+    "answer": "heavier",
+    "why": "Heavy changes to heavier: y → ier."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "Lily is 8. Sam is 10. Max is 12.",
+    "q": "Lily is the _____ child.",
+    "options": [
+      "younger",
+      "young",
+      "youngest"
+    ],
+    "answer": "youngest",
+    "why": "Use the youngest for the youngest of three children."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "A mouse is small. An elephant is big.",
+    "q": "An elephant is _____ than a mouse.",
+    "options": [
+      "biggest",
+      "bigger",
+      "big"
+    ],
+    "answer": "bigger",
+    "why": "Double the g: big → bigger."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "The bus is £3. The train is £8.",
+    "q": "The bus is _____ than the train.",
+    "options": [
+      "cheaper",
+      "cheapest",
+      "cheap"
+    ],
+    "answer": "cheaper",
+    "why": "Compare two prices with cheaper than."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "Monday: 20°C. Tuesday: 25°C. Wednesday: 30°C.",
+    "q": "Wednesday is the _____ day.",
+    "options": [
+      "hotter",
+      "hot",
+      "hottest"
+    ],
+    "answer": "hottest",
+    "why": "Double the t: hot → hottest. Use the before a superlative."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "Anna gets 10 points. Dan gets 7 points.",
+    "q": "Anna's score is _____ than Dan's.",
+    "options": [
+      "best",
+      "good",
+      "better"
+    ],
+    "answer": "better",
+    "why": "Good has an irregular comparative: better."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "The green ruler is 30 cm. The yellow ruler is 15 cm.",
+    "q": "The green ruler is _____ than the yellow ruler.",
+    "options": [
+      "longer",
+      "longest",
+      "long"
+    ],
+    "answer": "longer",
+    "why": "Use longer than to compare two lengths."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "Three roads: Hill Road 1 km; Park Road 2 km; Lake Road 4 km.",
+    "q": "Lake Road is the _____ road.",
+    "options": [
+      "longer",
+      "longest",
+      "long"
+    ],
+    "answer": "longest",
+    "why": "Use the longest for the longest of three roads."
+  },
+  {
+    "type": "choice",
+    "round": 1,
+    "context": "Test A: 2 mistakes. Test B: 5 mistakes.",
+    "q": "My result in Test B is _____ than my result in Test A.",
+    "options": [
+      "bad",
+      "worst",
+      "worse"
+    ],
+    "answer": "worse",
+    "why": "Bad has an irregular comparative: worse."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "This box is 2 kg. That box is 6 kg.",
+    "q": "This box is _____ than that box. (light)",
+    "answer": "lighter",
+    "why": "Add -er: light → lighter."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "My sister is 12. I am 9.",
+    "q": "My sister is _____ than me. (old)",
+    "answer": "older",
+    "why": "Add -er: old → older."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "The blue pencil is 8 cm. The red pencil is 12 cm.",
+    "q": "The blue pencil is _____ than the red pencil. (short)",
+    "answer": "shorter",
+    "why": "Short → shorter. Compare two pencils with than."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "This is the most joyful puppy of all.",
+    "q": "This is the _____ puppy of all. (happy)",
+    "answer": "happiest",
+    "why": "Change y to i and add -est: happy → happiest."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "Three animals: a mouse, a cat and an elephant.",
+    "q": "The elephant is the _____ animal. (big)",
+    "answer": "biggest",
+    "why": "Double the g and add -est: big → biggest."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "I have three friends: one is 7, one is 8 and one is 10.",
+    "q": "My 7-year-old friend is the _____. (young)",
+    "answer": "youngest",
+    "why": "Young → youngest. The youngest is the one with the lowest age."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "This bike is £80. That bike is £120.",
+    "q": "That bike is more _____ than this bike. (expensive)",
+    "answer": "expensive",
+    "why": "For a long adjective, use more expensive than."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "All three runners finish. Kim is first.",
+    "q": "Kim is the _____ runner. (fast)",
+    "answer": "fastest",
+    "why": "Use the fastest for the runner who finishes first."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "Of all my school days, today has the fewest lessons.",
+    "q": "Today is my _____ school day. (easy)",
+    "answer": "easiest",
+    "why": "Change y to i and add -est: easy → easiest."
+  },
+  {
+    "type": "gap",
+    "round": 2,
+    "context": "This is my favourite picture of all.",
+    "q": "I think this is my _____ picture. (good)",
+    "answer": "best",
+    "why": "Good → better → best."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Compare two animals.",
+    "q": "Put the words in order.",
+    "answer": "A horse is bigger than a rabbit.",
+    "words": [
+      "A",
+      "horse",
+      "is",
+      "bigger",
+      "than",
+      "a",
+      "rabbit"
+    ],
+    "why": "Use adjective + -er + than."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Compare two family members.",
+    "q": "Put the words in order.",
+    "answer": "My sister is older than me.",
+    "words": [
+      "My",
+      "sister",
+      "is",
+      "older",
+      "than",
+      "me"
+    ],
+    "why": "Use older than to compare ages."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Talk about three bags.",
+    "q": "Put the words in order.",
+    "answer": "This is the smallest bag.",
+    "words": [
+      "This",
+      "is",
+      "the",
+      "smallest",
+      "bag"
+    ],
+    "why": "Use the + superlative."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Compare two animals.",
+    "q": "Put the words in order.",
+    "answer": "A rabbit is faster than a tortoise.",
+    "words": [
+      "A",
+      "rabbit",
+      "is",
+      "faster",
+      "than",
+      "a",
+      "tortoise"
+    ],
+    "why": "Fast → faster. Use than."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Describe the coldest day.",
+    "q": "Put the words in order.",
+    "answer": "Today is the coldest day.",
+    "words": [
+      "Today",
+      "is",
+      "the",
+      "coldest",
+      "day"
+    ],
+    "why": "Cold → coldest. Use the."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Compare two school subjects.",
+    "q": "Put the words in order.",
+    "answer": "Maths is more difficult than English.",
+    "words": [
+      "Maths",
+      "is",
+      "more",
+      "difficult",
+      "than",
+      "English"
+    ],
+    "why": "This is an opinion. Use more + long adjective + than."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Describe a winning player.",
+    "q": "Put the words in order.",
+    "answer": "She is the best player.",
+    "words": [
+      "She",
+      "is",
+      "the",
+      "best",
+      "player"
+    ],
+    "why": "Good → better → best."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Compare two prices.",
+    "q": "Put the words in order.",
+    "answer": "This book is cheaper than that book.",
+    "words": [
+      "This",
+      "book",
+      "is",
+      "cheaper",
+      "than",
+      "that",
+      "book"
+    ],
+    "why": "Use cheaper than. Both book tokens are needed."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Describe a flower.",
+    "q": "Put the words in order.",
+    "answer": "This is the most beautiful flower.",
+    "words": [
+      "This",
+      "is",
+      "the",
+      "most",
+      "beautiful",
+      "flower"
+    ],
+    "why": "Use the most + long adjective."
+  },
+  {
+    "type": "order",
+    "round": 3,
+    "context": "Compare two results.",
+    "q": "Put the words in order.",
+    "answer": "My score is better than yours.",
+    "words": [
+      "My",
+      "score",
+      "is",
+      "better",
+      "than",
+      "yours"
+    ],
+    "why": "Good has the comparative better."
+  }
+];
+const $=id=>document.getElementById(id);
+let claimed=Array(6).fill(false),rewardGroup=-1;
+const SECRET="FAMILY";
+let state=[],pos=0,player="",startedAt=0,attemptId="",finished=false,soundOn=true,audioCtx=null,roundTimer=null;
+const names=["Choose the word","Fill the gap","Build the sentence"];
+function norm(s){return s.trim().toLowerCase().replace(/[.?!]+$/,"").replace(/\s+/g," ")}
+function shuffled(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function points(){return state.filter(s=>s.correct===true).length}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+
+function screen(id){["startScreen","gameScreen","letterScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function toastRound(){clearTimeout(roundTimer);$("roundToastText").textContent="Stage "+(Math.floor(pos/5)+1)+" / 6 · "+names[QUESTIONS[pos].round-1];$("roundToast").classList.remove("hidden");chime("round");roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),1100)}
+function start(){const n=$("nameInput").value.trim();if(!n){$("nameError").textContent="Please enter your name first.";$("nameInput").focus();return}player=n;$("nameError").textContent="";reset()}
+function reset(){claimed=Array(6).fill(false);rewardGroup=-1;state=QUESTIONS.map(q=>({submitted:false,correct:false,value:"",tokens:[],bank:q.words?shuffled(q.words.map((_,i)=>i)):[]}));pos=0;startedAt=Date.now();attemptId=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);finished=false;$("review").classList.add("hidden");$("review").replaceChildren();screen("gameScreen");render();toastRound()}
+function button(text,fn,cls="answer"){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function render(){
+ const q=QUESTIONS[pos],s=state[pos],done=state.filter(x=>x.submitted).length;
+ $("roundPill").textContent="Stage "+(Math.floor(pos/5)+1)+" / 6";$("questionPill").textContent="Question "+(pos+1)+" / 30";$("score").textContent=points();$("bar").style.width=(done/30*100)+"%";$("progress").setAttribute("aria-valuenow",done);$("progressText").textContent=done+" / 30 answered";
+ paintBoard("letterBoard");$("letterProgress").textContent=claimed.filter(Boolean).length+" / 6 letters unlocked · "+state.slice(Math.floor(pos/5)*5,Math.floor(pos/5)*5+5).filter(x=>x.submitted).length+" / 5 questions answered in this stage";
+ $("title").textContent=names[q.round-1];$("instruction").textContent=q.type==="choice"?"Choose one answer.":q.type==="gap"?"Type ONE word. Then press Check.":"Tap words to build a sentence. Tap a chosen word to put it back.";
+ $("context").textContent=q.context;$("question").textContent=q.q;
+ const area=$("activity");area.replaceChildren();
+ if(q.type==="choice"){const box=document.createElement("div");box.className="answers";q.options.forEach(v=>{const b=button(v,()=>submit(v));b.disabled=s.submitted;if(s.submitted){if(v===q.answer)b.classList.add("good");if(v===s.value&&!s.correct)b.classList.add("bad")}box.appendChild(b)});area.appendChild(box)}
+ if(q.type==="gap"){const lab=document.createElement("label");lab.htmlFor="gapInput";lab.textContent="Missing word";const inp=document.createElement("input");inp.id="gapInput";inp.className="entry";inp.autocomplete="off";inp.spellcheck=false;inp.value=s.value;inp.disabled=s.submitted;inp.oninput=()=>{s.value=inp.value;$("feedback").textContent=""};inp.onkeydown=e=>{if(e.key==="Enter")submit(inp.value)};area.appendChild(lab);area.appendChild(inp);const tools=document.createElement("div");tools.className="tools";const check=button("Check ✓",()=>submit(inp.value),"btn");check.disabled=s.submitted;tools.appendChild(check);area.appendChild(tools)}
+ if(q.type==="order"){const built=document.createElement("div");built.className="built";built.setAttribute("aria-label","Your sentence");if(!s.tokens.length){const hint=document.createElement("span");hint.className="hint";hint.textContent="Your sentence goes here…";built.appendChild(hint)}s.tokens.forEach((id,i)=>{const b=button(q.words[id],()=>{if(s.submitted)return;s.tokens.splice(i,1);render()},"btn");b.disabled=s.submitted;built.appendChild(b)});area.appendChild(built);const bank=document.createElement("div");bank.className="wordbank";bank.setAttribute("aria-label","Word bank");s.bank.forEach(id=>{const b=button(q.words[id],()=>{if(s.submitted||s.tokens.includes(id))return;s.tokens.push(id);render()},"answer token");b.disabled=s.submitted||s.tokens.includes(id);bank.appendChild(b)});area.appendChild(bank);const tools=document.createElement("div");tools.className="tools";const clear=button("Clear",()=>{if(!s.submitted){s.tokens=[];render()}},"btn");clear.disabled=s.submitted;const check=button("Check ✓",()=>{if(s.tokens.length!==q.words.length){$("feedback").textContent="Use all the words first.";return}submit(s.tokens.map(i=>q.words[i]).join(" "))},"btn");check.disabled=s.submitted;tools.appendChild(clear);tools.appendChild(check);area.appendChild(tools)}
+ $("feedback").className="feedback"+(s.submitted?(s.correct?" success":" error"):"");$("feedback").textContent=s.submitted?(s.correct?"Correct! +1 star ⭐ ":"Incorrect. Answer: "+q.answer+" — ")+q.why:"";
+ $("backBtn").disabled=pos===0;$("nextBtn").disabled=!s.submitted;$("nextBtn").textContent=pos%5===4&&!claimed[Math.floor(pos/5)]?"Unlock a letter 🔑":pos===29?"See results →":"Next →";
+}
+function submit(value){const s=state[pos],q=QUESTIONS[pos];if(s.submitted||finished)return;if(!norm(value)){$("feedback").textContent="Enter your answer first.";return}s.value=value;s.correct=norm(value)===norm(q.answer);s.submitted=true;chime(s.correct?"correct":"wrong");if(s.correct)particles(20);render()}
+function paintBoard(id,highlight=-1){
+ const board=$(id);board.replaceChildren();SECRET.split("").forEach((letter,i)=>{const tile=document.createElement("span");tile.className="letter-tile"+(claimed[i]?" open":"")+(i===highlight?" new":"");tile.textContent=claimed[i]?letter:"?";tile.setAttribute("aria-label","Letter "+(i+1)+": "+(claimed[i]?letter:"locked"));board.appendChild(tile)})
+}
+function unlockLetter(group){
+ if(claimed[group]||!state.slice(group*5,group*5+5).every(s=>s.submitted))return;
+ claimed[group]=true;rewardGroup=group;clearTimeout(roundTimer);$("roundToast").classList.add("hidden");screen("letterScreen");$("unlockStage").textContent="Stage "+(group+1)+" complete · 5 questions answered";
+ $("unlockedLetter").textContent=SECRET[group];const stars=state.slice(group*5,group*5+5).filter(s=>s.correct).length;
+ $("unlockMessage").textContent="You unlocked "+SECRET[group]+"! You earned "+stars+" / 5 stars in this stage.";
+ paintBoard("rewardBoard",group);$("rewardHint").textContent=group===5?"All 6 letters are unlocked. Read the secret word aloud!":"Can you guess the secret word? Keep going!";
+ $("continueBtn").textContent=group===5?"Reveal my result →":"Next stage →";chime("round");particles(55);
+}
+function next(){
+ if(finished||!state[pos].submitted)return;
+ const group=Math.floor(pos/5);
+ if(pos%5===4&&!claimed[group]){unlockLetter(group);return}
+ if(pos===29){finish();return}
+ pos++;render();$("stage").classList.remove("fx-enter");void $("stage").offsetWidth;$("stage").classList.add("fx-enter");
+}
+function continueStage(){
+ if(rewardGroup<0)return;const group=rewardGroup;rewardGroup=-1;
+ if(group===5){finish();return}
+ pos=(group+1)*5;screen("gameScreen");render();toastRound();
+}
+function back(){if(!finished&&pos>0){pos--;render()}}
+function restart(){if(confirm("Start a new attempt? Your current progress will be reset."))reset()}
+async function finish(){
+ if(finished||state.some(s=>!s.submitted)||claimed.some(x=>!x))return;finished=true;clearTimeout(roundTimer);$("roundToast").classList.add("hidden");screen("resultScreen");const score=points(),percentage=Math.round(score/30*100),id=attemptId;
+ paintBoard("finalBoard");$("playerResult").textContent=player;$("finalScore").textContent=score+" / 30";$("resultMessage").textContent=percentage+"% · "+(percentage>=80?"You are a comparison star!":"Keep practising. You are getting stronger!");chime("finish");particles(90);
+ const record={studentName:player,gameTitle:document.title,score,total:30,percentage,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href.split("?")[0].split("#")[0]};
+ let backedUp=false;try{const key="moversSecretLetterQuestBackupV1";const rows=JSON.parse(localStorage.getItem(key)||"[]");if(!rows.some(x=>x.attemptId===id)){rows.unshift({...record,answers:state.map(s=>s.value)});localStorage.setItem(key,JSON.stringify(rows.slice(0,50)))}backedUp=true}catch(_){}
+ if(/\/_templates?(?:\/|$)/.test(location.pathname)){$("recordStatus").textContent="Template preview — score not sent.";return}
+ $("recordStatus").textContent="Sending score to your teacher…";
+ let result;try{result=window.TeacherRecords?await window.TeacherRecords.submit(record):{sent:false}}catch(_){result={sent:false}}
+ if(attemptId!==id||!finished)return;
+ $("recordStatus").textContent=result.sent?"✅ Score sent to your teacher.":backedUp||result.backedUp?"Score saved on this device. Could not send right now.":"Could not send. Please keep this result screen open.";
+}
+function review(){const box=$("review");box.classList.toggle("hidden");if(box.children.length)return;QUESTIONS.forEach((q,i)=>{const row=document.createElement("div");row.className="review-row";[String(i+1)+". "+q.context,q.q,"Your answer: "+state[i].value+(state[i].correct?" ✓":" ✗"),"Answer: "+q.answer,q.why].forEach(v=>{const p=document.createElement("p");p.textContent=v;row.appendChild(p)});box.appendChild(row)})}
+$("continueBtn").onclick=continueStage;$("startBtn").onclick=start;$("nameInput").onkeydown=e=>{if(e.key==="Enter")start()};$("nextBtn").onclick=next;$("backBtn").onclick=back;$("restartBtn").onclick=restart;$("playAgainBtn").onclick=reset;$("reviewBtn").onclick=review;$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";$("soundBtn").setAttribute("aria-pressed",String(soundOn))};
+</script></body></html>
+
