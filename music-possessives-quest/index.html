@@ -127,7 +127,7 @@
 .letter-board{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px}.letter-tile{display:grid;place-items:center;width:66px;height:76px;border:3px solid #bca9f0;border-radius:16px;background:#eee9ff;font-size:34px;font-weight:700;color:#735bad}.letter-tile.open{background:#fff0b8;border-color:#efbd4a;color:#5030ac;box-shadow:0 5px 0 #f2d87c}.letter-tile.new{animation:pop .5s ease}.letter-progress{text-align:center;margin:0 12px 14px;font-size:19px;color:#6248b3}.letter-reveal{display:grid;place-items:center;width:140px;height:155px;background:linear-gradient(135deg,#fff2a8,#ffd475);border:4px solid #e7af3e;border-radius:30px;font-size:100px;color:#5b36d6;margin:25px auto;animation:fx-pop .5s ease}.mystery-final{border-radius:24px;background:#fff8dd;padding:12px;margin:25px auto;max-width:680px;font-size:21px}.result-score:before{content:"Stars: ";font-size:28px}@media(max-width:600px){.letter-board{gap:6px;padding:10px}.letter-tile{width:42px;height:54px;font-size:27px}.letter-progress{font-size:17px}}
 .lesson-layout.with-reading{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.with-reading .card{width:100%;padding:20px}.reading{border:2px solid #c9e3f4;border-radius:24px;background:#eff9ff;padding:24px;font-family:"Trebuchet MS",Arial,sans-serif;font-size:21px;line-height:1.65}.reading h2{font-family:"Fredoka","Trebuchet MS",sans-serif;color:#4932b1;margin:0 0 14px;font-size:30px}.reading #readingText{white-space:pre-line}.with-reading .question{font-size:28px;line-height:1.3}.with-reading .context{font-size:19px}.entry{max-width:100%;margin-bottom:12px}.lesson-layout{overflow-wrap:anywhere}.reading:focus-visible{outline:4px solid #efac30}@media(max-width:960px){.lesson-layout.with-reading{grid-template-columns:1fr}.reading{font-size:21px;padding:20px}.with-reading .question{font-size:28px}}
 </style></head><body><main class="app">
-<section class="frame" id="startScreen"><div class="start"><div class="stars">⭐ 🏆 ⭐</div><div class="kicker">A2 Advanced · Secret Letter Quest</div><h1>Music & Possessives</h1><p>Explore possessive nouns, kinds of music and two short stories.<br>30 questions · 6 stages · No timer</p><p>Answer 5 questions to unlock a secret letter!<br>Collect all 6 letters to discover the mystery word.<br>Correct answers earn stars. Every completed stage unlocks a letter.</p><label for="nameInput">Your name</label><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" class="error-message" role="alert"></p><button class="btn" id="startBtn">Let's play →</button></div></section>
+<section class="frame" id="startScreen"><div class="start"><div class="stars">⭐ 🏆 ⭐</div><div class="kicker">A2 Advanced · Secret Letter Quest</div><h1>Music & Possessives</h1><p>Practise mine, yours, his, hers, ours, theirs and Ana’s.<br>Explore kinds of music and two short stories.<br>30 questions · 6 stages · No timer</p><p>Answer 5 questions to unlock a secret letter!<br>Collect all 6 letters to discover the mystery word.<br>Correct answers earn stars. Every completed stage unlocks a letter.</p><label for="nameInput">Your name</label><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" class="error-message" role="alert"></p><button class="btn" id="startBtn">Let's play →</button></div></section>
 <section class="frame hidden" id="gameScreen"><div class="top"><div class="pill" id="roundPill"></div><div class="pill">⭐ Score <span id="score">0</span> / 30</div><div class="pill" id="questionPill"></div></div><div class="progress" role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="30" id="progress"><div id="bar"></div></div><div class="bartext" id="progressText"></div><div class="letter-board" id="letterBoard" aria-label="Secret letters"></div><p class="letter-progress" id="letterProgress"></p>
 <div class="stage" id="stage"><div class="kicker">Music & Possessives · Secret Letter Quest</div><h1 class="game-heading" id="title"></h1><p class="instruction" id="instruction"></p><div class="lesson-layout" id="lessonLayout"><article class="reading hidden" id="readingPanel" aria-label="Reading passage"><h2 id="readingTitle"></h2><div id="readingText"></div></article><div class="card"><div class="context" id="context"></div><div class="question" id="question"></div><div id="activity"></div><div class="feedback" id="feedback" aria-live="polite"></div></div></div><div class="controls"><button class="btn" id="backBtn">← Back</button><div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div><button class="btn next" id="nextBtn">Next →</button></div></div></section>
 <section class="frame hidden" id="letterScreen"><div class="result-area"><div class="kicker" id="unlockStage"></div><h1>Letter unlocked!</h1><div class="letter-reveal" id="unlockedLetter"></div><p class="result-sub" id="unlockMessage"></p><div class="letter-board" id="rewardBoard" aria-label="Your collected letters"></div><p class="hint" id="rewardHint"></p><button class="btn" id="continueBtn">Continue →</button></div></section>
@@ -140,107 +140,112 @@ const QUESTIONS=[
   {
     "round": 1,
     "type": "choice",
-    "context": "One singer owns this microphone.",
-    "q": "This is the _____ microphone.",
+    "context": "I bought this guitar with my own money.",
+    "q": "It is my guitar. It is _____.",
     "options": [
-      "singers'",
-      "singer's",
-      "singers"
+      "my",
+      "mine",
+      "me"
     ],
-    "answer": "singer's",
-    "why": "Add 's to a singular noun: the singer's microphone."
+    "answer": "mine",
+    "why": "My goes before a noun: my guitar. Mine replaces my guitar."
   },
   {
     "round": 1,
     "type": "choice",
-    "context": "Two singers share a dressing room.",
-    "q": "This is the _____ dressing room.",
+    "context": "The red keyboard belongs to Ana.",
+    "q": "The blue keyboard is mine, but the red one is _____.",
     "options": [
-      "singer's",
-      "singers",
-      "singers'"
+      "her",
+      "she",
+      "hers"
     ],
-    "answer": "singers'",
-    "why": "For a plural ending in s, add an apostrophe after s: singers'."
+    "answer": "hers",
+    "why": "Hers replaces her keyboard. There is no noun after hers."
   },
   {
     "round": 1,
     "type": "choice",
-    "context": "The children wrote these songs.",
-    "q": "Which phrase is correct?",
+    "context": "Tom left his microphone on the stage.",
+    "q": "This microphone is _____.",
     "options": [
-      "the children's songs",
-      "the childrens' songs",
-      "the childrens songs"
+      "his",
+      "he's",
+      "him"
     ],
-    "answer": "the children's songs",
-    "why": "Children is an irregular plural. Add 's: children's."
+    "answer": "his",
+    "why": "His can stand alone: his microphone → the microphone is his. He's means he is."
   },
   {
     "round": 1,
     "type": "choice",
-    "context": "Both of my parents own the house.",
-    "q": "We practise in my _____ house.",
+    "context": "We share this music room with no other group.",
+    "q": "The room is _____.",
     "options": [
-      "parent's",
-      "parents'",
-      "parents"
+      "our",
+      "ours",
+      "us"
     ],
-    "answer": "parents'",
-    "why": "There are two parents. The plural possessive is parents'."
+    "answer": "ours",
+    "why": "Our needs a noun: our room. Ours stands alone."
   },
   {
     "round": 1,
     "type": "choice",
-    "context": "Maya and Leo share ONE keyboard.",
-    "q": "Which phrase describes their shared keyboard?",
+    "context": "These headphones belong to Ana.",
+    "q": "These are _____ headphones.",
     "options": [
-      "Maya's and Leo's keyboard",
-      "Maya and Leo keyboard",
-      "Maya and Leo's keyboard"
+      "Anas",
+      "Ana",
+      "Ana's"
     ],
-    "answer": "Maya and Leo's keyboard",
-    "why": "For shared ownership, add 's to the last name: Maya and Leo's keyboard."
+    "answer": "Ana's",
+    "why": "Add 's to Ana to show ownership: Ana's headphones."
   },
   {
     "round": 2,
     "type": "gap",
-    "context": "Complete the possessive form of the noun in brackets.",
-    "q": "This is my _____ guitar. (brother)",
-    "answer": "brother's",
-    "why": "One brother: add 's."
+    "context": "You own this violin. Complete the second sentence.",
+    "q": "This is your violin. This violin is _____.",
+    "answer": "yours",
+    "why": "Your + noun becomes yours when the noun is not repeated.",
+    "instruction": "Complete the sentence with ONE possessive pronoun."
   },
   {
     "round": 2,
     "type": "gap",
-    "context": "Two teachers share this office.",
-    "q": "The _____ office is next to the music room. (teachers)",
-    "answer": "teachers'",
-    "why": "Teachers is a plural ending in s. Put the apostrophe after s."
+    "context": "The speakers belong to Maya and Leo, not to us.",
+    "q": "Our speakers are black. The blue speakers are _____.",
+    "answer": "theirs",
+    "why": "Theirs replaces their speakers. Do not add an apostrophe.",
+    "instruction": "Complete the sentence with ONE possessive pronoun."
   },
   {
     "round": 2,
     "type": "gap",
-    "context": "Several women belong to this choir.",
-    "q": "The _____ choir practises on Mondays. (women)",
-    "answer": "women's",
-    "why": "Women is an irregular plural. Add 's, not just an apostrophe."
+    "context": "Ana owns this violin. Choose her or hers.",
+    "q": "This is _____ violin.",
+    "answer": "her",
+    "why": "Use her before a noun: her violin. Use hers on its own: the violin is hers.",
+    "instruction": "Type ONE word: her or hers."
   },
   {
     "round": 2,
     "type": "gap",
-    "context": "One woman left her violin in the hall.",
-    "q": "The _____ violin is in the hall. (woman)",
-    "answer": "woman's",
-    "why": "Woman is singular: woman's violin. The plural is women."
+    "context": "We own the recording studio. Complete the second sentence.",
+    "q": "This is our studio. This studio is _____.",
+    "answer": "ours",
+    "why": "Ours replaces our studio. Write ours, not our's.",
+    "instruction": "Complete the sentence with ONE possessive pronoun."
   },
   {
     "round": 2,
     "type": "gap",
-    "context": "Nina and Ella each own a guitar. Complete the second possessive.",
-    "q": "Nina's and _____ guitars are on the stage. (Ella)",
-    "answer": "Ella's",
-    "why": "For separate ownership, use a possessive for each owner: Nina's and Ella's guitars."
+    "context": "The guitar belongs to Ana. Use the name, not a pronoun.",
+    "q": "Whose guitar is this? It is _____. (Ana)",
+    "answer": "Ana's",
+    "why": "A name with 's can stand alone: It is Ana's means it is Ana's guitar.",
+    "instruction": "Write the possessive form of the name Ana."
   },
   {
     "round": 3,
@@ -470,7 +475,7 @@ const $=id=>document.getElementById(id);
 let claimed=Array(6).fill(false),rewardGroup=-1;
 const SECRET="FAMILY";
 let state=[],pos=0,player="",startedAt=0,attemptId="",finished=false,soundOn=true,audioCtx=null,roundTimer=null;
-const names=["Possessive nouns: choose","Possessive nouns: complete","Kinds of music: choose","Kinds of music: complete","Reading: the school concert","Reading: the festival"];
+const names=["Whose is it? Choose","Possessives: complete","Kinds of music: choose","Kinds of music: complete","Reading: the school concert","Reading: the festival"];
 function norm(s){return s.trim().toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/[‐‑–]/g,"-").replace(/[.?!]+$/,"").replace(/\s+/g," ")}
 function points(){return state.filter(s=>s.correct===true).length}
 function chime(kind) {
