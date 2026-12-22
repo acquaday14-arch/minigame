@@ -1,7 +1,7 @@
 [
   {
     "title": "My Day Checklist",
-    "description": "Editable daily routine checklist: morning, noon, afternoon and evening. Tick completed activities, enter your own From/To times, add/remove activities, resume a locally saved day, and print a summary. Teacher Records stores completion count, not language accuracy.",
+    "description": "Editable daily routine checklist: tick activities, enter From/To times, add/remove activities, resume a local draft and print a summary. Save & send submits the complete checklist privately to the existing Teacher Dashboard.",
     "level": "A1–A2 · Daily routine",
     "path": "./my-day-checklist/"
   },

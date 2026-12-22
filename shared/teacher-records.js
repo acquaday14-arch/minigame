@@ -16,7 +16,11 @@
     try {
       const rows = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
       if (!Array.isArray(rows)) return false;
-      if (rows.some(row => row && row.attemptId === payload.attemptId)) return true;
+      const existing = rows.findIndex(row => row && row.attemptId === payload.attemptId);
+      if (existing >= 0) {
+        if (payload.checklist) { rows[existing] = payload; localStorage.setItem(BACKUP_KEY, JSON.stringify(rows)); }
+        return true;
+      }
       rows.unshift(payload);
       localStorage.setItem(BACKUP_KEY, JSON.stringify(rows.slice(0, 100)));
       return true;
@@ -35,6 +39,8 @@
       attemptId: input.attemptId || makeAttemptId(),
       gameUrl: input.gameUrl || location.href
     };
+
+    if (input.checklist !== undefined) payload.checklist = input.checklist;
 
     const backedUp = backup(payload);
 
@@ -57,6 +63,7 @@
       if (result?.ok !== true || result.error || (result.attemptId && result.attemptId !== payload.attemptId)) {
         return { sent: false, reason: "not_confirmed", payload, backedUp };
       }
+      if (payload.checklist && result.checklistSaved !== true) return { sent: false, reason: "checklist_not_confirmed", payload, backedUp };
       return { sent: true, payload, backedUp };
     } catch (error) {
       return { sent: false, reason: "network_error", error, payload, backedUp };
