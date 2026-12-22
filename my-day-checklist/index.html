@@ -189,7 +189,7 @@ function resume(){
  if(day.finished){screen("result");renderSummary();$("recordStatus").textContent=day.recordStatus==="sent"?"✅ Completion sent to your teacher.":"Your summary is saved here. Teacher delivery was not confirmed."}else{screen("planner");render()}
 }
 function updateStats(){
- const all=entries(),done=completed();$("doneCount").textContent=done.length+" activities done";$("progressText").textContent=done.length+" / "+all.length+" activities marked as done";
+ const all=entries(),done=completed();$("doneCount").textContent=done.length+" "+(done.length===1?"activity":"activities")+" done";$("progressText").textContent=done.length+" / "+all.length+" activities marked as done";
  $("bar").style.width=(all.length?done.length/all.length*100:0)+"%";$("progress").setAttribute("aria-valuemax",all.length);$("progress").setAttribute("aria-valuenow",done.length);
  const current=all.filter(r=>r.period===period);$("periodCount").textContent=current.filter(r=>r.done).length+" / "+current.length+" done";
 }
