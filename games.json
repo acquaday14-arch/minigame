@@ -1,5 +1,11 @@
 [
   {
+    "title": "Music & Whose? Quest",
+    "description": "30 A2 activities: 12 choices and 12 gaps about music preferences, reasons and possessives (mine, yours, hers, his, theirs, ours, its and names with ’s), plus 6 speaking tasks with teacher/partner rubrics. Automatic and speaking points shown separately. No timer.",
+    "level": "A2",
+    "path": "./music-whose-quest/"
+  },
+  {
     "title": "Past Story Challenge",
     "description": "30 A2 advanced activities: 12 multiple-choice questions and 12 typed verb phrases mixing Past Simple and Past Continuous, plus one original reading with 6 True/False questions. Explanations and answer review. No timer.",
     "level": "A2 Advanced",

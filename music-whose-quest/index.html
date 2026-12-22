@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music & Whose? Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+.stage{min-height:520px}.top{position:sticky;top:0;z-index:5}.answer,.btn{font-size:22px;min-height:52px}p{line-height:1.5}.context{background:#edf7ff;padding:15px;border-radius:16px;font-size:22px;line-height:1.45;margin-bottom:22px}.answers{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.wordbank,.built{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.built{min-height:80px;border:2px dashed #b8a3ef;padding:14px;border-radius:16px}.token:disabled{background:#e4e4eb;color:#666;opacity:.55}.entry{width:min(420px,100%);padding:14px;border:3px solid #c9b9ef;border-radius:14px;font-size:27px;text-align:center}.feedback{line-height:1.5}.tools{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.progress{height:14px}.progress>div{width:0}label{display:block;font-size:22px;margin:18px 0 8px}.start p{color:#3e4570}.error-message{color:#a63a47;min-height:28px}.round-label{font-size:24px;color:#6144be;text-align:center;margin:4px 0 18px}button:focus-visible,input:focus-visible{outline:4px solid #efac30;outline-offset:3px}.review-row{text-align:left;padding:18px;border:2px solid #ddd2fa;border-radius:18px;margin:16px 0;font-size:21px}.review-row p{margin:8px 0}.result-area .btn{margin:6px}.bartext{text-align:center;font-size:17px;margin:8px}.hint{font-size:19px;color:#586085}.game-heading{font-size:clamp(32px,5vw,46px)}@media(max-width:700px){body{padding:8px}.app{width:100%}.top{padding:14px;gap:8px}.pill{padding:8px;font-size:16px}.stage{padding:22px 13px}.card{padding:18px}.controls{gap:8px}.controls .mid-actions .btn{font-size:17px}.start{padding:35px 18px}.answer,.btn{font-size:21px}.context{font-size:21px}}
+.lesson-layout.with-reading{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.with-reading .card{width:100%;padding:20px}.reading{border:2px solid #c9e3f4;border-radius:24px;background:#eff9ff;padding:24px;font-family:"Trebuchet MS",Arial,sans-serif;font-size:21px;line-height:1.65}.reading h2{font-family:"Fredoka","Trebuchet MS",sans-serif;color:#4932b1;margin:0 0 14px;font-size:30px}.reading #readingText{white-space:pre-line}.with-reading .question{font-size:28px;line-height:1.3}.with-reading .context{font-size:19px}.entry{max-width:100%;margin-bottom:12px}.lesson-layout{overflow-wrap:anywhere}.reading:focus-visible{outline:4px solid #efac30}@media(max-width:960px){.lesson-layout.with-reading{grid-template-columns:1fr}.reading{font-size:21px;padding:20px}.with-reading .question{font-size:28px}}
+.frame{overflow:clip}.with-reading .card{position:sticky;top:16px}.with-reading .answers{grid-template-columns:1fr 1fr}.entry{width:min(560px,100%)}@media(max-width:960px){.with-reading .card{position:static}}
+.speak-note{font-size:20px;line-height:1.5;background:#edf7ff;padding:16px;border-radius:16px}.checklist{margin:20px 0}.checklist label{display:flex;align-items:flex-start;gap:14px;text-align:left;font-size:22px;line-height:1.45;padding:12px;border:2px solid #ded3fa;border-radius:14px;cursor:pointer}.checklist input{width:28px;height:28px;flex:0 0 28px;accent-color:#6040d7}.sample{font-size:22px;line-height:1.5;padding:16px;border-radius:14px;background:#fff6d5}.answers{grid-template-columns:1fr}.entry{margin-bottom:15px}
+</style></head><body><main class="app">
+<section class="frame" id="startScreen"><div class="start"><div class="stars">⭐ 🏆 ⭐</div><div class="kicker">A2 · Music, ownership & speaking</div><h1>Music & Whose? Quest</h1><p>What kind of music do you like? Why?<br>30 questions · 3 rounds · No timer</p><p>Practise mine, yours, hers, his, theirs, ours, its and names with ’s.<br>24 automatic questions + 6 speaking tasks checked by a teacher or partner.<br>Each activity earns up to one star. No microphone or recording is needed.</p><label for="nameInput">Your name</label><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" class="error-message" role="alert"></p><button class="btn" id="startBtn">Let's play →</button></div></section>
+<section class="frame hidden" id="gameScreen"><div class="top"><div class="pill" id="roundPill"></div><div class="pill">⭐ Score <span id="score">0</span> / 30</div><div class="pill" id="questionPill"></div></div><div class="progress" role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="30" id="progress"><div id="bar"></div></div><div class="bartext" id="progressText"></div>
+<div class="stage" id="stage"><div class="kicker">Music & Whose? Quest</div><h1 class="game-heading" id="title"></h1><p class="instruction" id="instruction"></p><div class="lesson-layout" id="lessonLayout"><div class="card"><div class="context" id="context"></div><div class="question" id="question"></div><div id="activity"></div><div class="feedback" id="feedback" aria-live="polite"></div></div></div><div class="controls"><button class="btn" id="backBtn">← Back</button><div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div><button class="btn next" id="nextBtn">Next →</button></div></div></section>
+
+<section class="frame hidden" id="resultScreen"><div class="result-area"><div class="result-stars">⭐ 🎉 ⭐</div><h1>Well done, <span id="playerResult"></span>!</h1><div class="result-score" id="finalScore"></div><p class="result-sub" id="resultMessage"></p><p id="resultBreakdown" class="result-sub"></p><p id="recordStatus" role="status"></p><button class="btn" id="reviewBtn">Review answers</button><button class="btn" id="playAgainBtn">↻ Play Again</button><div id="review" class="hidden"></div></div></section>
+<div class="fx-particles" id="fxParticles" aria-hidden="true"></div><div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div></main>
+<script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>
+"use strict";
+const QUESTIONS=[
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Choose the answer that gives BOTH a music style and a reason.",
+    "q": "What kind of music do you like? Why?",
+    "options": [
+      "I like jazz because it helps me relax.",
+      "I like jazz.",
+      "At home after dinner."
+    ],
+    "answer": "I like jazz because it helps me relax.",
+    "why": "A complete answer names a style and explains why you like it."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Ana owns the blue headphones.",
+    "q": "These headphones are _____.",
+    "options": [
+      "her",
+      "hers",
+      "she"
+    ],
+    "answer": "hers",
+    "why": "Hers replaces her headphones. No noun is needed after hers."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "This guitar belongs to me.",
+    "q": "It is _____.",
+    "options": [
+      "my",
+      "me",
+      "mine"
+    ],
+    "answer": "mine",
+    "why": "My guitar becomes mine when you do not repeat the noun."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Tom owns the speaker.",
+    "q": "The speaker is _____.",
+    "options": [
+      "him",
+      "his",
+      "he's"
+    ],
+    "answer": "his",
+    "why": "His can stand alone. He's means he is."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "You own the red microphone.",
+    "q": "The red microphone is _____.",
+    "options": [
+      "yours",
+      "your",
+      "you"
+    ],
+    "answer": "yours",
+    "why": "Your microphone becomes yours. Do not add an apostrophe."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Ana and Tom own these concert tickets.",
+    "q": "These tickets are _____.",
+    "options": [
+      "their",
+      "theirs",
+      "them"
+    ],
+    "answer": "theirs",
+    "why": "Theirs replaces their tickets."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "My friend and I own the keyboard together.",
+    "q": "The keyboard is _____.",
+    "options": [
+      "us",
+      "our",
+      "ours"
+    ],
+    "answer": "ours",
+    "why": "Our keyboard becomes ours. Ours has no apostrophe."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "This violin belongs to Ana.",
+    "q": "It is _____ violin.",
+    "options": [
+      "Ana",
+      "Ana's",
+      "Anas"
+    ],
+    "answer": "Ana's",
+    "why": "Add 's to a name to show ownership: Ana's violin."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Choose the possessive word before a noun.",
+    "q": "The guitar is old, but _____ sound is beautiful.",
+    "options": [
+      "it's",
+      "it",
+      "its"
+    ],
+    "answer": "its",
+    "why": "Its shows possession before a noun: its sound. It has no apostrophe."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Choose the short form of it is.",
+    "q": "I like this song because _____ relaxing.",
+    "options": [
+      "its",
+      "it's",
+      "it"
+    ],
+    "answer": "it's",
+    "why": "It's means it is. Its is the possessive form before a noun."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "A listener says: I don't like rock because it is too loud for me.",
+    "q": "Why doesn't the listener like rock?",
+    "options": [
+      "Because they own a guitar.",
+      "Because it is too loud for them.",
+      "Because it helps them sleep."
+    ],
+    "answer": "Because it is too loud for them.",
+    "why": "Too loud is the reason given. Music tastes are personal."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Your friend says: I like pop music.",
+    "q": "Which follow-up asks for a reason?",
+    "options": [
+      "Whose playlist is this?",
+      "When is the concert?",
+      "Why do you like it?"
+    ],
+    "answer": "Why do you like it?",
+    "why": "Why asks for a reason. A reply can start with because."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "The playlist belongs to me.",
+    "q": "This is my playlist. It is _____.",
+    "answer": "mine",
+    "why": "Use mine on its own instead of my playlist.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "The headphones belong to you.",
+    "q": "These are your headphones. They are _____.",
+    "answer": "yours",
+    "why": "Yours replaces your headphones.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "The blue speaker belongs to Ana.",
+    "q": "The blue speaker is _____.",
+    "answer": "hers",
+    "why": "Hers replaces her speaker.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "The drum belongs to Tom.",
+    "q": "This is his drum. The drum is _____.",
+    "answer": "his",
+    "why": "His is used both before a noun and on its own.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "We own the recording studio.",
+    "q": "This is our studio. It is _____.",
+    "answer": "ours",
+    "why": "Ours replaces our studio.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Ana and Ben own the tickets.",
+    "q": "The tickets are _____.",
+    "answer": "theirs",
+    "why": "Theirs replaces their tickets.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Use the name in brackets, not a pronoun.",
+    "q": "Whose guitar is this? It is _____. (Ana)",
+    "answer": "Ana's",
+    "why": "A name with 's can stand alone: It is Ana's.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Use the possessive form of the name.",
+    "q": "That is _____ favourite song. (Tom)",
+    "answer": "Tom's",
+    "why": "Add 's to a name before the thing connected to the person.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Complete the possessive form: it.",
+    "q": "The band is famous for _____ lively songs.",
+    "answer": "its",
+    "why": "Treat the band as a single group here: its lively songs. Its goes before songs.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Use the short form of it is.",
+    "q": "I enjoy this music because _____ easy to dance to.",
+    "answer": "it's",
+    "why": "It's means it is, with an apostrophe.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Give a reason for your preference.",
+    "q": "I like classical music _____ it helps me concentrate.",
+    "answer": "because",
+    "why": "Because introduces a reason.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "You are asking about the owner, not the person's identity.",
+    "q": "_____ headphones are these? Are they Ana's?",
+    "answer": "Whose",
+    "why": "Whose asks about possession. Who's means who is or who has.",
+    "instruction": "Write ONE word, including an apostrophe if needed."
+  },
+  {
+    "round": 3,
+    "type": "speak",
+    "context": "Your own opinion: any music style and sensible reason are welcome.",
+    "q": "What kind of music do you like? Why?",
+    "goals": [
+      "Name a kind of music you like in a full sentence.",
+      "Give a reason using because."
+    ],
+    "sample": "I like pop music because it makes me feel happy.",
+    "instruction": "Speak aloud. A teacher or partner listens and checks the two goals. This activity is not automatically graded."
+  },
+  {
+    "round": 3,
+    "type": "speak",
+    "context": "Your own opinion: there is no single correct music taste.",
+    "q": "What kind of music don't you like? Why?",
+    "goals": [
+      "Say which kind of music you don't like.",
+      "Explain your reason using because."
+    ],
+    "sample": "I don't like loud rock music because I find it difficult to relax.",
+    "instruction": "Speak aloud. A teacher or partner listens and checks the two goals. This activity is not automatically graded."
+  },
+  {
+    "round": 3,
+    "type": "speak",
+    "context": "Work with a partner. Ask two questions and listen to their answers.",
+    "q": "Find out your partner's favourite kind of music and the reason.",
+    "goals": [
+      "Ask what kind of music your partner likes.",
+      "Ask a follow-up question beginning with Why."
+    ],
+    "sample": "What kind of music do you like? Why do you like it?",
+    "instruction": "Speak aloud. A teacher or partner listens and checks the two goals. This activity is not automatically graded."
+  },
+  {
+    "round": 3,
+    "type": "speak",
+    "context": "Ana owns the blue headphones. Tom owns the red headphones.",
+    "q": "Whose headphones are they? Describe both pairs.",
+    "goals": [
+      "Use hers correctly for Ana's headphones.",
+      "Use his correctly for Tom's headphones."
+    ],
+    "sample": "The blue headphones are hers. The red headphones are his.",
+    "instruction": "Speak aloud. A teacher or partner listens and checks the two goals. This activity is not automatically graded."
+  },
+  {
+    "round": 3,
+    "type": "speak",
+    "context": "You and your partner share the tickets. Ana owns the playlist.",
+    "q": "Explain who owns the tickets and the playlist.",
+    "goals": [
+      "Use ours correctly for your shared tickets.",
+      "Use Ana's correctly for her playlist."
+    ],
+    "sample": "The tickets are ours. The playlist is Ana's.",
+    "instruction": "Speak aloud. A teacher or partner listens and checks the two goals. This activity is not automatically graded."
+  },
+  {
+    "round": 3,
+    "type": "speak",
+    "context": "I own the rock playlist. You own the pop playlist. Ana and Tom own the jazz playlist.",
+    "q": "Rewrite all three facts using possessive pronouns.",
+    "goals": [
+      "Use mine and yours correctly.",
+      "Use theirs correctly for Ana and Tom's playlist."
+    ],
+    "sample": "The rock playlist is mine. The pop playlist is yours. The jazz playlist is theirs.",
+    "instruction": "Speak aloud. A teacher or partner listens and checks the two goals. This activity is not automatically graded."
+  }
+];
+const $=id=>document.getElementById(id);
+let state=[],pos=0,player="",startedAt=0,attemptId="",finished=false,soundOn=true,audioCtx=null,roundTimer=null;
+const names=["Choose the best answer","Complete the sentence","Speak and share"];
+function norm(s){return s.trim().toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/[‐‑–]/g,"-").replace(/[.?!]+$/,"").replace(/\s+/g," ")}
+function points(){return state.filter(s=>s.correct===true).length}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+
+function screen(id){["startScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function toastRound(){clearTimeout(roundTimer);$("roundToastText").textContent="Round "+QUESTIONS[pos].round+" / 3 · "+names[QUESTIONS[pos].round-1];$("roundToast").classList.remove("hidden");chime("round");roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),1100)}
+function start(){const n=$("nameInput").value.trim();if(!n){$("nameError").textContent="Please enter your name first.";$("nameInput").focus();return}player=n;$("nameError").textContent="";reset()}
+function reset(){state=QUESTIONS.map(q=>({submitted:false,correct:false,value:"",goals:[false,false],listened:false}));pos=0;startedAt=Date.now();attemptId=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);finished=false;$("review").classList.add("hidden");$("review").replaceChildren();screen("gameScreen");render();toastRound()}
+function button(text,fn,cls="answer"){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function render(){
+ const q=QUESTIONS[pos],s=state[pos],done=state.filter(x=>x.submitted).length;
+ $("roundPill").textContent="Round "+q.round+" / 3";$("questionPill").textContent="Question "+(pos+1)+" / 30";$("score").textContent=points();$("bar").style.width=(done/30*100)+"%";$("progress").setAttribute("aria-valuenow",done);$("progressText").textContent=done+" / 30 answered";
+ $("title").textContent=names[q.round-1];$("instruction").textContent=q.instruction||(q.type==="choice"?"Choose one answer.":"Write ONE word. Then press Check.");
+ $("context").textContent=q.context;$("question").textContent=q.q;
+ const area=$("activity");area.replaceChildren();
+ if(q.type==="choice"){const box=document.createElement("div");box.className="answers";q.options.forEach(v=>{const b=button(v,()=>submit(v));b.disabled=s.submitted;if(s.submitted){if(v===q.answer)b.classList.add("good");if(v===s.value&&!s.correct)b.classList.add("bad")}box.appendChild(b)});area.appendChild(box)}
+ if(q.type==="gap"){const lab=document.createElement("label");lab.htmlFor="gapInput";lab.textContent="Your answer";const inp=document.createElement("input");inp.id="gapInput";inp.className="entry";inp.autocomplete="off";inp.spellcheck=false;inp.value=s.value;inp.disabled=s.submitted;inp.oninput=()=>{s.value=inp.value;$("feedback").textContent=""};inp.onkeydown=e=>{if(e.key==="Enter")submit(inp.value)};area.appendChild(lab);area.appendChild(inp);const tools=document.createElement("div");tools.className="tools";const check=button("Check ✓",()=>submit(inp.value),"btn");check.disabled=s.submitted;tools.appendChild(check);area.appendChild(tools)}
+ if(q.type==="speak"){
+ const note=document.createElement("p");note.className="speak-note";note.textContent="Teacher / partner check · Listen first. Tick each goal the learner meets, confirm you listened, then save. Both goals = 1 star; otherwise 0.";area.appendChild(note);
+ const checklist=document.createElement("div");checklist.className="checklist";
+ q.goals.forEach((goal,i)=>{const label=document.createElement("label");const input=document.createElement("input");input.type="checkbox";input.checked=s.goals[i];input.disabled=s.submitted;input.onchange=()=>{s.goals[i]=input.checked};label.appendChild(input);const text=document.createElement("span");text.textContent=goal;label.appendChild(text);checklist.appendChild(label)});
+ const confirmation=document.createElement("label");const heard=document.createElement("input");heard.type="checkbox";heard.checked=s.listened;heard.disabled=s.submitted;confirmation.appendChild(heard);const text=document.createElement("span");text.textContent="I have listened to the spoken answer.";confirmation.appendChild(text);checklist.appendChild(confirmation);
+ const save=button("Save speaking result",()=>saveSpeaking(),"btn");save.disabled=s.submitted||!s.listened;
+ heard.onchange=()=>{s.listened=heard.checked;save.disabled=s.submitted||!s.listened};
+ area.appendChild(checklist);area.appendChild(save);
+ if(s.submitted){const sample=document.createElement("p");sample.className="sample";sample.textContent="One possible answer: "+q.sample;area.appendChild(sample)}
+ }
+ $("feedback").className="feedback"+(s.submitted?(s.correct?" success":" error"):"");$("feedback").textContent=!s.submitted?"":q.type==="speak"?(s.correct?"Teacher/partner check: both goals met! +1 star ⭐":"Teacher/partner check: keep practising. "+s.goals.filter(Boolean).length+" / 2 goals met. No star this time."):(s.correct?"Correct! +1 star ⭐ ":"Incorrect. Answer: "+q.answer+" — ")+q.why;
+ $("backBtn").disabled=pos===0;$("nextBtn").disabled=!s.submitted;$("nextBtn").textContent=pos===29?"See results →":"Next →";
+}
+function submit(value){const s=state[pos],q=QUESTIONS[pos];if(s.submitted||finished||q.type==="speak")return;if(!norm(value)){$("feedback").textContent="Enter your answer first.";return}s.value=value;s.correct=[q.answer,...(q.accept||[])].some(a=>norm(value)===norm(a));s.submitted=true;chime(s.correct?"correct":"wrong");if(s.correct)particles(20);render()}
+function saveSpeaking(){
+ const s=state[pos],q=QUESTIONS[pos];if(finished||s.submitted||q.type!=="speak"||!s.listened)return;
+ s.correct=s.goals.every(Boolean);s.submitted=true;s.value="Teacher/partner checked: "+s.goals.filter(Boolean).length+" / 2 goals met.";
+ chime(s.correct?"correct":"wrong");if(s.correct)particles(20);render();
+}
+function next(){
+ if(finished||!state[pos].submitted)return;
+ if(pos===QUESTIONS.length-1){finish();return}
+ const previous=QUESTIONS[pos].round;pos++;render();
+ $("stage").classList.remove("fx-enter");void $("stage").offsetWidth;$("stage").classList.add("fx-enter");
+ if(previous!==QUESTIONS[pos].round)toastRound();
+}
+function back(){if(!finished&&pos>0){pos--;render()}}
+function restart(){if(confirm("Start a new attempt? Your current progress will be reset."))reset()}
+async function finish(){
+ if(finished||state.some(s=>!s.submitted))return;finished=true;clearTimeout(roundTimer);$("roundToast").classList.add("hidden");screen("resultScreen");const score=points(),percentage=Math.round(score/30*100),id=attemptId;
+ $("playerResult").textContent=player;$("finalScore").textContent=score+" / 30";$("resultMessage").textContent=percentage+"% · "+(percentage>=80?"You are a music and grammar star!":"Keep practising. You are getting stronger!");chime("finish");particles(90);$("resultBreakdown").textContent="Automatic questions: "+state.slice(0,24).filter(s=>s.correct).length+" / 24 · Teacher/partner speaking: "+state.slice(24).filter(s=>s.correct).length+" / 6";
+ const record={studentName:player,gameTitle:document.title,score,total:30,percentage,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href.split("?")[0].split("#")[0]};
+ let backedUp=false;try{const key="musicWhoseQuestBackupV1";const rows=JSON.parse(localStorage.getItem(key)||"[]");if(!rows.some(x=>x.attemptId===id)){rows.unshift({...record,answers:state.map(s=>({answer:s.value,speakingGoals:s.goals,reviewerListened:s.listened}))});localStorage.setItem(key,JSON.stringify(rows.slice(0,50)))}backedUp=true}catch(_){}
+ if(/\/_templates?(?:\/|$)/.test(location.pathname)){$("recordStatus").textContent="Template preview — score not sent.";return}
+ $("recordStatus").textContent="Sending score to your teacher…";
+ let result;try{result=window.TeacherRecords?await window.TeacherRecords.submit(record):{sent:false}}catch(_){result={sent:false}}
+ if(attemptId!==id||!finished)return;
+ $("recordStatus").textContent=result.sent?"✅ Score sent to your teacher.":backedUp||result.backedUp?"Score saved on this device. Could not send right now.":"Could not send. Please keep this result screen open.";
+}
+function review(){const box=$("review");box.classList.toggle("hidden");if(box.children.length)return;QUESTIONS.forEach((q,i)=>{const row=document.createElement("div");row.className="review-row";[String(i+1)+". "+q.context,q.q,"Your answer: "+state[i].value+(state[i].correct?" ✓":" ✗"),q.type==="speak"?"Example (not the only answer): "+q.sample:"Answer: "+q.answer,q.type==="speak"?"Goals: "+q.goals.join(" / "):q.why].forEach(v=>{const p=document.createElement("p");p.textContent=v;row.appendChild(p)});box.appendChild(row)})}
+$("startBtn").onclick=start;$("nameInput").onkeydown=e=>{if(e.key==="Enter")start()};$("nextBtn").onclick=next;$("backBtn").onclick=back;$("restartBtn").onclick=restart;$("playAgainBtn").onclick=reset;$("reviewBtn").onclick=review;$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";$("soundBtn").setAttribute("aria-pressed",String(soundOn))};
+</script></body></html>
+
+
+
+
