@@ -1,5 +1,11 @@
 [
   {
+    "title": "My Day Checklist",
+    "description": "Editable daily routine checklist: morning, noon, afternoon and evening. Tick completed activities, enter your own From/To times, add/remove activities, resume a locally saved day, and print a summary. Teacher Records stores completion count, not language accuracy.",
+    "level": "A1–A2 · Daily routine",
+    "path": "./my-day-checklist/"
+  },
+  {
     "title": "Music & Whose? Quest",
     "description": "30 A2 activities: 12 choices and 12 gaps about music preferences, reasons and possessives (mine, yours, hers, his, theirs, ours, its and names with ’s), plus 6 speaking tasks with teacher/partner rubrics. Automatic and speaking points shown separately. No timer.",
     "level": "A2",
