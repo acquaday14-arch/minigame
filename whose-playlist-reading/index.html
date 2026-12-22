@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Whose Playlist? — A2+ Reading</title><meta name="description" content="An A2+ music reading challenge: music preferences, reasons, possessive pronouns, its and names with apostrophe s. Twenty interactive questions."><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+body{padding:10px}.app{width:min(1600px,100%);margin:0 auto}.frame{overflow:clip}.sticky-hud{position:sticky;top:0;z-index:5;background:white}.top{padding:12px 18px;gap:10px}.pill{font-size:22px;padding:8px 14px}.progress>div{width:0}.stage{padding:20px;min-height:0}.lesson-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}.reading{border:2px solid #bad9eb;border-radius:20px;background:#eff9ff;min-width:0}.reading summary{padding:15px;cursor:pointer;font-size:26px;color:#285473;font-weight:600}.article{font-family:Arial,sans-serif;font-size:24px;line-height:1.55;padding:0 20px 20px;max-height:72vh;overflow:auto;scrollbar-gutter:stable}.article h2{font-family:"Fredoka",Arial,sans-serif;font-size:31px;color:#294b70;line-height:1.2}.article h3{font-family:"Fredoka",Arial,sans-serif;font-size:23px;color:#4e3689;margin:22px 0 5px}.article p{margin:7px 0 16px}.kicker{font-size:17px;color:#a43772}#gameScreen h1{font-size:36px;line-height:1.15}.instruction{font-size:23px;line-height:1.4;margin:10px 0 18px}.card{width:100%;padding:22px}.question{font-family:Arial,sans-serif;font-size:31px;line-height:1.4;text-align:left;margin:6px 0 24px;overflow-wrap:anywhere}.answers{grid-template-columns:1fr;gap:12px}.answer{font-size:26px;line-height:1.35;text-align:left;min-height:60px;padding:14px 17px}.tf-answers{grid-template-columns:1fr 1fr}.tf-answers .answer{text-align:center;font-size:30px}.answer:disabled:hover{transform:none}.btn,.mid-actions .btn{font-size:21px;min-height:52px;padding:11px 15px}.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:20px}.mid-actions{flex-wrap:wrap}.controls .restart{display:inline-flex}.feedback{font-size:27px;line-height:1.4;min-height:0}.explanation{font-family:Arial,sans-serif;font-size:22px;line-height:1.5;padding:16px;background:#eefbf4;border:2px solid #9fd1b4;border-radius:17px}.explanation p{margin:8px 0}.explanation strong{color:#166747}.fill-label{display:block;font-size:23px;margin-bottom:10px}.fill-input{display:block;width:100%;min-width:0;border:3px solid #ccbee9;border-radius:15px;padding:15px;font-family:Arial,sans-serif;font-size:30px}.fill-input:focus-visible{outline:4px solid #ffc95c;outline-offset:3px}.check-row{text-align:center;margin-top:18px}.primary{background:#6040d7;color:white;border-color:#6040d7}.start{padding:32px 25px}.start h1{line-height:1.1}.start p{font-size:26px;line-height:1.5}.music-icons{font-size:64px;letter-spacing:14px}.start label{font-size:28px}.start input{font-size:28px}.round-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px auto}.round-chips span{background:#eee8ff;border-radius:999px;padding:10px 16px;font-size:23px;color:#4d329c}.start .topics{max-width:950px;margin:20px auto;font-size:23px;color:#514571}.small{font-size:18px!important;color:#536274;line-height:1.5}#nameError{min-height:28px;color:#a62b47;font-size:23px}.result-area{padding:35px 25px}.result-area h1{line-height:1.1;overflow-wrap:anywhere}.result-area .result-sub,.record-status{font-size:24px;line-height:1.5}.result-area .btn{font-size:24px}.breakdown{display:grid;grid-template-columns:repeat(3,1fr);max-width:900px;margin:22px auto;gap:12px}.breakdown>div{border:2px solid #ded3f4;border-radius:17px;background:#faf7ff;padding:15px;font-size:22px}.breakdown b{display:block;font-size:31px;color:#5336b2}.talk-card{max-width:1000px;margin:25px auto;padding:22px;border:2px solid #c8dcf0;border-radius:22px;background:#f0f8ff;font-size:27px;line-height:1.5}.talk-card h2{font-size:30px;margin:0}.talk-card p{margin:12px 0}.result-area .secondary{background:white;color:#5434a9;border:2px solid #c8b9e6}.review{max-width:1100px;margin:24px auto;text-align:left;border:2px solid #ded3f3;border-radius:18px;padding:18px}.review summary{font-size:26px;cursor:pointer}.review-row{font-family:Arial,sans-serif;font-size:22px;line-height:1.5;border-top:1px solid #ded3ed;padding:18px 0}.review-row h2{font-family:"Fredoka",Arial,sans-serif;font-size:24px}.review-row p{margin:7px 0}.correct-text{color:#176a4b}.wrong-text{color:#a52f46}
+@media(max-width:1000px){.lesson-layout{grid-template-columns:1fr}.article{max-height:60vh}.pill{font-size:20px}.question{font-size:30px}}
+@media(max-width:600px){body{padding:5px}.frame{border-radius:20px}.top{display:flex;flex-wrap:wrap;justify-content:center;padding:10px}.pill{font-size:17px;padding:7px 10px}.stage{padding:14px 10px}.card{padding:18px 14px}.article{padding:0 14px 14px;font-size:22px}.article h2{font-size:28px}.reading summary{font-size:24px}#gameScreen h1{font-size:31px}.question{font-size:27px}.answer{font-size:24px}.instruction{font-size:21px}.btn,.mid-actions .btn{font-size:19px}.explanation{font-size:21px}.start{padding:28px 16px}.start p{font-size:23px}.round-chips span{font-size:20px}.start .topics{font-size:21px}.music-icons{font-size:50px}.breakdown{grid-template-columns:1fr}.talk-card{padding:17px;font-size:24px}.result-area{padding:30px 15px}.result-area .btn{font-size:22px}}
+</style></head><body><main class="app">
+<section id="startScreen" class="frame"><div class="start"><div class="music-icons" aria-hidden="true">🎧 🎸 🎷</div><p class="kicker">A2+ · Reading challenge · Adults</p><h1>Whose Playlist?</h1><p>A music evening. Different tastes.<br>But whose headphones are these?</p><div class="round-chips"><span>6 Multiple Choice</span><span>6 True / False</span><span>8 Fill in the Blank</span></div><p class="topics">Music preferences & reasons · mine / yours / hers / his / ours / theirs · its + noun · name + ’s</p><label for="nameInput">Your name</label><br><input id="nameInput" maxlength="80" placeholder="Enter your name" autocomplete="name"><p id="nameError" role="alert"></p><button id="startBtn" class="btn">Start Reading Challenge →</button><p class="small">20 questions · One point per correct answer · No countdown<br>You can read the passage at any time. Each question is scored once.</p></div></section>
+<section id="gameScreen" class="frame hidden"><div class="sticky-hud"><header class="top"><span id="roundPill" class="pill"></span><span class="pill">⭐ Score <span id="score">0</span> / 20</span><span id="questionPill" class="pill"></span></header><div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div id="bar"></div></div></div><div class="stage"><div class="lesson-layout"><aside class="reading"><details id="readingPanel" open><summary>📖 Read the story</summary><article class="article"><h2>A shared evening, different tastes</h2><div id="articleText"></div><p class="small">Original practice story · Answer according to the reading.</p></article></details></aside><div class="challenge"><p id="kicker" class="kicker"></p><h1 id="title"></h1><p id="instruction" class="instruction"></p><div class="card"><p id="question" class="question"></p><div id="answers"></div><p id="feedback" class="feedback" role="status" aria-live="polite"></p><div id="explanation" class="explanation hidden"></div></div><nav class="controls" aria-label="Game controls"><button id="backBtn" class="btn">← Back</button><div class="mid-actions"><button id="soundBtn" class="btn" aria-pressed="true">🔊 Sound On</button><button id="restartBtn" class="btn restart">↻ Restart</button></div><button id="nextBtn" class="btn next">Next →</button></nav></div></div></div></section>
+<section id="resultScreen" class="frame hidden"><div class="result-area"><div class="result-stars" aria-hidden="true">🎵 ⭐ 🎵</div><h1>Well done, <span id="playerResult"></span>!</h1><div id="finalScore" class="result-score"></div><p id="resultMessage" class="result-sub"></p><div id="breakdown" class="breakdown"></div><p id="recordStatus" class="record-status" role="status" aria-live="polite"></p><button id="playAgainBtn" class="btn">Play Again ↻</button><div class="talk-card"><h2>Your turn to speak</h2><p>What kind of music do you like? Why?</p><p class="small">Say your own answer, or practise with a partner. This optional speaking task is not scored. Every music preference is welcome.</p><button id="sampleBtn" class="btn secondary" aria-expanded="false" aria-controls="sampleText">Show an example</button><p id="sampleText" class="hidden">I like jazz because it helps me relax. I often listen to it in the evening. My friend prefers rock, but we sometimes share a playlist.</p></div><details class="review"><summary>Review your 20 answers</summary><div id="reviewList"></div></details></div></section>
+<div id="fxParticles" class="fx-particles" aria-hidden="true"></div><div id="roundToast" class="fx-round-toast hidden" aria-hidden="true"><div class="fx-round-pill"><small>NEXT ROUND</small><span id="roundToastText"></span></div></div>
+</main>
+<script id="lessonData" type="application/json">{"article":[{"label":"A · Different tastes","text":"I'm Leo. On Saturday, our music club is planning an evening at a small café. We have different tastes, so we ask everyone, “What kind of music do you like? Why?” Ana chooses pop because she enjoys singing along to clear melodies. Ben prefers rock because its strong beat gives him energy. Mei likes jazz because each performance sounds a little different. Omar enjoys reggae because its relaxed rhythm reminds him of holidays."},{"label":"B · A mystery pair of headphones","text":"Before the event, Ana opens a blue bag. “This bag is mine, but the white headphones inside aren't mine,” she says. Ben holds them up and asks Mei, “Are they yours?” “No, mine are black,” Mei answers. Omar finds a small label on the white headphones. They are Ben's. He put them in Ana's bag by mistake."},{"label":"C · Getting ready","text":"Mei and I bought a small speaker together. “This speaker is ours,” I tell Omar. “Yours is next to the window.” Omar checks his larger speaker. Its battery is low, so he connects it to a charger. The microphone belongs to Ana, and the red guitar belongs to Ben. The microphone is hers, and the guitar is his. Two guests, Sam and Jo, bring their own drums. Nobody else uses them because the drums are theirs."},{"label":"D · A shared playlist","text":"At first, Ben wants to start with rock, but Ana suggests something quieter while people arrive. After a short discussion, we agree on jazz first, pop after dinner, rock later, and reggae at the end. “We don't have to like the same music,” Mei says. “We can listen to each other and share the evening.”"}],"questions":[{"type":"mc","round":0,"text":"Why does Ana choose pop music?","choices":["It helps her practise the drums.","She enjoys singing along to clear melodies.","It reminds her of holidays.","Every performance is different."],"answer":1,"why":"Ana gives singing along as her reason for choosing pop.","evidence":"A: Ana chooses pop because she enjoys singing along to clear melodies."},{"type":"mc","round":0,"text":"What does Mei like about jazz?","choices":["Its strong beat gives her energy.","It is the only music she knows.","Each performance sounds a little different.","She can always sing every word."],"answer":2,"why":"Mei enjoys the differences between jazz performances.","evidence":"A: Mei likes jazz because each performance sounds a little different."},{"type":"mc","round":0,"text":"Who owns the white headphones?","choices":["Ben","Ana","Mei","Omar"],"answer":0,"why":"Ben put his headphones in Ana's bag by mistake. The bag's owner and the headphones' owner are different people.","evidence":"B: They are Ben's. He put them in Ana's bag by mistake."},{"type":"mc","round":0,"text":"Why does Omar connect his speaker to a charger?","choices":["The small speaker is missing.","He wants to lend it to Sam.","Its battery is full.","Its battery is low."],"answer":3,"why":"He charges the larger speaker because its battery is low.","evidence":"C: Omar checks his larger speaker. Its battery is low, so he connects it to a charger."},{"type":"mc","round":0,"text":"Which playlist order do the friends agree on?","choices":["Pop → rock → jazz → reggae","Jazz → pop → rock → reggae","Rock → jazz → reggae → pop","Jazz → reggae → pop → rock"],"answer":1,"why":"They compromise on a sequence that includes everyone's preferred genre.","evidence":"D: We agree on jazz first, pop after dinner, rock later, and reggae at the end."},{"type":"mc","round":0,"text":"You are Omar. Someone asks, “What kind of music do you like? Why?” Choose the reply that matches the reading.","choices":["I like reggae because its relaxed rhythm reminds me of holidays.","I like holidays because they are mine.","I like rock because its strong beat gives me energy.","I like jazz because Ana owns a microphone."],"answer":0,"why":"Omar's answer should name reggae and give his reason. Ben, not Omar, gives the strong-beat reason for rock.","evidence":"A: Omar enjoys reggae because its relaxed rhythm reminds him of holidays."},{"type":"tf","round":1,"text":"All four friends prefer the same kind of music.","answer":false,"why":"They have different tastes: pop, rock, jazz and reggae.","evidence":"A: We have different tastes."},{"type":"tf","round":1,"text":"Ben says the strong beat of rock gives him energy.","answer":true,"why":"This is the reason Ben gives for preferring rock.","evidence":"A: Ben prefers rock because its strong beat gives him energy."},{"type":"tf","round":1,"text":"Mei's headphones are white.","answer":false,"why":"Mei says her headphones are black. The white pair belongs to Ben.","evidence":"B: “No, mine are black,” Mei answers."},{"type":"tf","round":1,"text":"The larger speaker belongs to Leo and Mei together.","answer":false,"why":"They jointly own the small speaker. The larger speaker is Omar's.","evidence":"C: Mei and I bought a small speaker together. … Omar checks his larger speaker."},{"type":"tf","round":1,"text":"Only Sam and Jo use the drums they bring.","answer":true,"why":"The passage says nobody else uses their drums.","evidence":"C: Nobody else uses them because the drums are theirs."},{"type":"tf","round":1,"text":"The friends choose reggae for the end of the evening.","answer":true,"why":"Reggae is the final genre in their agreed playlist.","evidence":"D: … rock later, and reggae at the end."},{"type":"fill","round":2,"text":"Ana says, “This blue bag belongs to me. It's ___.”","answer":"mine","accepted":["mine"],"why":"Mine replaces “my bag”. Do not put a noun after mine.","evidence":"B: “This bag is mine …”"},{"type":"fill","round":2,"text":"Leo tells Omar, “The larger speaker belongs to you. It's ___.”","answer":"yours","accepted":["yours"],"why":"Yours means “your speaker” when Leo is speaking to Omar.","evidence":"C: “Yours is next to the window.” Omar checks his larger speaker."},{"type":"fill","round":2,"text":"The microphone belongs to Ana. It is ___.","answer":"hers","accepted":["hers"],"why":"Hers replaces “her microphone”. Her needs a noun after it; hers stands alone.","evidence":"C: The microphone belongs to Ana. … The microphone is hers."},{"type":"fill","round":2,"text":"The red guitar belongs to Ben. It is ___.","answer":"his","accepted":["his"],"why":"His can stand alone or come before a noun: his / his guitar.","evidence":"C: The red guitar belongs to Ben. … The guitar is his."},{"type":"fill","round":2,"text":"Leo says, “Mei and I own the small speaker together. It is ___.”","answer":"ours","accepted":["ours"],"why":"Ours replaces “our speaker”. Leo includes himself and Mei.","evidence":"C: Mei and I bought a small speaker together. “This speaker is ours …”"},{"type":"fill","round":2,"text":"The drums belong to Sam and Jo. They are ___.","answer":"theirs","accepted":["theirs"],"why":"Theirs replaces “their drums”. Their must be followed by a noun.","evidence":"C: Nobody else uses them because the drums are theirs."},{"type":"fill","round":2,"text":"Complete with the possessive word: Omar's speaker needs charging because ___ battery is low.","answer":"its","accepted":["its"],"why":"Its + noun shows possession: its battery. It's means “it is” or “it has” and is wrong here.","evidence":"C: Omar checks his larger speaker. Its battery is low."},{"type":"fill","round":2,"text":"Use Ben's name in the possessive form: The white headphones are ___.","answer":"Ben's","accepted":["Ben's"],"why":"Add 's to the person's name to show ownership. Ben's means “Ben's headphones” here.","evidence":"B: They are Ben's."}]}</script><script id="engine">function normalise(value){return String(value).normalize('NFC').toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?]+$/g,'').replace(/\s+/g,' ');}
+class ReadingAttempt{
+ constructor(questions){this.questions=questions;this.states=questions.map(()=>({done:false,correct:false,response:null,draft:''}));}
+ get score(){return this.states.filter(s=>s.done&&s.correct).length;}
+ get complete(){return this.states.every(s=>s.done);}
+ answer(index,value){const q=this.questions[index],s=this.states[index];if(!q||s.done)return false;if(q.type==='mc'){if(!Number.isInteger(value)||value<0||value>=q.choices.length)return false;s.correct=value===q.answer;}else if(q.type==='tf'){if(typeof value!=='boolean')return false;s.correct=value===q.answer;}else{if(typeof value!=='string'||!value.trim())return false;s.correct=q.accepted.some(a=>normalise(a)===normalise(value));}s.response=typeof value==='string'?value.trim():value;s.done=true;return true;}
+}
+</script><script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+
+const $=id=>document.getElementById(id),DATA=JSON.parse($('lessonData').textContent),QUESTIONS=DATA.questions,TOTAL=QUESTIONS.length,ROUNDS=['Music & meaning','Reading detective','Whose is it?'];
+let game=null,pos=0,player='',attemptId='',startedAt=0,finished=false,soundOn=true,audioCtx=null,roundTimer=null;
+function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
+DATA.article.forEach(p=>{$('articleText').append(node('h3',p.label),node('p',p.text));});
+function screen(id){['startScreen','gameScreen','resultScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$(id).scrollIntoView({block:'start',behavior:'auto'});}
+function begin(){game=new ReadingAttempt(QUESTIONS);pos=0;finished=false;attemptId=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();startedAt=Date.now();$('readingPanel').open=!(window.matchMedia&&matchMedia('(max-width:1000px)').matches);screen('gameScreen');render();toast(0);}
+function start(){const name=$('nameInput').value.trim();if(!name){$('nameError').textContent='Please enter your name first.';$('nameInput').focus();return;}player=name;$('nameError').textContent='';begin();}
+function toast(round){if(roundTimer)clearTimeout(roundTimer);$('roundToastText').textContent='Round '+(round+1)+' / 3 · '+ROUNDS[round];$('roundToast').classList.remove('hidden');chime('round');roundTimer=setTimeout(()=>$('roundToast').classList.add('hidden'),900);}
+function answerText(q,response){return q.type==='mc'?q.choices[response]:q.type==='tf'?response?'True':'False':response;}
+function render(){
+ const q=QUESTIONS[pos],s=game.states[pos],count=game.states.filter(x=>x.done).length;
+ $('roundPill').textContent='Round '+(q.round+1)+' / 3';$('score').textContent=game.score;$('questionPill').textContent='Question '+(pos+1)+' / '+TOTAL;$('bar').style.width=(count/TOTAL*100)+'%';$('bar').parentElement.setAttribute('aria-valuenow',count);$('kicker').textContent=ROUNDS[q.round]+' · '+(pos+1)+' / '+TOTAL;$('title').textContent=q.type==='mc'?'Choose the best answer':q.type==='tf'?'True or False?':'Complete the sentence';$('instruction').textContent=q.type==='fill'?'Write the missing possessive word. Use the reading.':'Answer according to the story.';$('question').textContent=q.text;const area=$('answers');area.replaceChildren();
+ if(q.type==='mc'||q.type==='tf'){const grid=node('div',undefined,'answers'+(q.type==='tf'?' tf-answers':'')),labels=q.type==='tf'?['True','False']:q.choices;labels.forEach((text,i)=>{const value=q.type==='tf'?i===0:i,b=node('button',(q.type==='mc'?String.fromCharCode(65+i)+'. ':'')+text,'answer');b.type='button';b.disabled=s.done;if(s.done){if(value===q.answer)b.classList.add('good');if(value===s.response&&!s.correct)b.classList.add('bad');}b.addEventListener('click',()=>answer(value));grid.append(b);});area.append(grid);}else{const label=node('label','Your answer','fill-label');label.htmlFor='fillInput';const input=node('input');input.id='fillInput';input.className='fill-input';input.maxLength=80;input.placeholder='Type the missing word…';input.setAttribute('autocomplete','off');input.spellcheck=false;input.disabled=s.done;input.value=s.done?s.response:s.draft;const row=node('div',undefined,'check-row'),b=node('button','Check answer','btn primary');b.id='checkBtn';b.type='button';b.disabled=s.done||!input.value.trim();input.addEventListener('input',()=>{s.draft=input.value;b.disabled=s.done||!input.value.trim();});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer(input.value);}});b.addEventListener('click',()=>answer(input.value));row.append(b);area.append(label,input,row);}
+ $('feedback').textContent=s.done?s.correct?'Correct! +1 point ⭐':'Incorrect. Read the explanation below.':'';$('feedback').className='feedback'+(s.done?s.correct?' success':' error':'');$('explanation').replaceChildren();$('explanation').classList.toggle('hidden',!s.done);if(s.done)$('explanation').append(node('strong','Answer: '+answerText(q,q.answer)),node('p',q.why),node('p','Reading clue · '+q.evidence));$('backBtn').disabled=pos===0;$('nextBtn').disabled=!s.done;$('nextBtn').textContent=pos===TOTAL-1?'Finish →':'Next →';$('nextBtn').classList.toggle('ready',s.done);
+}
+function answer(value){if(!game||finished||!game.answer(pos,value))return;const correct=game.states[pos].correct;chime(correct?'correct':'wrong');if(correct)particles(20);render();$('feedback').scrollIntoView({block:'nearest',behavior:'auto'});}
+function next(){if(!game||finished||!game.states[pos].done)return;if(pos===TOTAL-1){finish();return;}const old=QUESTIONS[pos].round;pos++;render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});if(old!==QUESTIONS[pos].round)toast(QUESTIONS[pos].round);}
+function back(){if(game&&!finished&&pos>0){pos--;render();$('gameScreen').scrollIntoView({block:'start',behavior:'auto'});}}
+async function finish(){
+ if(!game||!game.complete||finished)return;finished=true;const id=attemptId,score=game.score,pct=Math.round(score/TOTAL*100);screen('resultScreen');$('playerResult').textContent=player;$('finalScore').textContent=score+' / '+TOTAL;$('resultMessage').textContent=pct+'% · '+(pct>=80?'Great reading! You know whose things they are.':pct>=50?'Good effort! Review the clues and try again.':'Keep practising. The reading clues will help you.');$('sampleText').classList.add('hidden');$('sampleBtn').textContent='Show an example';$('sampleBtn').setAttribute('aria-expanded','false');$('breakdown').replaceChildren();ROUNDS.forEach((name,r)=>{const total=QUESTIONS.filter(q=>q.round===r).length,points=game.states.filter((s,i)=>QUESTIONS[i].round===r&&s.correct).length,box=node('div',name);box.append(node('b',points+' / '+total));$('breakdown').append(box);});$('reviewList').replaceChildren();QUESTIONS.forEach((q,i)=>{const s=game.states[i],row=node('div',undefined,'review-row');row.append(node('h2',(i+1)+'. '+(s.correct?'Correct':'Incorrect'),s.correct?'correct-text':'wrong-text'),node('p',q.text),node('p','Your answer: '+answerText(q,s.response)),node('p','Correct answer: '+answerText(q,q.answer)),node('p',q.why),node('p','Reading clue · '+q.evidence));$('reviewList').append(row);});chime('finish');particles(100);
+ const payload={studentName:player,gameTitle:document.title,score,total:TOTAL,percentage:pct,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href};if(/\/_templates?(?:\/|$)/.test(location.pathname)){$('recordStatus').textContent='Preview — score not sent.';return;}let saved=false;try{localStorage.setItem('whosePlaylistResult:'+id,JSON.stringify(payload));saved=true;}catch(_){}$('recordStatus').textContent='Sending your score to your teacher…';try{if(!window.TeacherRecords)throw Error('Missing records helper');const result=await TeacherRecords.submit(payload);if(id!==attemptId)return;$('recordStatus').textContent=result.sent?'✅ Score sent to your teacher.':saved||result.backedUp?'⚠️ Could not send your score. A backup is saved on this device.':'⚠️ Could not send your score. Please keep this result screen for your teacher.';}catch(_){if(id===attemptId)$('recordStatus').textContent=saved?'⚠️ Could not send your score. A backup is saved on this device.':'⚠️ Could not send your score. Please keep this result screen for your teacher.';}
+}
+function restart(){if(player)begin();else start();}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+function toggleSample(){const show=$('sampleText').classList.contains('hidden');$('sampleText').classList.toggle('hidden',!show);$('sampleBtn').textContent=show?'Hide the example':'Show an example';$('sampleBtn').setAttribute('aria-expanded',String(show));}
+for(const [id,fn] of Object.entries({startBtn:start,nextBtn:next,backBtn:back,restartBtn:restart,playAgainBtn:restart,soundBtn:toggleSound,sampleBtn:toggleSample}))$(id).addEventListener('click',fn);$('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')start();});
+</script></body></html>

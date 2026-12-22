@@ -586,5 +586,11 @@
     "description": "30 multiple-choice questions in four rounds: past simple, past continuous, using both tenses together and meaning detectives. Immediate explanations, answer review and Teacher Records. No timer.",
     "level": "A2 · Flyers",
     "path": "./past-tense-time-quest/"
+  },
+  {
+    "title": "Whose Playlist? — A2+ Reading",
+    "description": "An original 260-word reading about music preferences, reasons and shared equipment. 20 questions: 6 multiple choice, 6 True/False and 8 possessive gap fills. Practise mine, yours, hers, his, ours, theirs, its + noun and names with 's. Includes reading clues, explanations, optional speaking prompt and Teacher Records. No timer.",
+    "level": "A2+ · Adults · Reading",
+    "path": "./whose-playlist-reading/"
   }
 ]
