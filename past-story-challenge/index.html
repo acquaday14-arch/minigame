@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Past Story Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+.stage{min-height:520px}.top{position:sticky;top:0;z-index:5}.answer,.btn{font-size:22px;min-height:52px}p{line-height:1.5}.context{background:#edf7ff;padding:15px;border-radius:16px;font-size:22px;line-height:1.45;margin-bottom:22px}.answers{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.wordbank,.built{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.built{min-height:80px;border:2px dashed #b8a3ef;padding:14px;border-radius:16px}.token:disabled{background:#e4e4eb;color:#666;opacity:.55}.entry{width:min(420px,100%);padding:14px;border:3px solid #c9b9ef;border-radius:14px;font-size:27px;text-align:center}.feedback{line-height:1.5}.tools{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.progress{height:14px}.progress>div{width:0}label{display:block;font-size:22px;margin:18px 0 8px}.start p{color:#3e4570}.error-message{color:#a63a47;min-height:28px}.round-label{font-size:24px;color:#6144be;text-align:center;margin:4px 0 18px}button:focus-visible,input:focus-visible{outline:4px solid #efac30;outline-offset:3px}.review-row{text-align:left;padding:18px;border:2px solid #ddd2fa;border-radius:18px;margin:16px 0;font-size:21px}.review-row p{margin:8px 0}.result-area .btn{margin:6px}.bartext{text-align:center;font-size:17px;margin:8px}.hint{font-size:19px;color:#586085}.game-heading{font-size:clamp(32px,5vw,46px)}@media(max-width:700px){body{padding:8px}.app{width:100%}.top{padding:14px;gap:8px}.pill{padding:8px;font-size:16px}.stage{padding:22px 13px}.card{padding:18px}.controls{gap:8px}.controls .mid-actions .btn{font-size:17px}.start{padding:35px 18px}.answer,.btn{font-size:21px}.context{font-size:21px}}
+.lesson-layout.with-reading{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.with-reading .card{width:100%;padding:20px}.reading{border:2px solid #c9e3f4;border-radius:24px;background:#eff9ff;padding:24px;font-family:"Trebuchet MS",Arial,sans-serif;font-size:21px;line-height:1.65}.reading h2{font-family:"Fredoka","Trebuchet MS",sans-serif;color:#4932b1;margin:0 0 14px;font-size:30px}.reading #readingText{white-space:pre-line}.with-reading .question{font-size:28px;line-height:1.3}.with-reading .context{font-size:19px}.entry{max-width:100%;margin-bottom:12px}.lesson-layout{overflow-wrap:anywhere}.reading:focus-visible{outline:4px solid #efac30}@media(max-width:960px){.lesson-layout.with-reading{grid-template-columns:1fr}.reading{font-size:21px;padding:20px}.with-reading .question{font-size:28px}}
+.frame{overflow:clip}.with-reading .card{position:sticky;top:16px}.with-reading .answers{grid-template-columns:1fr 1fr}.entry{width:min(560px,100%)}@media(max-width:960px){.with-reading .card{position:static}}
+</style></head><body><main class="app">
+<section class="frame" id="startScreen"><div class="start"><div class="stars">⭐ 🏆 ⭐</div><div class="kicker">A2 Advanced · Past tense practice</div><h1>Past Story Challenge</h1><p>Past Simple &amp; Past Continuous<br>30 questions · 3 rounds · No timer</p><p>Choose the correct form, complete the sentences, then read a story.<br>Each correct answer earns one star. Your first answer counts.</p><label for="nameInput">Your name</label><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name"><p id="nameError" class="error-message" role="alert"></p><button class="btn" id="startBtn">Let's play →</button></div></section>
+<section class="frame hidden" id="gameScreen"><div class="top"><div class="pill" id="roundPill"></div><div class="pill">⭐ Score <span id="score">0</span> / 30</div><div class="pill" id="questionPill"></div></div><div class="progress" role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="30" id="progress"><div id="bar"></div></div><div class="bartext" id="progressText"></div>
+<div class="stage" id="stage"><div class="kicker">Past Story Challenge</div><h1 class="game-heading" id="title"></h1><p class="instruction" id="instruction"></p><div class="lesson-layout" id="lessonLayout"><article class="reading hidden" id="readingPanel" aria-label="Reading passage"><h2 id="readingTitle"></h2><div id="readingText"></div></article><div class="card"><div class="context" id="context"></div><div class="question" id="question"></div><div id="activity"></div><div class="feedback" id="feedback" aria-live="polite"></div></div></div><div class="controls"><button class="btn" id="backBtn">← Back</button><div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div><button class="btn next" id="nextBtn">Next →</button></div></div></section>
+
+<section class="frame hidden" id="resultScreen"><div class="result-area"><div class="result-stars">⭐ 🎉 ⭐</div><h1>Well done, <span id="playerResult"></span>!</h1><div class="result-score" id="finalScore"></div><p class="result-sub" id="resultMessage"></p><p id="recordStatus" role="status"></p><button class="btn" id="reviewBtn">Review answers</button><button class="btn" id="playAgainBtn">↻ Play Again</button><div id="review" class="hidden"></div></div></section>
+<div class="fx-particles" id="fxParticles" aria-hidden="true"></div><div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div></main>
+<script src="/minigame/shared/teacher-records-config.js"></script><script src="/minigame/shared/teacher-records.js"></script><script>
+"use strict";
+const READINGS={"wallet": {"title": "A rainy evening and a lost wallet", "text": "Last Friday, Maya and Tom were walking home from their photography club when it started to rain. Maya had an umbrella, but Tom did not. They decided to take the bus instead of walking all the way home.\n\nAt the bus stop, Tom was reading a notice about a delay while Maya was checking the bus times on her phone. Suddenly, she noticed a wallet under the bench. They did not open it. Instead, they took it to the café beside the bus stop and explained what had happened.\n\nThe café owner, Mr Bell, remembered a woman with a red scarf. She was paying for a sandwich when she dropped something earlier that evening. Mr Bell thought the wallet might be hers. He went into the shop next door and found her looking for it.\n\nThe woman, Alice, described her wallet before Mr Bell returned it. She thanked Maya and Tom and offered to buy them hot chocolate. They accepted and waited inside the café while the rain continued. At ten past seven, their bus finally arrived. They left with dry clothes and a good story to tell."}};
+const QUESTIONS=[
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "The cooking was already in progress when the phone rang.",
+    "q": "I _____ dinner when my phone rang.",
+    "options": [
+      "cooked",
+      "was cooking",
+      "were cooking"
+    ],
+    "answer": "was cooking",
+    "why": "Use past continuous for the action already in progress: was cooking. Rang is the shorter event."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "A short event interrupted the washing-up.",
+    "q": "While I was washing the dishes, a glass _____ onto the floor.",
+    "options": [
+      "was falling",
+      "fall",
+      "fell"
+    ],
+    "answer": "fell",
+    "why": "Fell is a completed event that interrupted the longer action."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Focus on an action in progress, not a completed wait.",
+    "q": "At eight o'clock, the passengers _____ for the bus.",
+    "options": [
+      "was waiting",
+      "were waiting",
+      "wait"
+    ],
+    "answer": "were waiting",
+    "why": "Passengers is plural. Use were + waiting for an action in progress."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Ask about the activity that was in progress at 9 p.m.",
+    "q": "What _____ at nine last night?",
+    "options": [
+      "did you doing",
+      "were you doing",
+      "you were doing"
+    ],
+    "answer": "were you doing",
+    "why": "Past continuous questions use were + subject + verb-ing."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "A completed negative event in the past.",
+    "q": "I _____ the doorbell because I was listening to music.",
+    "options": [
+      "didn't heard",
+      "wasn't hear",
+      "didn't hear"
+    ],
+    "answer": "didn't hear",
+    "why": "After didn't, use the base verb hear, not heard."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Both activities were in progress at the same time.",
+    "q": "Which sentence describes two ongoing activities?",
+    "options": [
+      "I read while my brother was watch TV.",
+      "I was reading while my brother was watching TV.",
+      "I were reading while my brother watched TV."
+    ],
+    "answer": "I was reading while my brother was watching TV.",
+    "why": "Use was + verb-ing for each of these two ongoing activities."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "First, the phone rang. Then I answered it.",
+    "q": "The phone rang, so I _____ it immediately.",
+    "options": [
+      "answered",
+      "was answering",
+      "were answering"
+    ],
+    "answer": "answered",
+    "why": "These are completed events in sequence: rang, then answered."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Know describes a state, not an activity in progress.",
+    "q": "I _____ the answer, but I didn't say anything.",
+    "options": [
+      "was knowing",
+      "knew",
+      "were knowing"
+    ],
+    "answer": "knew",
+    "why": "Know is normally a state verb. Use knew, not was knowing."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Describe the weather that was in progress as we left.",
+    "q": "It _____ heavily when we left the station.",
+    "options": [
+      "were raining",
+      "rained",
+      "was raining"
+    ],
+    "answer": "was raining",
+    "why": "Use it was raining for the background weather."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Ask about a completed trip yesterday.",
+    "q": "Where _____ yesterday afternoon?",
+    "options": [
+      "were you go",
+      "did you went",
+      "did you go"
+    ],
+    "answer": "did you go",
+    "why": "Past simple questions use did + subject + base verb."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "I was awake and heard the whole conversation.",
+    "q": "I _____ when you called. I was reading.",
+    "options": [
+      "wasn't sleeping",
+      "didn't sleeping",
+      "weren't sleeping"
+    ],
+    "answer": "wasn't sleeping",
+    "why": "Use wasn't + verb-ing for a negative ongoing action with I."
+  },
+  {
+    "round": 1,
+    "type": "choice",
+    "context": "Choose the correct forms for a background action and a short discovery.",
+    "q": "We _____ home when we _____ a lost dog.",
+    "options": [
+      "walked / were finding",
+      "were walking / found",
+      "was walking / find"
+    ],
+    "answer": "were walking / found",
+    "why": "Were walking gives the background; found is the shorter event."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "The studying was in progress before and after 8 p.m.",
+    "q": "At eight last night, I _____ for my test. (study)",
+    "answer": "was studying",
+    "why": "An activity in progress at a past time uses was/were + verb-ing.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Complete the short event that interrupted lunch.",
+    "q": "We were having lunch when our guests _____. (arrive)",
+    "answer": "arrived",
+    "why": "Arrived is a completed event during the longer activity.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Both activities were happening at the same time.",
+    "q": "The children _____ outside while their dad was cooking. (play)",
+    "answer": "were playing",
+    "why": "Children is plural: were playing.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Use a past simple negative.",
+    "q": "I _____ the sign, so I walked past the shop. (not see)",
+    "answer": "didn't see",
+    "why": "Use didn't + base verb for a past simple negative.",
+    "accept": [
+      "did not see"
+    ],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Use a past continuous negative.",
+    "q": "I _____ TV when you came in; I was doing my homework. (not watch)",
+    "answer": "wasn't watching",
+    "why": "The activity was not in progress: wasn't watching.",
+    "accept": [
+      "was not watching"
+    ],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Ask about an activity in progress.",
+    "q": "What _____ at nine last night? (you / do)",
+    "answer": "were you doing",
+    "why": "Put were before you, then add doing.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "A sudden event interrupted the game.",
+    "q": "While we were playing football, Jack _____ a window. (break)",
+    "answer": "broke",
+    "why": "Break has the irregular past simple form broke.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Ask about a journey in progress when we met.",
+    "q": "Where _____ when I saw you yesterday? (you / go)",
+    "answer": "were you going",
+    "why": "Use were you going for the journey in progress.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "A short event interrupted my shower.",
+    "q": "I was having a shower when the doorbell _____. (ring)",
+    "answer": "rang",
+    "why": "Ring has the irregular past simple form rang.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Focus on the activity in progress when I saw her.",
+    "q": "When I saw Mia, she _____ two heavy bags. (carry)",
+    "answer": "was carrying",
+    "why": "Use was carrying for an activity in progress with she.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Use a past simple negative with a state verb.",
+    "q": "I _____ the instructions, so I asked the teacher. (not understand)",
+    "answer": "didn't understand",
+    "why": "Understand is normally a state verb. Use didn't understand.",
+    "accept": [
+      "did not understand"
+    ],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 2,
+    "type": "gap",
+    "context": "Lunch was already in progress when we arrived.",
+    "q": "They _____ lunch when we arrived. (have)",
+    "answer": "were having",
+    "why": "Use were having for the meal in progress.",
+    "accept": [],
+    "instruction": "Use the verb in brackets. Write the complete verb phrase (1–3 words)."
+  },
+  {
+    "round": 3,
+    "type": "choice",
+    "reading": "wallet",
+    "context": "Read the story. Choose True or False.",
+    "q": "Maya had an umbrella, but Tom did not.",
+    "answer": "True",
+    "why": "The first paragraph says Maya had an umbrella and Tom did not.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "round": 3,
+    "type": "choice",
+    "reading": "wallet",
+    "context": "Read the story. Choose True or False.",
+    "q": "Maya and Tom were already on the bus when the rain started.",
+    "answer": "False",
+    "why": "They were walking home when the rain started. They decided to take the bus afterwards.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "round": 3,
+    "type": "choice",
+    "reading": "wallet",
+    "context": "Read the story. Choose True or False.",
+    "q": "Maya and Tom opened the wallet to find its owner.",
+    "answer": "False",
+    "why": "The second paragraph says they did not open the wallet.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "round": 3,
+    "type": "choice",
+    "reading": "wallet",
+    "context": "Read the story. Choose True or False.",
+    "q": "Alice was looking for her wallet in the shop next door.",
+    "answer": "True",
+    "why": "Mr Bell found her looking for it in the shop next door.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "round": 3,
+    "type": "choice",
+    "reading": "wallet",
+    "context": "Read the story. Choose True or False.",
+    "q": "Maya and Tom refused Alice's offer of hot chocolate.",
+    "answer": "False",
+    "why": "They accepted her offer and waited inside the café.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "round": 3,
+    "type": "choice",
+    "reading": "wallet",
+    "context": "Read the story. Choose True or False.",
+    "q": "Their bus arrived at 7:10 p.m.",
+    "answer": "True",
+    "why": "At ten past seven means 7:10 p.m. in this evening story.",
+    "options": [
+      "True",
+      "False"
+    ]
+  }
+];
+const $=id=>document.getElementById(id);
+let state=[],pos=0,player="",startedAt=0,attemptId="",finished=false,soundOn=true,audioCtx=null,roundTimer=null;
+const names=["Choose the form","Complete the sentence","Read and decide"];
+function norm(s){return s.trim().toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/[‐‑–]/g,"-").replace(/[.?!]+$/,"").replace(/\s+/g," ")}
+function points(){return state.filter(s=>s.correct===true).length}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+
+function screen(id){["startScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function toastRound(){clearTimeout(roundTimer);$("roundToastText").textContent="Round "+QUESTIONS[pos].round+" / 3 · "+names[QUESTIONS[pos].round-1];$("roundToast").classList.remove("hidden");chime("round");roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),1100)}
+function start(){const n=$("nameInput").value.trim();if(!n){$("nameError").textContent="Please enter your name first.";$("nameInput").focus();return}player=n;$("nameError").textContent="";reset()}
+function reset(){state=QUESTIONS.map(q=>({submitted:false,correct:false,value:"",}));pos=0;startedAt=Date.now();attemptId=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);finished=false;$("review").classList.add("hidden");$("review").replaceChildren();screen("gameScreen");render();toastRound()}
+function button(text,fn,cls="answer"){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function render(){
+ const q=QUESTIONS[pos],s=state[pos],done=state.filter(x=>x.submitted).length;
+ $("roundPill").textContent="Round "+q.round+" / 3";$("questionPill").textContent="Question "+(pos+1)+" / 30";$("score").textContent=points();$("bar").style.width=(done/30*100)+"%";$("progress").setAttribute("aria-valuenow",done);$("progressText").textContent=done+" / 30 answered";
+ $("title").textContent=names[q.round-1];$("instruction").textContent=q.instruction||(q.reading?(q.type==="choice"?"Read the text. Choose True or False.":"Complete the sentence with ONE word from the text."):q.type==="choice"?"Choose one answer.":"Write the complete verb phrase. Then press Check.");
+ const reading=q.reading?READINGS[q.reading]:null;$("readingPanel").classList.toggle("hidden",!reading);$("lessonLayout").classList.toggle("with-reading",!!reading);$("readingTitle").textContent=reading?reading.title:"";$("readingText").textContent=reading?reading.text:"";
+ $("context").textContent=q.context;$("question").textContent=q.q;
+ const area=$("activity");area.replaceChildren();
+ if(q.type==="choice"){const box=document.createElement("div");box.className="answers";q.options.forEach(v=>{const b=button(v,()=>submit(v));b.disabled=s.submitted;if(s.submitted){if(v===q.answer)b.classList.add("good");if(v===s.value&&!s.correct)b.classList.add("bad")}box.appendChild(b)});area.appendChild(box)}
+ if(q.type==="gap"){const lab=document.createElement("label");lab.htmlFor="gapInput";lab.textContent="Your verb phrase";const inp=document.createElement("input");inp.id="gapInput";inp.className="entry";inp.autocomplete="off";inp.spellcheck=false;inp.value=s.value;inp.disabled=s.submitted;inp.oninput=()=>{s.value=inp.value;$("feedback").textContent=""};inp.onkeydown=e=>{if(e.key==="Enter")submit(inp.value)};area.appendChild(lab);area.appendChild(inp);const tools=document.createElement("div");tools.className="tools";const check=button("Check ✓",()=>submit(inp.value),"btn");check.disabled=s.submitted;tools.appendChild(check);area.appendChild(tools)}
+ $("feedback").className="feedback"+(s.submitted?(s.correct?" success":" error"):"");$("feedback").textContent=s.submitted?(s.correct?"Correct! +1 star ⭐ ":"Incorrect. Answer: "+q.answer+" — ")+q.why:"";
+ $("backBtn").disabled=pos===0;$("nextBtn").disabled=!s.submitted;$("nextBtn").textContent=pos===29?"See results →":"Next →";
+}
+function submit(value){const s=state[pos],q=QUESTIONS[pos];if(s.submitted||finished)return;if(!norm(value)){$("feedback").textContent="Enter your answer first.";return}s.value=value;s.correct=[q.answer,...(q.accept||[])].some(a=>norm(value)===norm(a));s.submitted=true;chime(s.correct?"correct":"wrong");if(s.correct)particles(20);render()}
+function next(){
+ if(finished||!state[pos].submitted)return;
+ if(pos===QUESTIONS.length-1){finish();return}
+ const previous=QUESTIONS[pos].round;pos++;render();
+ $("stage").classList.remove("fx-enter");void $("stage").offsetWidth;$("stage").classList.add("fx-enter");
+ if(previous!==QUESTIONS[pos].round)toastRound();
+}
+function back(){if(!finished&&pos>0){pos--;render()}}
+function restart(){if(confirm("Start a new attempt? Your current progress will be reset."))reset()}
+async function finish(){
+ if(finished||state.some(s=>!s.submitted))return;finished=true;clearTimeout(roundTimer);$("roundToast").classList.add("hidden");screen("resultScreen");const score=points(),percentage=Math.round(score/30*100),id=attemptId;
+ $("playerResult").textContent=player;$("finalScore").textContent=score+" / 30";$("resultMessage").textContent=percentage+"% · "+(percentage>=80?"You are a grammar and reading star!":"Keep practising. You are getting stronger!");chime("finish");particles(90);
+ const record={studentName:player,gameTitle:document.title,score,total:30,percentage,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:id,gameUrl:location.href.split("?")[0].split("#")[0]};
+ let backedUp=false;try{const key="pastStoryChallengeBackupV1";const rows=JSON.parse(localStorage.getItem(key)||"[]");if(!rows.some(x=>x.attemptId===id)){rows.unshift({...record,answers:state.map(s=>s.value)});localStorage.setItem(key,JSON.stringify(rows.slice(0,50)))}backedUp=true}catch(_){}
+ if(/\/_templates?(?:\/|$)/.test(location.pathname)){$("recordStatus").textContent="Template preview — score not sent.";return}
+ $("recordStatus").textContent="Sending score to your teacher…";
+ let result;try{result=window.TeacherRecords?await window.TeacherRecords.submit(record):{sent:false}}catch(_){result={sent:false}}
+ if(attemptId!==id||!finished)return;
+ $("recordStatus").textContent=result.sent?"✅ Score sent to your teacher.":backedUp||result.backedUp?"Score saved on this device. Could not send right now.":"Could not send. Please keep this result screen open.";
+}
+function review(){const box=$("review");box.classList.toggle("hidden");if(box.children.length)return;QUESTIONS.forEach((q,i)=>{const row=document.createElement("div");row.className="review-row";[String(i+1)+". "+q.context,q.q,"Your answer: "+state[i].value+(state[i].correct?" ✓":" ✗"),"Answer: "+q.answer,q.why].forEach(v=>{const p=document.createElement("p");p.textContent=v;row.appendChild(p)});box.appendChild(row)})}
+$("startBtn").onclick=start;$("nameInput").onkeydown=e=>{if(e.key==="Enter")start()};$("nextBtn").onclick=next;$("backBtn").onclick=back;$("restartBtn").onclick=restart;$("playAgainBtn").onclick=reset;$("reviewBtn").onclick=review;$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";$("soundBtn").setAttribute("aria-pressed",String(soundOn))};
+</script></body></html>
+
+
+
