@@ -135,7 +135,8 @@
       main{padding:24px 15px 38px}
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  </style>
+  .checklist-dialog{width:min(850px,95vw);max-height:90vh;overflow:auto;border:1px solid #ded8f5;border-radius:20px;padding:25px;color:#202842}.checklist-dialog::backdrop{background:#17153799}.checklist-dialog h2{margin:0 0 10px}.checklist-dialog table{width:100%;min-width:0;margin:20px 0}.checklist-dialog th,.checklist-dialog td{padding:10px;text-align:left;white-space:normal;overflow-wrap:anywhere}.checklist-dialog caption{text-align:left;font-weight:bold;color:#6040d7;padding:12px 0}.checklist-close{float:right}.checklist-open{white-space:nowrap}.checklist-info{line-height:1.5;color:#646b80}@media(max-width:650px){.checklist-dialog{padding:15px}.checklist-dialog th,.checklist-dialog td{padding:7px;font-size:13px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -197,7 +198,7 @@
           <thead>
             <tr>
               <th>Học sinh</th><th>Lớp / Mã</th><th>Điểm</th><th>Tỷ lệ đúng</th>
-              <th>Thời gian</th><th>Hoàn thành</th><th>Mã lượt làm</th>
+              <th>Thời gian</th><th>Hoàn thành</th><th>Mã lượt làm</th><th>Checklist</th>
             </tr>
           </thead>
           <tbody id="recordsBody"></tbody>
@@ -211,6 +212,7 @@
 
 <div class="loading" id="loading" role="status" aria-live="polite"><div class="loader"><span class="spinner" aria-hidden="true"></span>Đang tải kết quả học sinh…</div></div>
 
+<dialog id="checklistDialog" class="checklist-dialog" aria-labelledby="checklistTitle"><button class="btn checklist-close" id="closeChecklistBtn" type="button">Đóng ✕</button><h2 id="checklistTitle">Checklist học viên</h2><p id="checklistOwner" class="checklist-info"></p><p class="checklist-info">Ô ✓ là hoạt động học viên đã làm. Đây là checklist sinh hoạt, không phải điểm đúng/sai.</p><div id="checklistContent"></div></dialog>
 <script>
 const state={rows:[],game:"__ALL__"};
 const $=id=>document.getElementById(id);
@@ -294,7 +296,7 @@ function renderTable(){
   const rows=selectedRows();
   $("shownCount").textContent=rows.length+" lượt làm";
   $("emptyState").hidden=rows.length!==0;
-  $("recordsBody").innerHTML=rows.map(r=>`
+  $("recordsBody").innerHTML=rows.map((r,n)=>`
     <tr>
       <td><div class="student-cell"><span class="avatar" aria-hidden="true">${esc((r.studentName||"?").trim().charAt(0).toUpperCase())}</span><span class="student">${esc(r.studentName||"—")}</span></div></td>
       <td class="muted">${esc(r.classCode||"—")}</td>
@@ -302,8 +304,9 @@ function renderTable(){
       <td><div class="percent-cell"><span class="percent-track" aria-hidden="true"><span style="width:${Math.max(0,Math.min(100,Number(r.percent)||0))}%"></span></span><span class="${pctClass(r.percent)}">${r.percent}%</span></div></td>
       <td>${esc(fmtDuration(r.durationSeconds))}</td>
       <td class="muted">${esc(r.completedAt||r.submittedAt||"—")}</td>
-      <td><span class="attempt-code">${esc((r.attemptId||"").slice(0,8)||"—")}</span></td>
+      <td><span class="attempt-code">${esc((r.attemptId||"").slice(0,8)||"—")}</span></td><td>${r.checklist?`<button class="btn checklist-open" data-index="${n}">Xem checklist</button>`:/^My Day Checklist/.test(r.game||"")?"Chưa có chi tiết":"—"}</td>
     </tr>`).join("");
+  $("recordsBody").querySelectorAll(".checklist-open").forEach(b=>b.onclick=()=>showChecklist(rows[Number(b.dataset.index)]));
 }
 function render(){renderStats();renderTable()}
 function showError(message){
@@ -327,6 +330,20 @@ function load(){
     })
     .getDashboardData();
 }
+function showChecklist(row){
+  if(!row||!row.checklist)return;
+  $("checklistOwner").textContent=row.studentName+" · Ngày "+row.checklist.date+" · "+row.score+"/"+row.total+" hoạt động";
+  const target=$("checklistContent");target.replaceChildren();
+  ["Morning","Noon","Afternoon","Evening"].forEach(period=>{
+    const activities=row.checklist.activities.filter(r=>r.period===period);if(!activities.length)return;
+    const table=document.createElement("table"),cap=document.createElement("caption");cap.textContent=period;table.appendChild(cap);
+    const tr=document.createElement("tr");["Hoạt động","Từ","Đến","Đã làm"].forEach(v=>{const th=document.createElement("th");th.scope="col";th.textContent=v;tr.appendChild(th)});const head=document.createElement("thead");head.appendChild(tr);table.appendChild(head);
+    const body=document.createElement("tbody");activities.forEach(r=>{const tr=document.createElement("tr");[r.activity,r.from||"—",r.to||"—",r.done?"✓":"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);target.appendChild(table);
+  });
+  $("checklistDialog").showModal();
+}
+$("closeChecklistBtn").onclick=()=>$("checklistDialog").close();
+
 function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function exportCsv(){
   const rows=selectedRows();

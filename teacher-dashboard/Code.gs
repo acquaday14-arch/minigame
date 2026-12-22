@@ -46,7 +46,8 @@ function getDashboardData() {
       durationSeconds: Number(r[idx["Duration (sec)"]] || 0),
       completedAt: r[idx["Completed At (client)"]] || "",
       attemptId: r[idx["Attempt ID"]] || "",
-      gameUrl: r[idx["Game URL"]] || ""
+      gameUrl: r[idx["Game URL"]] || "",
+      checklist: parseChecklist_(idx["Checklist JSON"] === undefined ? "" : r[idx["Checklist JSON"]])
     }));
 
   return {
@@ -54,4 +55,13 @@ function getDashboardData() {
     updatedAt: new Date().toISOString(),
     spreadsheetName: ss.getName()
   };
+}
+
+function parseChecklist_(raw) {
+  try {
+    const value=JSON.parse(String(raw||""));
+    if(value.version!==1||typeof value.date!=="string"||!Array.isArray(value.activities)||value.activities.length>40)return null;
+    const periods=["Morning","Noon","Afternoon","Evening"];
+    return {version:1,date:value.date,activities:value.activities.filter(r=>r&&periods.includes(r.period)&&typeof r.activity==="string").map(r=>({period:r.period,activity:r.activity.slice(0,100),from:String(r.from||""),to:String(r.to||""),done:r.done===true}))};
+  }catch(_){return null;}
 }
