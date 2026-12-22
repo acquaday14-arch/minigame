@@ -337,8 +337,8 @@ function showChecklist(row){
   ["Morning","Noon","Afternoon","Evening"].forEach(period=>{
     const activities=row.checklist.activities.filter(r=>r.period===period);if(!activities.length)return;
     const table=document.createElement("table"),cap=document.createElement("caption");cap.textContent=period;table.appendChild(cap);
-    const tr=document.createElement("tr");["Hoạt động","Từ","Đến","Đã làm"].forEach(v=>{const th=document.createElement("th");th.scope="col";th.textContent=v;tr.appendChild(th)});const head=document.createElement("thead");head.appendChild(tr);table.appendChild(head);
-    const body=document.createElement("tbody");activities.forEach(r=>{const tr=document.createElement("tr");[r.activity,r.from||"—",r.to||"—",r.done?"✓":"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);target.appendChild(table);
+    const tr=document.createElement("tr");["Hoạt động","At","Đã làm"].forEach(v=>{const th=document.createElement("th");th.scope="col";th.textContent=v;tr.appendChild(th)});const head=document.createElement("thead");head.appendChild(tr);table.appendChild(head);
+    const body=document.createElement("tbody");activities.forEach(r=>{const tr=document.createElement("tr");[r.activity,r.from||"—",r.done?"✓":"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);target.appendChild(table);
   });
   $("checklistDialog").showModal();
 }
