@@ -592,5 +592,11 @@
     "description": "An original 260-word reading about music preferences, reasons and shared equipment. 20 questions: 6 multiple choice, 6 True/False and 8 possessive gap fills. Practise mine, yours, hers, his, ours, theirs, its + noun and names with 's. Includes reading clues, explanations, optional speaking prompt and Teacher Records. No timer.",
     "level": "Adults · Reading",
     "path": "./whose-playlist-reading/"
+  },
+  {
+    "title": "Comparison Picture Quest",
+    "description": "Movers practice: 16 choices, 8 typed adjective forms and 6 picture-speaking turns. Comparatives, superlatives, spelling and irregular forms. Large AI animal picture, model speaking answers after practice and grammar score out of 24. No timer.",
+    "level": "Movers",
+    "path": "./comparison-picture-quest/"
   }
 ]
