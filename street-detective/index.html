@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-template-effects-version="2">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="description" content="Meet the people in our street! A colourful English practice adventure with listening, reading, speaking and writing.">
+ <title>People in Our Street — Street Detective</title>
+ <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="street.css">
+</head>
+<body>
+<main class="shell" id="startScreen">
+ <div class="hero"><img src="assets/street.webp" alt="A friendly street with neighbours, houses and a young detective"><span class="hero-tag">FUN FOR FLYERS • UNIT 10</span></div>
+ <section class="start">
+  <div class="kicker">Your street needs a detective!</div><h1>People in our street</h1>
+  <p>Five missions. Thirty challenges. Can you collect five stars?</p>
+  <div class="mission-preview" aria-label="Five missions"><span>🔎 Guess</span><span>🎧 Listen</span><span>💬 Reply</span><span>👀 Describe</span><span>✏️ Write</span></div>
+  <form id="startForm"><label for="nameInput">Detective name</label><input id="nameInput" maxlength="50" autocomplete="given-name" placeholder="Your first name or nickname" required><div id="nameError" role="alert"></div><button class="btn primary" type="submit">Start my adventure</button></form>
+  <button class="btn hidden" id="resumeBtn" type="button">Continue my adventure</button>
+  <p class="small">No timer. Take your time and try again.<br>Speaking and your story are practice for teacher review.</p>
+  <details class="teacher-note"><summary>For parents and teachers</summary><p>Adapted from the supplied Unit 10 lesson. Listening uses your browser’s English reading voice, not the publisher’s recording. Allow speech playback when requested. Say answers aloud together. The first-try score covers 26 checked tasks; 4 speaking/story activities are recorded as completed practice. Microphone recording is optional, stays in this tab and is not uploaded. Only the name and result are sent to the existing Teacher Records service. Writing stays on this device and can be downloaded.</p></details>
+ </section>
+</main>
+<main class="shell hidden" id="gameScreen">
+ <header class="hud"><div class="pill" id="round">Mission 1 / 5</div><div class="pill">First-try score <span id="score">0</span> / <span id="total">26</span></div><div class="pill" id="counter">Challenge 1 / 30</div></header>
+ <div class="track" role="progressbar" aria-label="Challenges completed" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+ <div id="starTrack" class="star-track" aria-label="Mission stars"></div>
+ <section class="content">
+  <div class="kicker" id="kicker"></div><h1 id="title" tabindex="-1"></h1><p class="instruction" id="instruction"></p>
+  <div id="scene" class="scene"></div>
+  <div id="listenTools" class="listen-tools hidden"><button class="btn primary" id="listenBtn" type="button">▶ Listen</button><button class="btn" id="scriptBtn" type="button" aria-expanded="false">Teacher read-aloud</button><p id="voiceStatus" class="small" role="status"></p><div id="scriptBox" class="script-box hidden"></div></div>
+  <div class="prompt" id="prompt"></div><div id="task"></div>
+  <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="controls"><button class="btn" id="backBtn" type="button">Back</button><div class="mid-actions"><button class="btn" id="soundBtn" title="Correct and incorrect sound effects. Listening plays when you tap Listen." type="button" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn" type="button">Restart</button></div><button class="btn next" id="nextBtn" type="button">Next</button></div>
+ </section>
+</main>
+<main class="shell hidden" id="resultScreen"><section class="result-area">
+ <div class="result-stars" aria-label="Five mission stars">🌟 🌟 🌟 🌟 🌟</div><div class="kicker">All five missions complete!</div><h1>Great work, <span id="playerResult"></span>!</h1>
+ <div class="result-score"><span id="finalPoints">0</span>/<span id="finalTotal">26</span></div><p class="result-sub">First-try score</p>
+ <p id="resultMessage" class="result-sub"></p><p class="small">Speaking and your story: 4 practice activities completed.<br>Your teacher can give feedback on these.</p>
+ <p id="recordStatus" class="small" role="status"></p><div class="result-actions"><button class="btn" id="reviewBtn" type="button">Review my adventure</button><button class="btn" id="downloadBtn" type="button">Save my story</button><button class="btn" id="playAgainBtn" type="button">Play again</button></div>
+ <a class="library-link" href="../">More English games</a>
+</section></main>
+<dialog id="restartDialog"><h2>Start a new adventure?</h2><p>Your current progress will restart. Your previous teacher result will stay saved.</p><div class="result-actions"><button class="btn" id="cancelRestart" type="button">Keep playing</button><button class="btn primary" id="confirmRestart" type="button">Start again</button></div></dialog>
+<div class="fx-particles" id="fxParticles" aria-hidden="true"></div><div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>STAR UNLOCKED</small><span id="roundToastText"></span></div></div>
+<script src="../shared/teacher-records-config.js"></script><script src="../shared/teacher-records.js"></script><script src="icons.js"></script><script src="questions.js"></script><script src="app.js"></script>
+</body></html>
