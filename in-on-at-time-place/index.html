@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en" data-template-effects-version="2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>In, On, At — Time & Place Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+  
+    .stage{min-height:570px}.answers{grid-template-columns:repeat(3,1fr)}
+    .answer{font-size:32px;min-height:76px}.question{line-height:1.35}
+    .start label{display:block;font-size:20px;margin:25px 0 10px}.start p{line-height:1.5}
+    .route{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0}
+    .route span{background:#f1edff;border:2px solid #e0d7ff;padding:12px 18px;border-radius:18px;font-size:18px}
+    .feedback{font-size:21px;line-height:1.4}.explanation{font:18px/1.5 "Trebuchet MS",Arial,sans-serif;text-align:center;margin:8px auto;color:#48516e;max-width:650px}
+    .word-area{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:70px;padding:16px;border:2px dashed #cbbcf4;border-radius:18px;margin:14px 0}
+    .word-area .btn{font-size:23px;min-height:48px}.word-area.selected{background:#f7f3ff;border-style:solid}
+    .gap{display:block;width:min(330px,100%);margin:10px auto 18px;padding:14px;border:3px solid #b9a4ed;border-radius:16px;text-align:center;font-size:30px}
+    .check{display:block;margin:12px auto;background:#5b36d6;color:white;font-size:21px;min-height:52px}
+    .hintline{font-size:16px;text-align:center;color:#56617c}.error-note{color:#a52b43;min-height:24px}.result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .progress{position:relative}.progress>div{width:0}.progress-label{text-align:center;font-size:16px;margin:10px 0 0;color:#625683}
+    .icon{font-size:48px;text-align:center;margin:0 0 10px}.start .stars{font-size:42px}.top .pill{font-size:18px}
+    @media(max-width:700px){body{padding:9px}.app{width:100%}.top{padding:16px;gap:9px}.top .pill{font-size:15px;padding:9px}.stage{min-height:0;padding:22px 14px}.card{padding:18px 12px}.answers{grid-template-columns:repeat(3,1fr);gap:8px}.answer{padding:12px 6px;font-size:27px}.start{padding:32px 18px}.controls{gap:10px}.word-area .btn{font-size:20px;padding:11px}.instruction{font-size:18px}.top>div:nth-child(2){grid-row:auto;grid-column:auto}.top>div:last-child{grid-column:1/-1;justify-self:center}}
+  </style>
+</head>
+<body>
+<main class="app">
+ <section class="frame" id="startScreen"><div class="start">
+  <div class="stars" aria-hidden="true">🕰️ ✨ 🧭</div><div class="kicker">Grammar adventure · A1–A2</div>
+  <h1>In, On, At<br>Time &amp; Place Quest</h1>
+  <p>Explore times, places and the Middle Ages.<br>30 challenges · 3 rounds · No timer</p>
+  <div class="route"><span>1 · Time Traveller</span><span>2 · Place Explorer</span><span>3 · Grammar Lab</span></div>
+  <p>Choose a word, fill a gap and build sentences.<br>Each first answer counts. Read the clue after every answer!</p>
+  <form id="startForm"><label for="nameInput">What is your name?</label><input id="nameInput" maxlength="40" autocomplete="given-name" required placeholder="Enter your name"><br><button class="btn" type="submit">Start Quest →</button></form>
+  <p id="previewNote" class="hidden">Teacher preview · Results will not be sent.</p>
+ </div></section>
+ <section class="frame hidden" id="gameScreen">
+  <div class="top"><div class="pill" id="roundPill"></div><div class="pill">⭐ Score <span id="score">0</span> / 30</div><div class="pill" id="questionPill"></div></div>
+  <div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="progress"><div id="bar"></div></div>
+  <div class="progress-label" id="progressLabel"></div>
+  <div class="stage"><div class="icon" aria-hidden="true" id="roundIcon"></div><div class="kicker" id="kicker"></div><h1 id="title" tabindex="-1"></h1><p class="instruction" id="instruction"></p>
+   <div class="card"><div class="question" id="question"></div><div id="task"></div><div class="feedback" id="feedback" role="status"></div><p class="explanation" id="explanation"></p></div>
+   <div class="controls"><button class="btn" id="backBtn">← Back</button><div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div><button class="btn next" id="nextBtn">Next →</button></div>
+  </div>
+ </section>
+ <section class="frame hidden" id="resultScreen"><div class="result-area"><div class="result-stars" aria-hidden="true">🌟 🎉 🌟</div><h1>Quest complete,<br><span id="playerResult"></span>!</h1><div class="result-score" id="finalPoints"></div><p class="result-sub" id="resultMessage"></p><p class="result-sub" id="recordStatus" role="status"></p><div class="result-actions"><button class="btn" id="reviewBtn">Review Answers</button><button class="btn" id="playAgainBtn">↻ Play Again</button></div></div></section>
+ <div class="fx-particles" id="fxParticles" aria-hidden="true"></div><div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>NEW MISSION ✨</small><span id="roundToastText"></span></div></div>
+</main>
+<script src="../shared/teacher-records-config.js"></script><script src="../shared/teacher-records.js"></script>
+<script>
+const QUESTIONS=[
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "Our lesson starts ___ nine o’clock.",
+    "a": "at",
+    "why": "Use AT for an exact time: at nine o’clock.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "My birthday is ___ July.",
+    "a": "in",
+    "why": "Use IN with months: in July.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "We have English ___ Tuesday.",
+    "a": "on",
+    "why": "Use ON with days: on Tuesday.",
+    "choices": [
+      "at",
+      "in",
+      "on"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "I brush my teeth ___ the morning.",
+    "a": "in",
+    "why": "Use IN with parts of the day: in the morning, afternoon or evening.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "The museum opens ___ noon.",
+    "a": "at",
+    "why": "Use AT with noon and midnight.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "The trip is ___ 12 May.",
+    "a": "on",
+    "why": "Use ON with a date: on 12 May.",
+    "choices": [
+      "at",
+      "in",
+      "on"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "This story is set ___ the Middle Ages.",
+    "a": "in",
+    "why": "Use IN for historical periods: in the Middle Ages. Middle Ages has capital letters.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "Owls are often awake ___ night.",
+    "a": "at",
+    "why": "The usual expression is AT night.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "We have a test ___ Monday morning.",
+    "a": "on",
+    "why": "Use ON when a part of the day has a specific day: on Monday morning.",
+    "choices": [
+      "at",
+      "in",
+      "on"
+    ]
+  },
+  {
+    "round": 1,
+    "kind": "choice",
+    "q": "The building was completed ___ the 19th century.",
+    "a": "in",
+    "why": "Use IN with centuries: in the 19th century.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "My grandparents live ___ Hanoi.",
+    "a": "in",
+    "why": "Use IN with a city or country: in Hanoi, in Vietnam.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "The keys are inside my bag. They are ___ my bag.",
+    "a": "in",
+    "why": "Use IN when something is inside a container.",
+    "choices": [
+      "at",
+      "in",
+      "on"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "The books are ___ the shelf.",
+    "a": "on",
+    "why": "Use ON when something rests on a surface: on the shelf.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "The poster is ___ the wall.",
+    "a": "on",
+    "why": "Use ON for something attached to a surface: on the wall.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "We are waiting ___ the bus stop.",
+    "a": "at",
+    "why": "Use AT for a particular point or meeting place: at the bus stop.",
+    "choices": [
+      "at",
+      "in",
+      "on"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "I am staying ___ home today.",
+    "a": "at",
+    "why": "The fixed expression is AT home.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "She is sitting ___ a car, next to the driver.",
+    "a": "in",
+    "why": "Use IN with a car or taxi: in a car.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "He is travelling ___ the bus to school.",
+    "a": "on",
+    "why": "Use ON when travelling by bus, train or plane: on the bus.",
+    "choices": [
+      "at",
+      "in",
+      "on"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "Meet me ___ the entrance to the museum.",
+    "a": "at",
+    "why": "Use AT for a specific meeting point: at the entrance.",
+    "choices": [
+      "in",
+      "on",
+      "at"
+    ]
+  },
+  {
+    "round": 2,
+    "kind": "choice",
+    "q": "The toy is inside the box. It is ___ the box.",
+    "a": "in",
+    "why": "Use IN for something inside a container: in the box.",
+    "choices": [
+      "on",
+      "at",
+      "in"
+    ]
+  },
+  {
+    "round": 3,
+    "kind": "gap",
+    "q": "The clock strikes twelve ___ midnight.",
+    "a": "at",
+    "why": "Use AT for midnight: at midnight."
+  },
+  {
+    "round": 3,
+    "kind": "gap",
+    "q": "It often snows here ___ winter.",
+    "a": "in",
+    "why": "Use IN with seasons: in winter."
+  },
+  {
+    "round": 3,
+    "kind": "gap",
+    "q": "We visit our grandparents ___ New Year’s Day.",
+    "a": "on",
+    "why": "Use ON with a named day: on New Year’s Day."
+  },
+  {
+    "round": 3,
+    "kind": "gap",
+    "q": "We are reading about life ___ the Middle Ages.",
+    "a": "in",
+    "why": "Use IN with historical periods, including the Middle Ages."
+  },
+  {
+    "round": 3,
+    "kind": "order",
+    "q": "Start with “The books”.",
+    "a": "The books are on the table.",
+    "why": "ON shows that the books are resting on a surface.",
+    "words": [
+      "table.",
+      "on",
+      "books",
+      "the",
+      "are",
+      "The"
+    ]
+  },
+  {
+    "round": 3,
+    "kind": "order",
+    "q": "Start with “We”.",
+    "a": "We meet at six o’clock.",
+    "why": "Use AT with an exact time: at six o’clock.",
+    "words": [
+      "six",
+      "meet",
+      "o’clock.",
+      "We",
+      "at"
+    ]
+  },
+  {
+    "round": 3,
+    "kind": "order",
+    "q": "Start with “My birthday”.",
+    "a": "My birthday is in June.",
+    "why": "Use IN with a month: in June.",
+    "words": [
+      "June.",
+      "is",
+      "My",
+      "in",
+      "birthday"
+    ]
+  },
+  {
+    "round": 3,
+    "kind": "order",
+    "q": "Start with “The show”.",
+    "a": "The show is on Friday.",
+    "why": "Use ON with a day: on Friday.",
+    "words": [
+      "on",
+      "Friday.",
+      "show",
+      "The",
+      "is"
+    ]
+  },
+  {
+    "round": 3,
+    "kind": "order",
+    "q": "Start with “She”.",
+    "a": "She lives in a small town.",
+    "why": "Use IN with towns and cities.",
+    "words": [
+      "small",
+      "a",
+      "She",
+      "town.",
+      "in",
+      "lives"
+    ]
+  },
+  {
+    "round": 3,
+    "kind": "order",
+    "q": "Start with “The story”.",
+    "a": "The story is set in the Middle Ages.",
+    "why": "Use IN with historical periods: in the Middle Ages.",
+    "words": [
+      "Middle",
+      "is",
+      "story",
+      "the",
+      "in",
+      "Ages.",
+      "The",
+      "set"
+    ]
+  }
+];
+
+const $=id=>document.getElementById(id);
+const PREVIEW=new URLSearchParams(location.search).get('preview')==='1'||/\/_templates?\//.test(location.pathname);
+const ROUNDS=['','Time Traveller','Place Explorer','Grammar Lab'];
+let state=[],pos=0,player='',soundOn=true,audioCtx=null,roundTimer=null,run=null;
+const norm=s=>s.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+function points(){return state.filter(s=>s.done&&s.correct).length;}
+function setScreen(id){['startScreen','gameScreen','resultScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function chime(kind){
+ if(!soundOn)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();audioCtx.resume();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+ o.type=kind==='wrong'?'triangle':'sine';o.frequency.setValueAtTime(kind==='wrong'?220:650,t);o.frequency.exponentialRampToValueAtTime(kind==='wrong'?110:1100,t+.12);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.21);
+ }catch(_){}
+}
+function particles(count){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const colors=['#ffc85b','#f65caf','#6de0b1','#77caff','#9e76f2'];
+ for(let i=0;i<count;i++){const p=document.createElement('span');p.style.left=Math.random()*100+'%';p.style.background=colors[i%colors.length];p.style.animationDelay=Math.random()*.2+'s';$('fxParticles').appendChild(p);setTimeout(()=>p.remove(),1800);}
+}
+function toastRound(n){clearTimeout(roundTimer);$('roundToastText').textContent='Round '+n+' · '+ROUNDS[n];$('roundToast').classList.remove('hidden');chime('round');roundTimer=setTimeout(()=>$('roundToast').classList.add('hidden'),1000);}
+function button(text,cls,fn){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;return b;}
+function start(e){if(e)e.preventDefault();const name=$('nameInput').value.trim();if(!name){$('nameInput').setCustomValidity('Please enter your name.');$('nameInput').reportValidity();return;}player=name;restart();}
+function restart(){
+ run={id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),startedAt:Date.now(),submitted:false,payload:null,status:''};
+ state=QUESTIONS.map(()=>({done:false,correct:false,value:'',tokens:[]}));pos=0;setScreen('gameScreen');render();toastRound(1);
+}
+function render(){
+ const q=QUESTIONS[pos],s=state[pos],done=state.filter(x=>x.done).length;
+ $('roundPill').textContent='Round '+q.round+' / 3';$('questionPill').textContent='Question '+(pos+1)+' / 30';$('score').textContent=points();
+ $('progress').setAttribute('aria-valuenow',done);$('bar').style.width=done/30*100+'%';$('progressLabel').textContent='Progress: '+done+' / 30 answered';
+ $('roundIcon').textContent=['','🕰️','🧭','🧩'][q.round];$('kicker').textContent=ROUNDS[q.round];
+ $('title').textContent=q.kind==='choice'?'Choose the word':q.kind==='gap'?'Fill the gap':'Build the sentence';
+ $('instruction').textContent=q.kind==='choice'?'Choose in, on or at.':q.kind==='gap'?'Type one word: in, on or at.':'Tap the words in order. Tap a chosen word to remove it.';
+ $('question').textContent=q.q;const task=$('task');task.replaceChildren();
+ if(q.kind==='choice'){
+  const box=document.createElement('div');box.className='answers';q.choices.forEach(v=>{const b=button(v,'answer',()=>answer(v));b.disabled=s.done;if(s.done&&v===q.a)b.classList.add('good');if(s.done&&v===s.value&&!s.correct)b.classList.add('bad');box.appendChild(b);});task.appendChild(box);
+ }else if(q.kind==='gap'){
+  const f=document.createElement('form'),input=document.createElement('input');input.id='gapInput';input.className='gap';input.setAttribute('aria-label','Missing preposition');input.autocomplete='off';input.spellcheck=false;input.maxLength=12;input.value=s.value;input.disabled=s.done;input.oninput=()=>{s.value=input.value;};
+  f.onsubmit=e=>{e.preventDefault();if(!input.value.trim()){input.focus();return;}answer(input.value);};f.appendChild(input);const b=button('Check Answer','btn check',()=>{});b.type='submit';b.onclick=null;b.disabled=s.done;f.appendChild(b);task.appendChild(f);
+ }else{
+  const chosen=document.createElement('div');chosen.className='word-area selected';chosen.setAttribute('aria-label','Your sentence');
+  if(!s.tokens.length){const p=document.createElement('span');p.className='hintline';p.textContent='Your sentence will appear here.';chosen.appendChild(p);}
+  s.tokens.forEach((idx,n)=>{const b=button(q.words[idx],'btn',()=>{s.tokens.splice(n,1);render();});b.disabled=s.done;chosen.appendChild(b);});task.appendChild(chosen);
+  const bank=document.createElement('div');bank.className='word-area';bank.setAttribute('aria-label','Word bank');q.words.forEach((w,n)=>{if(s.tokens.includes(n))return;const b=button(w,'btn',()=>{s.tokens.push(n);render();});b.disabled=s.done;bank.appendChild(b);});task.appendChild(bank);
+  const check=button('Check Sentence','btn check',()=>answer(s.tokens.map(n=>q.words[n]).join(' ')));check.disabled=s.done||s.tokens.length!==q.words.length;task.appendChild(check);
+ }
+ const fb=$('feedback');fb.className='feedback'+(s.done?(s.correct?' success':' error'):'');fb.textContent=s.done?(s.correct?'Correct! +1 point ⭐':'Incorrect — let’s learn from this!'):'';
+ $('explanation').textContent=s.done?(s.correct?'':'Answer: '+q.a+' — ')+q.why:'';
+ $('nextBtn').disabled=!s.done;$('nextBtn').classList.toggle('ready',s.done);$('nextBtn').textContent=pos===29?'See Results →':'Next →';$('backBtn').disabled=pos===0;
+ const scene=$('title');scene.focus({preventScroll:true});
+}
+function answer(value){const s=state[pos];if(s.done)return;s.value=value.trim();s.done=true;s.correct=norm(s.value)===norm(QUESTIONS[pos].a);chime(s.correct?'correct':'wrong');if(s.correct)particles(20);render();$('score').classList.remove('score-pulse');void $('score').offsetWidth;$('score').classList.add('score-pulse');}
+function next(){if(!state[pos].done)return;if(pos===29){finish();return;}const old=QUESTIONS[pos].round;pos++;render();if(QUESTIONS[pos].round!==old)toastRound(QUESTIONS[pos].round);}
+function back(){if(pos>0){pos--;render();}}
+function saveResult(payload){try{const key=PREVIEW?'inOnAtPreviewResults':'inOnAtQuestResults';let data=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(data))data=[];if(!data.some(x=>x.attemptId===payload.attemptId))data.unshift(payload);localStorage.setItem(key,JSON.stringify(data.slice(0,30)));return true;}catch(_){return false;}}
+async function finish(){
+ if(!run||state.some(s=>!s.done))return;
+ setScreen('resultScreen');$('playerResult').textContent=player;const score=points(),pct=Math.round(score/30*100);$('finalPoints').textContent=score+' / 30';
+ $('resultMessage').textContent=pct+'% · '+(pct>=85?'Brilliant! You know your time and place prepositions.':pct>=60?'Good work! Review the clues and try again.':'Keep practising! Read the explanations and try again.');
+ if(run.submitted){$('recordStatus').textContent=run.status;return;}
+ run.submitted=true;chime('finish');particles(80);const attempt=run;
+ const payload={studentName:player,gameTitle:document.title,score,total:30,percentage:pct,durationSeconds:Math.max(0,Math.round((Date.now()-attempt.startedAt)/1000)),completedAt:new Date().toISOString(),attemptId:attempt.id,gameUrl:location.origin+location.pathname};
+ attempt.payload=payload;const backedUp=saveResult(payload);
+ if(PREVIEW){attempt.status='Teacher preview — result not sent.';$('recordStatus').textContent=attempt.status;return;}
+ attempt.status='Sending score to your teacher…';$('recordStatus').textContent=attempt.status;
+ try{const result=window.TeacherRecords?await window.TeacherRecords.submit(payload):{sent:false};attempt.status=result.sent?'✅ Score sent to your teacher.':(backedUp||result.backedUp?'Score saved on this device. Could not send right now.':'Could not send. Please keep this result screen open.');}
+ catch(_){attempt.status=backedUp?'Score saved on this device. Could not send right now.':'Could not send. Please keep this result screen open.';}
+ if(run===attempt)$('recordStatus').textContent=attempt.status;
+}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));}
+$('startForm').addEventListener('submit',start);$('nameInput').addEventListener('input',()=>$('nameInput').setCustomValidity(''));
+$('nextBtn').onclick=next;$('backBtn').onclick=back;$('restartBtn').onclick=restart;$('playAgainBtn').onclick=restart;$('soundBtn').onclick=toggleSound;
+$('reviewBtn').onclick=()=>{pos=0;setScreen('gameScreen');render();};if(PREVIEW)$('previewNote').classList.remove('hidden');
+
+</script>
+</body>
+</html>
