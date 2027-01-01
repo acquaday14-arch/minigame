@@ -31,3 +31,8 @@ window.QUESTIONS=[
 {mission:5,type:'story',title:'Make your own street',instruction:'Write 4–5 sentences about an imaginary neighbour.',scene:'street',prompt:'Who lives in your street?',support:'Where do they live? What has their house got? What pet have they got? What can they do?',sample:'I live in Rainbow Street.\nMy neighbour is called Ben.\nHis house has got a blue balcony.\nHe has got a pet rabbit.\nHe can play the guitar really well.'},
 {mission:5,type:'speak',title:'Introduce your neighbour',instruction:'Speak for about 30 seconds.',scene:'street',prompt:'Introduce the neighbour from your story.',support:'This is my neighbour… They have got… They can… I like them because…',sample:'Use your own story. Tell your teacher what your neighbour is like and what they are good at.'}
 ];
+
+// Two complete recorded dialogues; the other four use teacher read-aloud.
+window.QUESTIONS[8].audio="assets/listen-badminton.mp3";
+window.QUESTIONS[10].audio="assets/listen-parrot.mp3";
+for(const i of [6,7,9,11])window.QUESTIONS[i].instruction="Ask your teacher to read twice. Listen, then choose.";

@@ -6,7 +6,7 @@ Thirty activities across five missions: six riddles/vocabulary questions, six te
 
 - Required first name/nickname, one activity at a time, score/progress, Back/Next/Restart and feedback-sound toggle.
 - Retry incorrect answers without adding first-try points. Each completed mission unlocks a star. Motion respects reduced-motion settings.
-- Listening uses browser English speech synthesis and replay/stop controls; teacher-read scripts are available if voices are unavailable. No publisher recording or music is included.
+- Two complete listening tasks have generated recordings with replay/stop controls (badminton and parrot). Four use teacher read-aloud scripts. A portion of the attempted recording was blocked by the audio tool and was not regenerated or replaced through another voice/tool. Generated audio was checked for decoding and levels; word-for-word listening review remains for the teacher. No publisher recording or music was requested.
 - Optional microphone recordings remain in the tab, reset on task navigation and are never uploaded. Speaking also works without microphone access.
 - Writing and unfinished progress stay in local browser storage. The learner can download their story after finishing.
 - Submit one first-try result per attempt using the unchanged shared Teacher Records helper. Delivery is displayed as confirmed only when the helper confirms it.
