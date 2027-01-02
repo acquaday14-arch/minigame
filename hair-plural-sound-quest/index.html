@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en" data-template-effects-version="2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hair, Plurals &amp; Sound Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --purple:#5b36d6;--purple2:#7a57eb;--ink:#20285c;--pink:#ef5aa7;
+      --yellow:#ffd76a;--mint:#6be0b2;--sky:#74c7ff;--soft:#f8f6ff;--line:#d9cff8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:18px;
+      font-family:"Fredoka",ui-rounded,"Trebuchet MS",Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%,#ffe2f0 0 7%,transparent 7.5%),
+        radial-gradient(circle at 90% 14%,#dff5ff 0 8%,transparent 8.5%),
+        linear-gradient(180deg,#f8fbff,#f4efff);
+    }
+    button,input{font:inherit}
+    .app{width:min(1060px,98vw);margin:1vh auto}
+    .frame{
+      background:#fff;border:4px solid #4b32bf;border-radius:32px;overflow:hidden;
+      box-shadow:0 14px 0 #ded5ff,0 24px 44px rgba(63,47,147,.14)
+    }
+    .top{
+      background:linear-gradient(135deg,var(--purple),#6541dc);
+      padding:18px 28px;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center
+    }
+    .pill{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:9px 15px;border-radius:999px;font-weight:700}
+    .top .pill:last-child{justify-self:end}
+    .progress{height:10px;background:#dacdfd}
+    .progress>div{height:100%;width:25%;background:linear-gradient(90deg,#ffd75f,#ffae73);transition:.25s}
+    .stage{padding:28px 34px 24px;min-height:650px;position:relative}
+    .kicker{text-align:center;color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{text-align:center;font-size:clamp(38px,6vw,62px);margin:8px 0 8px;color:#432cb5;line-height:.98}
+    .instruction{text-align:center;font-size:20px;font-weight:600;margin-bottom:24px}
+    .card{
+      width:min(780px,100%);margin:0 auto;border:2px solid var(--line);border-radius:24px;padding:24px;
+      background:linear-gradient(180deg,#fff,#fcfbff)
+    }
+    .question{font-size:clamp(24px,4vw,36px);font-weight:700;text-align:center;margin:6px 0 22px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{
+      border:3px solid #ded3fa;background:#fbf9ff;border-radius:18px;padding:15px 18px;color:var(--ink);
+      font-weight:700;font-size:18px;cursor:pointer;transition:.14s
+    }
+    .answer:hover{transform:translateY(-2px);border-color:#aa8df3}
+    .answer.good{border-color:#65d5a8;background:#ebfff6;color:#17734e;animation:pop .28s ease}
+    .answer.bad{border-color:#ff98a4;background:#fff0f2;color:#a63a47;animation:shake .28s ease}
+    .feedback{min-height:42px;text-align:center;margin:18px 0 4px;font-size:19px;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:28px}
+    .btn{border:2px solid #dbd2f8;border-radius:15px;background:#fff;color:#4734a9;padding:12px 18px;font-weight:700;cursor:pointer}
+    .controls .next{justify-self:end;background:linear-gradient(135deg,#ffd37c,#ffbd84);border:0;color:#76563b}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    .start{padding:60px 32px;text-align:center}
+    .start p{font-size:19px;color:#667085}
+    .start input{width:min(560px,100%);padding:15px 17px;border:2px solid #d8cff4;border-radius:16px;font-size:18px}
+    .start .btn{margin-top:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0}
+    .stars{font-size:26px;letter-spacing:5px}
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+    .confetti i{position:absolute;width:10px;height:16px;border-radius:3px;animation:fall 900ms linear forwards}
+    @keyframes pop{50%{transform:scale(1.035)}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(500deg);opacity:.7}}
+    @media(max-width:700px){.top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}.stage{padding:22px 16px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .restart{display:none}}
+  
+    /* Template FX v2 — reduced-motion aware and dependency-free */
+    .fx-enter{animation:fx-enter .38s cubic-bezier(.2,.8,.2,1) both}
+    .answer{transition:transform .17s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .answer:active,.btn:active{transform:scale(.97)}
+    .answer:focus-visible,.btn:focus-visible{outline:4px solid #f7bb56;outline-offset:3px}
+    .answer.good{box-shadow:0 0 0 4px rgba(81,213,157,.13)}
+    .answer.bad{box-shadow:0 0 0 4px rgba(255,118,144,.13)}
+    .answer:disabled{cursor:default}
+    .pill.score-pulse,.score-pulse{animation:fx-pulse .35s ease}
+    .feedback.success{color:#10845c;animation:fx-pop .4s ease both}
+    .feedback.error{color:#b44453;animation:fx-shake .32s ease both}
+    .mid-actions{display:flex;gap:8px;align-items:center;justify-content:center}
+    .mid-actions .btn{white-space:nowrap}
+    .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.25)}
+    .next.ready{animation:fx-glow 1.8s ease-in-out infinite}
+    .fx-particles{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+    .fx-particles span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fx-rain 1.15s cubic-bezier(.2,.7,.5,1) forwards}
+    .fx-round-toast{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(45,29,122,.11)}
+    .fx-round-toast.hidden{display:none!important}
+    .fx-round-pill{
+      text-align:center;border:4px solid #fff;border-radius:28px;
+      background:linear-gradient(135deg,#5b36d6,#8b6cf0);color:white;
+      padding:24px 36px;box-shadow:0 20px 60px rgba(54,38,152,.25);
+      font-size:clamp(25px,4vw,42px);font-weight:700;animation:fx-toast .7s ease both
+    }
+    .fx-round-pill small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffdf85;margin-bottom:4px}
+    .result-area{text-align:center;padding:56px 24px}
+    .result-area h1{font-size:clamp(40px,6vw,64px);margin:10px 0;color:#432cb5}
+    .result-area .result-score{font-size:clamp(60px,10vw,100px);color:#5b36d6;font-weight:700;line-height:1.12}
+    .result-area .result-sub{font-size:21px;margin:8px 0 28px}
+    .result-area .btn{background:#6040d7;color:#fff;border:0;padding:15px 30px;font-size:18px}
+    .result-area .result-stars{font-size:38px;letter-spacing:8px;animation:fx-float 2s ease-in-out infinite}
+    .picture{animation:fx-picture-in .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}
+    .picture:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 17px 34px rgba(82,58,173,.21)}
+    .picture img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes fx-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fx-pop{0%{transform:scale(.83);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-pulse{50%{transform:scale(1.09)}}
+    @keyframes fx-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes fx-glow{50%{box-shadow:0 0 0 6px rgba(255,205,100,.22)}}
+    @keyframes fx-rain{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(112vh) rotate(620deg);opacity:0}}
+    @keyframes fx-toast{0%{transform:scale(.7) translateY(25px);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes fx-float{50%{transform:translateY(-9px)}}
+    @keyframes fx-picture-in{from{opacity:0;transform:scale(.91) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+    @media(max-width:700px){
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .mid-actions{grid-column:1/-1;grid-row:2;justify-content:center}
+      .controls .restart{display:inline-flex}
+      .result-area{padding:42px 16px}
+      .mid-actions .btn{font-size:14px;padding:10px 12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
+
+    .app{width:min(1180px,100%)}.stage{min-height:0;padding-bottom:28px}
+    .top{font-size:clamp(16px,2.1vw,24px)}.card{width:min(1040px,100%)}
+    .question{font-size:clamp(34px,5.1vw,64px);line-height:1.12}
+    .answer{font-size:clamp(22px,3vw,34px);min-height:78px;line-height:1.17}
+    .answers.sound-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .sound-grid .answer{font-size:clamp(34px,5vw,60px)}
+    .feedback{font-size:clamp(20px,2.5vw,28px);line-height:1.25}
+    h1{font-size:clamp(38px,5.4vw,64px);line-height:1.08}.instruction{font-size:clamp(21px,2.5vw,28px)}
+    .kicker{font-size:16px}.btn{font-size:clamp(17px,2.2vw,23px);min-height:50px}
+    .name-label{display:block;margin:22px 0 8px;font-weight:700;font-size:22px}
+    .start input{font-size:24px}.start p{font-size:24px}.start .btn{font-size:24px}
+    .build-panel{grid-column:1/-1}.word-bank,.word-tray{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+    .word-tray{border:3px dashed #bdacf5;border-radius:20px;background:#f2eeff;min-height:86px;padding:14px;margin-bottom:18px;font-size:clamp(20px,2.5vw,29px)}
+    .word-tray:empty:before{content:"Tap words to build your sentence";color:#6a5e9f;font-size:20px}
+    .word-chip{border:2px solid #d6cafa;border-radius:14px;background:#fff;color:#432cb5;padding:11px 16px;cursor:pointer;font-weight:700;font-size:clamp(22px,2.8vw,32px);min-height:52px}
+    .word-chip:disabled{opacity:.36;cursor:default}.word-tray .word-chip:disabled{opacity:1}
+    .word-tray.good{border-color:#65d5a8;background:#ebfff6;animation:pop .28s ease}
+    .word-tray.bad{border-color:#ff98a4;background:#fff0f2;animation:shake .28s ease}
+    .builder-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .builder-actions .check{background:#5b36d6;color:white;border-color:#5b36d6}
+    .listen{margin-top:12px;background:#eff9ff;border-color:#bfe4fa}
+    .round-scores{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px auto;max-width:900px}
+    .round-score{border:2px solid #ddd1fa;border-radius:18px;background:#faf7ff;padding:12px 18px;font-size:21px;font-weight:700}
+    .result-area .secondary{background:#f4edff;color:#4d32ba;margin:8px}
+    @media(max-width:700px){body{padding:8px}.stage{padding:18px 12px}.top{padding:12px;gap:8px}.card{padding:15px}.answer{min-height:65px}.controls{gap:8px;margin-top:14px}.controls .mid-actions .btn{font-size:16px}.answers.sound-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sound-grid .answer{padding:10px 3px}.start{padding:42px 16px}.start p{font-size:21px}}
+    @media(min-width:701px) and (max-height:800px){body{padding:8px}.top{padding:12px 24px}.stage{padding:18px 24px}.card{padding:18px}.question{margin:4px 0 14px}.instruction{margin-bottom:14px}.controls{margin-top:16px}.answer{min-height:65px;padding:12px}.feedback{margin:12px 0 0}}
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="frame" id="startScreen">
+      <div class="start">
+        <div class="stars">⭐ ✨ ⭐</div>
+        <div class="kicker">English Quest · 30 challenges</div>
+        <h1>Hair, Plurals &amp; Sound Quest</h1>
+        <p>3 rounds: describe people with have/has got, make plurals, and sort final -s/-es sounds.</p>
+        <label for="nameInput" class="name-label">Student name</label><input id="nameInput" maxlength="80" autocomplete="name" placeholder="Enter your name" required>
+        <br>
+        <button class="btn" id="startBtn">Start Challenge</button>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="gameScreen">
+      <div class="top">
+        <div class="pill" id="roundPill">Round 1 / 3</div>
+        <div class="pill">⭐ <span id="score">0</span> / <span id="total">30</span> points</div>
+        <div class="pill" id="questionPill">Question 1 / 30</div>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+
+      <div class="stage">
+        <div class="kicker" id="kicker">Quick choice · 1 of 30</div>
+        <h1 id="title">Choose the best answer</h1>
+        <div class="instruction" id="instruction">Pick the sentence that sounds natural.</div>
+
+        <div class="card">
+          <div class="question" id="question"></div>
+          <div class="answers" id="answers"></div><div id="listenArea" class="center hidden"><button class="btn listen" id="listenBtn" type="button">🔊 Hear the word</button></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="backBtn">← Back</button>
+          <div class="mid-actions"><button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound On</button><button class="btn restart" id="restartBtn">↻ Restart</button></div>
+          <button class="btn next" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame hidden" id="resultScreen">
+      <div class="result-area">
+        <div class="result-stars">🌟 🎉 🌟</div>
+        <h1>Great Job, <span id="playerResult"></span>!</h1>
+        <div class="result-score"><span id="finalPoints">0</span>/<span id="finalTotal">30</span></div>
+        <p class="result-sub" id="resultMessage"></p><div id="roundScores" class="round-scores"></div>
+        <p class="result-sub" id="recordStatus" aria-live="polite"></p>
+        <button class="btn" id="playAgainBtn">↻ Play Again</button><button class="btn secondary" id="changeNameBtn">Change student</button>
+      </div>
+    </section>
+  <div class="fx-particles" id="fxParticles" aria-hidden="true"></div>
+    <div class="fx-round-toast hidden" id="roundToast" aria-hidden="true"><div class="fx-round-pill"><small>LEVEL UP ✨</small><span id="roundToastText"></span></div></div>
+  </main>
+
+<script src="/minigame/shared/teacher-records-config.js"></script>
+<script src="/minigame/shared/teacher-records.js"></script>
+<script>
+
+const QUESTIONS=[
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "She _____ long straight blonde hair.",
+    "choices": [
+      "have got",
+      "has got",
+      "have"
+    ],
+    "a": 1,
+    "explanation": "She → has got."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "I _____ short curly brown hair.",
+    "choices": [
+      "has got",
+      "has",
+      "have got"
+    ],
+    "a": 2,
+    "explanation": "I → have got."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "They _____ black hair.",
+    "choices": [
+      "have got",
+      "has got",
+      "is got"
+    ],
+    "a": 0,
+    "explanation": "They → have got."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "Ben _____ short straight hair.",
+    "choices": [
+      "have got",
+      "has got",
+      "are got"
+    ],
+    "a": 1,
+    "explanation": "Ben (he) → has got."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "We _____ brown eyes.",
+    "choices": [
+      "has got",
+      "is got",
+      "have got"
+    ],
+    "a": 2,
+    "explanation": "We → have got."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "Choose the correct question.",
+    "choices": [
+      "Has she got blonde hair?",
+      "Have she got blonde hair?",
+      "Has she blonde got hair?"
+    ],
+    "a": 0,
+    "explanation": "Has + she + got …?"
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct form.",
+    "q": "Has Tom got curly hair? — No, he _____.",
+    "choices": [
+      "haven't",
+      "hasn't",
+      "has"
+    ],
+    "a": 1,
+    "explanation": "No, he hasn't."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Word order",
+    "instruction": "Tap the words to build a sentence.",
+    "q": "She / long straight blonde hair",
+    "words": [
+      "She",
+      "has",
+      "got",
+      "long",
+      "straight",
+      "blonde",
+      "hair."
+    ],
+    "explanation": "She has got long straight blonde hair."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Word order",
+    "instruction": "Tap the words to build a sentence.",
+    "q": "They / short curly hair",
+    "words": [
+      "They",
+      "have",
+      "got",
+      "short",
+      "curly",
+      "hair."
+    ],
+    "explanation": "They have got short curly hair."
+  },
+  {
+    "round": 1,
+    "title": "Have/Has Got",
+    "kicker": "Word order",
+    "instruction": "Tap the words to build a sentence.",
+    "q": "Question: you / brown eyes",
+    "words": [
+      "Have",
+      "you",
+      "got",
+      "brown",
+      "eyes?"
+    ],
+    "explanation": "Have you got brown eyes?"
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One eye → two _____",
+    "choices": [
+      "eye",
+      "eyes",
+      "eyesies"
+    ],
+    "a": 1,
+    "explanation": "Add -s: eye → eyes."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One brush → three _____",
+    "choices": [
+      "brushes",
+      "brushs",
+      "brush"
+    ],
+    "a": 0,
+    "explanation": "After -sh, add -es: brushes."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One box → four _____",
+    "choices": [
+      "boxs",
+      "boxies",
+      "boxes"
+    ],
+    "a": 2,
+    "explanation": "After -x, add -es: boxes."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One baby → two _____",
+    "choices": [
+      "babys",
+      "babies",
+      "babyes"
+    ],
+    "a": 1,
+    "explanation": "Consonant + y: change y to -ies."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One toy → three _____",
+    "choices": [
+      "toys",
+      "toies",
+      "toyes"
+    ],
+    "a": 0,
+    "explanation": "Vowel + y: just add -s."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One child → two _____",
+    "choices": [
+      "childs",
+      "childes",
+      "children"
+    ],
+    "a": 2,
+    "explanation": "Child → children is irregular."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One person → three _____",
+    "choices": [
+      "persones",
+      "people",
+      "peoples"
+    ],
+    "a": 1,
+    "explanation": "The usual plural of person is people."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "One tooth → two _____",
+    "choices": [
+      "teeth",
+      "tooths",
+      "toothes"
+    ],
+    "a": 0,
+    "explanation": "Tooth → teeth is irregular."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "She has got two _____.",
+    "choices": [
+      "ear",
+      "an ear",
+      "ears"
+    ],
+    "a": 2,
+    "explanation": "Two means plural: ears."
+  },
+  {
+    "round": 2,
+    "title": "Singular & Plural",
+    "kicker": "Quick choice",
+    "instruction": "Choose the correct noun.",
+    "q": "He has got long black _____.",
+    "choices": [
+      "hairs",
+      "hair",
+      "a hair"
+    ],
+    "a": 1,
+    "explanation": "Hair is usually uncountable when describing someone's hair."
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "cats",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 0,
+    "explanation": "Cat ends in /t/ (voiceless) → /s/.",
+    "speak": "cats"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "dogs",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 1,
+    "explanation": "Dog ends in /ɡ/ (voiced) → /z/.",
+    "speak": "dogs"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "buses",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 2,
+    "explanation": "Bus ends in /s/ → /ɪz/.",
+    "speak": "buses"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "books",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 0,
+    "explanation": "Book ends in /k/ (voiceless) → /s/.",
+    "speak": "books"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "eyes",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 1,
+    "explanation": "Eye ends in a vowel sound → /z/.",
+    "speak": "eyes"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "brushes",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 2,
+    "explanation": "Brush ends in /ʃ/ → /ɪz/.",
+    "speak": "brushes"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "cups",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 0,
+    "explanation": "Cup ends in /p/ (voiceless) → /s/.",
+    "speak": "cups"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "girls",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 1,
+    "explanation": "Girl ends in /l/ (voiced) → /z/.",
+    "speak": "girls"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "boxes",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 2,
+    "explanation": "Box ends in /ks/ (final /s/) → /ɪz/.",
+    "speak": "boxes"
+  },
+  {
+    "round": 3,
+    "title": "Final -s/-es Sounds",
+    "kicker": "Sound sorting",
+    "instruction": "Say the word, then choose its ending sound.",
+    "q": "watches",
+    "choices": [
+      "/s/",
+      "/z/",
+      "/ɪz/"
+    ],
+    "a": 2,
+    "explanation": "Watch ends in /tʃ/ → /ɪz/.",
+    "speak": "watches"
+  }
+];
+const MODE = "present";
+const ROUND_NAMES = ["Have/Has Got","Singular & Plural","Final -s/-es Sounds"];
+const $ = id => document.getElementById(id);
+const state = QUESTIONS.map(() => ({choice:null, selected:[], order:[], correct:false}));
+let finished=false, attemptId="", currentAttempt=0;
+let pos = 0;
+let player = "";
+let soundOn = true;
+let audioCtx = null;
+let roundTimer = null;
+let startedAt = null;
+const totalRounds = Math.max(...QUESTIONS.map(q=>q.round));
+$("total").textContent = QUESTIONS.length;
+const roundElement = () => $(MODE === "present" ? "roundPill" : "round");
+const counterElement = () => $(MODE === "present" ? "questionPill" : "counter");
+
+function points() {
+  return state.reduce((n,s)=>n+(s.correct ? 1 : 0),0);
+}
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const melodies = {
+      correct:[[659,0,.11],[880,.11,.15],[1046,.23,.18]],
+      wrong:[[330,0,.13],[220,.11,.19]],
+      round:[[523,0,.1],[659,.11,.1],[784,.23,.19]],
+      finish:[[523,0,.14],[659,.15,.14],[784,.31,.15],[1046,.49,.28]]
+    };
+    const now = audioCtx.currentTime;
+    (melodies[kind] || melodies.correct).forEach(([hz,delay,len])=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=kind==="wrong"?"triangle":"sine";
+      osc.frequency.setValueAtTime(hz,now+delay);
+      gain.gain.setValueAtTime(.0001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.095,now+delay+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+len);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+delay);osc.stop(now+delay+len+.01);
+    });
+  } catch (_) {}
+}
+function particles(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("fxParticles"), colors=["#ffc85b","#f65caf","#6de0b1","#77caff","#9e76f2","#ff9d78"];
+  for(let n=0;n<count;n++){
+    const p=document.createElement("span");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[n%colors.length];
+    p.style.animationDelay=(Math.random()*.27)+"s";
+    p.style.animationDuration=(.95+Math.random()*.7)+"s";
+    box.appendChild(p);
+    p.addEventListener("animationend",()=>p.remove(),{once:true});
+  }
+}
+function animateScore() {
+  const el=$("score");
+  el.textContent=points();
+  el.classList.remove("score-pulse");
+  void el.offsetWidth;
+  el.classList.add("score-pulse");
+}
+function toastRound(round){
+  if(roundTimer)clearTimeout(roundTimer);
+  $("roundToastText").textContent="Round "+round+" · "+ROUND_NAMES[round-1];
+  $("roundToast").classList.remove("hidden");
+  chime("round");
+  roundTimer=setTimeout(()=>$("roundToast").classList.add("hidden"),900);
+}
+function setScreen(id){
+  ["startScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+
+function newId(){
+  return window.crypto && typeof crypto.randomUUID==="function" ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+}
+function shuffle(items){
+  const a=items.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  if(a.every((x,i)=>x===items[i]) && a.length>1) a.push(a.shift());
+  return a;
+}
+function resetAttempt(){
+  currentAttempt++;
+  attemptId=newId();finished=false;startedAt=Date.now();pos=0;
+  state.forEach((s,i)=>{s.choice=null;s.correct=false;s.selected=[];s.order=QUESTIONS[i].words?shuffle(QUESTIONS[i].words.map((_,n)=>n)):[];});
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  setScreen("gameScreen");render();toastRound(QUESTIONS[0].round);
+}
+function start(){
+  const name=$("nameInput").value.trim();
+  if(!name){alert("Please enter your name first.");$("nameInput").focus();return;}
+  player=name;resetAttempt();
+}
+function drawBuilder(q,st,answerBox){
+  const panel=document.createElement("div");panel.className="build-panel";
+  const tray=document.createElement("div");tray.className="word-tray";tray.setAttribute("aria-label","Your sentence");
+  if(st.choice!==null)tray.classList.add(st.correct?"good":"bad");
+  const bank=document.createElement("div");bank.className="word-bank";bank.setAttribute("aria-label","Available words");
+  function chip(label,disabled,action){
+    const b=document.createElement("button");b.type="button";b.className="word-chip";b.textContent=label;b.disabled=disabled;b.onclick=action;return b;
+  }
+  st.selected.forEach(n=>tray.appendChild(chip(q.words[n],st.choice!==null,()=>{st.selected=st.selected.filter(x=>x!==n);render();})));
+  st.order.forEach(n=>bank.appendChild(chip(q.words[n],st.choice!==null||st.selected.includes(n),()=>{st.selected.push(n);render();})));
+  panel.append(tray,bank);
+  if(st.choice===null){
+    const actions=document.createElement("div");actions.className="builder-actions";
+    const clear=document.createElement("button");clear.type="button";clear.className="btn";clear.textContent="Clear";clear.disabled=st.selected.length===0;clear.onclick=()=>{st.selected=[];render();};
+    const check=document.createElement("button");check.type="button";check.className="btn check";check.textContent="Check answer";check.disabled=st.selected.length!==q.words.length;check.onclick=()=>{
+      if(st.choice!==null||st.selected.length!==q.words.length)return;
+      st.choice="built";st.correct=st.selected.every((n,i)=>n===i);answerFeedback(st.correct);
+    };
+    actions.append(clear,check);panel.appendChild(actions);
+  }
+  answerBox.appendChild(panel);
+}
+function render(){
+  const q=QUESTIONS[pos],st=state[pos];
+  $("roundPill").textContent="Round "+q.round+" / "+totalRounds;
+  $("questionPill").textContent="Question "+(pos+1)+" / "+QUESTIONS.length;
+  $("bar").style.width=(state.filter(s=>s.choice!==null).length/QUESTIONS.length*100)+"%";
+  $("score").textContent=points();
+  $("kicker").textContent=q.kicker+" · "+(pos+1)+" of "+QUESTIONS.length;
+  $("title").textContent=q.title;
+  $("instruction").textContent=q.instruction;
+  $("question").textContent=q.q;
+  const answerBox=$("answers");answerBox.innerHTML="";
+  answerBox.classList.toggle("sound-grid",q.round===3);
+  if(q.words)drawBuilder(q,st,answerBox);
+  else q.choices.forEach((label,n)=>{
+    const b=document.createElement("button");b.type="button";b.className="answer";b.textContent=label;
+    if(st.choice!==null){b.disabled=true;if(n===q.a)b.classList.add("good");if(n===st.choice&&n!==q.a)b.classList.add("bad");}
+    else b.onclick=()=>answer(n);
+    answerBox.appendChild(b);
+  });
+  const feedback=$("feedback");
+  feedback.textContent=st.choice===null?"":(st.correct?"Correct! ⭐ ":"Incorrect. 💡 ")+q.explanation;
+  feedback.className="feedback"+(st.choice===null?"":st.correct?" success":" error");
+  const canListen=!!(q.speak && st.choice!==null && window.speechSynthesis && window.SpeechSynthesisUtterance);
+  $("listenArea").classList.toggle("hidden",!canListen);
+  $("listenBtn").disabled=!soundOn;
+  $("nextBtn").disabled=st.choice===null;
+  $("nextBtn").classList.toggle("ready",st.choice!==null);
+  $("nextBtn").textContent=pos===QUESTIONS.length-1?"See Results →":"Next →";
+  $("backBtn").disabled=pos===0;
+  const scene=$("gameScreen").querySelector(".stage");scene.classList.remove("fx-enter");void scene.offsetWidth;scene.classList.add("fx-enter");
+}
+function answerFeedback(correct){
+  chime(correct?"correct":"wrong");if(correct)particles(24);render();animateScore();
+}
+function answer(choice){
+  const st=state[pos];if(st.choice!==null||QUESTIONS[pos].words)return;
+  st.choice=choice;st.correct=choice===QUESTIONS[pos].a;answerFeedback(st.correct);
+}
+function stopSpeech(){if(window.speechSynthesis) speechSynthesis.cancel();}
+function next(){
+  if(finished||state[pos].choice===null)return;
+  stopSpeech();
+  if(pos===QUESTIONS.length-1){finish();return;}
+  const prevRound=QUESTIONS[pos].round;pos++;render();
+  if(QUESTIONS[pos].round!==prevRound)toastRound(QUESTIONS[pos].round);
+}
+function back(){if(!finished&&pos>0){stopSpeech();pos--;render();}}
+function restart(){resetAttempt();}
+function saveBackup(payload){
+  try{
+    const key="miniGameTeacherRecordsBackupV1";
+    const rows=JSON.parse(localStorage.getItem(key)||"[]");
+    if(!Array.isArray(rows))return false;
+    if(!rows.some(r=>r.attemptId===payload.attemptId)){rows.unshift(payload);localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));}
+    return true;
+  }catch(_){return false;}
+}
+async function finish(){
+  if(finished||state.some(s=>s.choice===null))return;
+  finished=true;const token=currentAttempt;stopSpeech();
+  setScreen("resultScreen");const score=points();
+  $("playerResult").textContent=player;$("finalPoints").textContent=score;$("finalTotal").textContent=QUESTIONS.length;
+  const pct=Math.round(score/QUESTIONS.length*100);
+  $("resultMessage").textContent=pct+"% · "+(pct>=85?"Amazing! You're an English superstar!":pct>=60?"Great effort! Keep practising!":"Every try makes you stronger. Play again!");
+  $("roundScores").replaceChildren(...ROUND_NAMES.map((name,idx)=>{
+    const item=document.createElement("div");item.className="round-score";
+    const ids=QUESTIONS.map((q,i)=>q.round===idx+1?i:-1).filter(i=>i!==-1);
+    item.textContent=name+": "+ids.filter(i=>state[i].correct).length+"/"+ids.length;
+    return item;
+  }));
+  chime("finish");particles(100);
+  const preview=/(^|\/)_(?:template|templates)(?:\/|$)/.test(location.pathname);
+  if(preview){$("recordStatus").textContent="Template preview — score not sent.";return;}
+  const payload={studentName:player,gameTitle:document.title,score,total:QUESTIONS.length,percentage:pct,durationSeconds:Math.max(0,Math.round((Date.now()-startedAt)/1000)),completedAt:new Date().toISOString(),attemptId,gameUrl:location.href};
+  $("recordStatus").textContent="Sending score to your teacher…";
+  let sent=false,backedUp=saveBackup(payload);
+  try{if(window.TeacherRecords){const result=await TeacherRecords.submit(payload);sent=result.sent;backedUp=backedUp||result.backedUp;}}catch(_){}
+  if(token!==currentAttempt||!finished)return;
+  $("recordStatus").textContent=sent?"✅ Score sent to your teacher.":backedUp?"⚠️ Score saved on this device, but could not be sent right now.":"⚠️ Score could not be sent or saved. Please show your teacher this result.";
+}
+function listenWord(){
+  const q=QUESTIONS[pos];if(!soundOn||!q.speak||state[pos].choice===null||!window.speechSynthesis)return;
+  stopSpeech();const voice=new SpeechSynthesisUtterance(q.speak);voice.lang="en-GB";voice.rate=.75;speechSynthesis.speak(voice);
+}
+function toggleSound(){
+  soundOn=!soundOn;if(!soundOn)stopSpeech();
+  $("soundBtn").textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";
+  $("soundBtn").setAttribute("aria-pressed",String(soundOn));
+  $("listenBtn").disabled=!soundOn;
+}
+$("startBtn").addEventListener("click",start);
+$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")start();});
+$("nextBtn").addEventListener("click",next);
+$("backBtn").addEventListener("click",back);
+$("restartBtn").addEventListener("click",()=>{if(confirm("Restart this attempt? Your current answers will be reset."))restart();});
+$("playAgainBtn").addEventListener("click",restart);
+$("changeNameBtn").addEventListener("click",()=>{currentAttempt++;finished=false;setScreen("startScreen");$("nameInput").value="";$("nameInput").focus();});
+$("soundBtn").addEventListener("click",toggleSound);
+$("listenBtn").addEventListener("click",listenWord);
+
+</script>
+</body>
+</html>
